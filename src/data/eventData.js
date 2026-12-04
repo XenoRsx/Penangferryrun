@@ -1,0 +1,260 @@
+export const EVENT_INFO = {
+  title: 'Penang Ferry Run 2026',
+  shortTitle: 'Penang Ferry Run',
+  tagline: 'Run for Our Ferry, Run for Our Heritage',
+  organizer: 'Penang Ferry Museum',
+  dateLabel: 'Sunday, 29 November 2026',
+  firstFlagOff: '06:00 AM MYT',
+  venue: 'Pengkalan Weld (Penang Ferry Terminal), George Town, Pulau Pinang',
+  shortVenue: 'Pengkalan Weld, George Town',
+  targetIso: '2026-11-29T06:00:00+08:00',
+  fallbackIso: '2027-11-28T06:00:00+08:00',
+};
+
+export const RACE_CATEGORIES = [
+  {
+    id: '5KM',
+    distance: '5 KM',
+    title: 'Heritage Fun Run',
+    price: 55,
+    normalPrice: 65,
+    flagOff: '6:45 AM',
+    cutoff: '1.5 Hours',
+    minAge: 'Ages 7 and above',
+    featured: false,
+    routeImage: '/Routemap5km.jpeg',
+    medalImage: '/medal5km.jpeg',
+    jerseyImage: '/tshirt5km.jpeg',
+    sizeChartImage: '/size5km.png',
+    routeSummary:
+      'Starts and finishes at Pengkalan Weld, looping past George Town waterfront, Jalan Sultan Ahmad Shah, and the Esplanade (Padang Kota Lama).',
+    landmarks: [
+      'Start / Finish at Pengkalan Weld',
+      'George Town Heritage Street Loop',
+      'Jalan Sultan Ahmad Shah Stretch',
+      'Esplanade Waterfront Return',
+    ],
+    medalSpec:
+      'Brushed silver-tone zinc-alloy medal with deep navy wave enamel, raised Penang Ferry relief, and official 5 KM finisher lanyard.',
+    jerseySpec:
+      'Signal yellow micro-dry jersey with crimson-navy gradient shoulders and "RUN FOR MORE 5 KM" back print.',
+    perks: [
+      'Open to ages 7 and above (Boys & Girls podium 7–12 yrs)',
+      'Flag-off: 6:45 AM · Cut-off: 1.5 Hours',
+      'Official 5 KM Yellow Micro-Dry Event Jersey',
+      'Silver-Tone 3D Penang Ferry Finisher Medal',
+      'Lucky Draw Eligibility (Over RM 20,000 in prizes)',
+    ],
+  },
+  {
+    id: '10KM',
+    distance: '10 KM',
+    title: 'Straits Cruiser Run',
+    price: 80,
+    normalPrice: 95,
+    flagOff: '6:00 AM',
+    cutoff: '2.5 Hours',
+    minAge: 'Ages 13 and above',
+    featured: true,
+    routeImage: '/Routemap10km.jpeg',
+    medalImage: '/medal10km.jpeg',
+    jerseyImage: '/tshirt10km.jpeg',
+    sizeChartImage: '/size10km.png',
+    routeSummary:
+      'Starts at Pengkalan Weld, passing Esplanade and Jalan Sultan Ahmad Shah out to Gurney Drive, before returning via Jalan Burma and Jalan Anson.',
+    landmarks: [
+      'Start / Finish at Pengkalan Weld',
+      'Esplanade & Jalan Sultan Ahmad Shah',
+      'Gurney Drive Coastal Turnaround',
+      'Jalan Burma & Jalan Anson Return',
+    ],
+    medalSpec:
+      'Antique gold-tone zinc-alloy medal with deep navy wave enamel, sculpted Penang Ferry centerpiece, and official 10 KM finisher lanyard.',
+    jerseySpec:
+      'Charcoal black micro-dry performance jersey with yellow-crimson wave accents and reflective piping.',
+    perks: [
+      'Open to ages 13 and above (Open, Veteran 40+, & Youth categories)',
+      'Flag-off: 6:00 AM · Cut-off: 2.5 Hours',
+      'Official 10 KM Charcoal Micro-Dry Event Jersey',
+      'Gold-Tone 3D Penang Ferry Finisher Medal + Timing Bib',
+      'Cash Podium Prizes up to RM 300 + Lucky Draw Entry',
+    ],
+  },
+];
+
+export const RUNNER_PACKAGES = [
+  {
+    id: 'normal',
+    name: 'Normal',
+    badge: 'Standard Entry',
+    addOnPrice: 0,
+    tagline: 'Complete race essentials for casual runners and families.',
+    featured: false,
+    inclusions: [
+      'Official 5 KM or 10 KM Event Jersey (3XS–7XL)',
+      'Race Bib (RFID Timing Chip for 10 KM)',
+      '3D Penang Ferry Finisher Medal (Silver 5K / Gold 10K)',
+      'E-Certificate, Post-Race Refreshments & Lucky Draw Entry',
+    ],
+  },
+  {
+    id: 'elite',
+    name: 'Elite',
+    badge: 'Most Popular',
+    addOnPrice: 35,
+    tagline: 'Priority start pen and performance perks for competitive pacers.',
+    featured: true,
+    inclusions: [
+      'Everything in Normal Package',
+      'Priority Front Starting Corral (Wave A)',
+      'Personalized Runner Name on Official Bib',
+      'Priority Baggage Drop & Chilled Recovery Pack',
+    ],
+  },
+  {
+    id: 'vip',
+    name: 'VIP',
+    badge: 'Museum Hospitality',
+    addOnPrice: 85,
+    tagline: 'Exclusive Penang Ferry Museum hospitality and collector keepsakes.',
+    featured: false,
+    inclusions: [
+      'Everything in Elite Package',
+      'Penang Ferry Museum VIP Lounge & Light Breakfast Access',
+      'Limited-Edition Commemorative Ferry Enamel Pin & Cap',
+      'Express Race Kit Counter & Reserved Finish Photo Zone',
+    ],
+  },
+];
+
+export const PODIUM_PRIZES = [
+  {
+    group: '10 KM Categories (6 Divisions)',
+    detail: 'Men Open (13–39), Women Open (13–39), Men Veteran (40+), Women Veteran (40+), Boys (13–17), Girls (13–17)',
+    payout: '1st: RM 300 + Trophy · 2nd: RM 200 + Trophy · 3rd: RM 100 + Trophy · 4th & 5th: Trophy',
+  },
+  {
+    group: '5 KM Junior Categories (2 Divisions)',
+    detail: '5 KM Boys (7–12 Years) & 5 KM Girls (7–12 Years)',
+    payout: '1st: RM 150 + Trophy · 2nd: RM 100 + Trophy · 3rd: RM 50 + Trophy · 4th & 5th: Trophy',
+  },
+];
+
+export const LUCKY_DRAW_PRIZES = [
+  { rank: '1st Prize', item: 'EV Bike (EV Lion G1)' },
+  { rank: '2nd Prize', item: 'Steam Deck Gaming Console (256GB)' },
+  { rank: '3rd Prize', item: 'Twitter Mantis Pro MTB' },
+  { rank: '4th Prize', item: '5-Star Hotel Stay Voucher' },
+  { rank: '5th Prize', item: '4-Star Hotel Stay Voucher' },
+  { rank: '6th Prize', item: 'Garmin Forerunner 165' },
+  { rank: '7th Prize', item: 'Sony SRS-NB10 Wireless Neckband Speaker' },
+  { rank: '8th Prize', item: 'Sony Float Run Wireless Off-Ear Earphones' },
+];
+
+export const KIT_COLLECTION_INFO = {
+  venue: 'Penang Ferry Museum',
+  date: 'Saturday, 28 November 2026',
+  time: '10:00 AM to 6:00 PM',
+  image: '/racekitcollection.jpeg',
+  policies: [
+    'Strictly no changes in T-shirt sizes once registration is confirmed.',
+    'No late race kit collection will be entertained on race morning.',
+    'Race kits not collected after the designated date will be deemed unwanted and may be redistributed by the organiser.',
+    'If unable to collect in person, you may nominate a representative with a copy of your IC/Passport for verification.',
+    'All participants must present their official E-ticket during collection.',
+  ],
+};
+
+export const JERSEY_SIZES = [
+  { size: '3XS', chest: '15"', length: '23"', shoulder: '12"', sleeve: '5"' },
+  { size: '2XS', chest: '17"', length: '25"', shoulder: '14"', sleeve: '6.5"' },
+  { size: 'XS', chest: '18"', length: '26"', shoulder: '15"', sleeve: '7"' },
+  { size: 'S', chest: '19"', length: '27"', shoulder: '16"', sleeve: '7.5"' },
+  { size: 'M', chest: '20"', length: '28"', shoulder: '17"', sleeve: '8"' },
+  { size: 'L', chest: '21"', length: '29"', shoulder: '18"', sleeve: '8.5"' },
+  { size: 'XL', chest: '22"', length: '30"', shoulder: '19"', sleeve: '9"' },
+  { size: '2XL', chest: '23"', length: '31"', shoulder: '20"', sleeve: '9.5"' },
+  { size: '3XL', chest: '24"', length: '32"', shoulder: '21"', sleeve: '10"' },
+  { size: '4XL', chest: '25"', length: '33"', shoulder: '22"', sleeve: '10"' },
+  { size: '5XL', chest: '26"', length: '34"', shoulder: '23"', sleeve: '10"' },
+  { size: '6XL', chest: '27"', length: '35"', shoulder: '24"', sleeve: '10"' },
+  { size: '7XL', chest: '28"', length: '36"', shoulder: '25"', sleeve: '10"' },
+];
+
+export const FPX_BANKS = [
+  { id: 'maybank', name: 'Maybank2u', short: 'M2U', color: '#FFC800', text: '#070B0C' },
+  { id: 'cimb', name: 'CIMB Clicks', short: 'CIMB', color: '#D91A2A', text: '#FFFFFF' },
+  { id: 'public', name: 'Public Bank', short: 'PBe', color: '#C8102E', text: '#FFFFFF' },
+  { id: 'rhb', name: 'RHB Now', short: 'RHB', color: '#0067B1', text: '#FFFFFF' },
+  { id: 'hlb', name: 'Hong Leong Connect', short: 'HLB', color: '#002D72', text: '#FFFFFF' },
+  { id: 'ambank', name: 'AmOnline', short: 'AmBank', color: '#E31837', text: '#FFFFFF' },
+  { id: 'bankislam', name: 'Bank Islam', short: 'BIMB', color: '#9E1B32', text: '#FFFFFF' },
+  { id: 'bsn', name: 'myBSN', short: 'BSN', color: '#009B9E', text: '#FFFFFF' },
+];
+
+export const INITIAL_RUNNERS = [
+  {
+    bib: 'PFR-1001',
+    fullName: 'Ahmad Syafiq Bin Roslan',
+    icNumber: '940518-07-5123',
+    email: 'syafiq.roslan@example.com',
+    phone: '+60 12-488 9102',
+    emergency: 'Farah — +60 19-876 5432',
+    category: '10 KM',
+    pkg: 'Elite',
+    size: 'M',
+    amount: 115,
+    payment: 'FPX (Maybank2u)',
+    fpxTxnId: 'FPX88412031',
+    registeredAt: '2026-10-12 09:14',
+    kitCollected: true,
+  },
+  {
+    bib: 'PFR-1002',
+    fullName: 'Mei Ling Tan',
+    icNumber: '971102-07-6044',
+    email: 'meiling.tan@example.com',
+    phone: '+60 16-521 3340',
+    emergency: 'Jason Tan — +60 16-400 8821',
+    category: '5 KM',
+    pkg: 'VIP',
+    size: 'S',
+    amount: 140,
+    payment: 'FPX (CIMB Clicks)',
+    fpxTxnId: 'FPX88412089',
+    registeredAt: '2026-10-14 14:32',
+    kitCollected: false,
+  },
+  {
+    bib: 'PFR-1003',
+    fullName: 'Karthik A/L Subramaniam',
+    icNumber: '890324-07-5581',
+    email: 'karthik.s@example.com',
+    phone: '+60 17-412 7789',
+    emergency: 'Devi — +60 17-412 7700',
+    category: '10 KM',
+    pkg: 'Normal',
+    size: 'L',
+    amount: 80,
+    payment: 'FPX (Public Bank)',
+    fpxTxnId: 'FPX88412144',
+    registeredAt: '2026-10-15 18:05',
+    kitCollected: false,
+  },
+  {
+    bib: 'PFR-1004',
+    fullName: 'Nurul Huda Binti Aziz',
+    icNumber: '010819-07-5210',
+    email: 'nurul.huda@example.com',
+    phone: '+60 13-902 1148',
+    emergency: 'Aziz — +60 19-442 3011',
+    category: '5 KM',
+    pkg: 'Normal',
+    size: 'XS',
+    amount: 55,
+    payment: 'FPX (RHB Now)',
+    fpxTxnId: 'FPX88412210',
+    registeredAt: '2026-10-16 11:20',
+    kitCollected: true,
+  },
+];
