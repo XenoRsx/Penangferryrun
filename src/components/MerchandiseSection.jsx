@@ -56,7 +56,7 @@ export default function MerchandiseSection({ onBackHome, onOrderPaid }) {
       price: 55.00,
       badge: 'OFFICIAL RUN',
       images: ['/tshirt5km.jpeg', '/size5km.png'], 
-      desc: 'Engineered with professional-grade, sweat-wicking athletic fabric. Features a clean retro Penang Ferry vector graphic across the chest. Built to keep you cool, dry, and focused during long miles.',
+      desc: 'Sweat-wicking athletic tee with a retro Penang Ferry graphic.',
       sizes: ['S', 'M', 'L', 'XL', 'XXL'],
       colors: ['Yellow', 'Red']
     },
@@ -67,7 +67,7 @@ export default function MerchandiseSection({ onBackHome, onOrderPaid }) {
       price: 45.00,
       badge: 'BEST SELLER',
       images: ['/merch-cap.png'], 
-      desc: 'A premium 6-panel adjustable sports hat tailored with structured cotton twill. Features highly-detailed, custom yellow embroidery of the historical Penang double-ended ferry on the center crown.',
+      desc: 'Adjustable cotton-twill cap with an embroidered ferry crest.',
       sizes: ['Free Size'],
       colors: ['Black', 'Navy']
     },
@@ -78,7 +78,7 @@ export default function MerchandiseSection({ onBackHome, onOrderPaid }) {
       price: 25.00,
       badge: 'LIMITED EDITION',
       images: ['/merch-keychain.png'],
-      desc: 'A highly collectible, solid antique brass keychain precision-molded to showcase the iconic architecture of Penang\'s ferry. Comes encased in a premium velvet-lined presentation box.',
+      desc: 'Solid brass ferry keychain in a velvet gift box.',
       sizes: ['One Size'],
       colors: ['Gold']
     },
@@ -89,7 +89,7 @@ export default function MerchandiseSection({ onBackHome, onOrderPaid }) {
       price: 65.00,
       badge: 'ESSENTIAL',
       images: ['/merch-bottle.png'],
-      desc: 'Double-walled vacuum insulated professional-grade stainless steel bottle. Finished in iconic Ferry Yellow. Keeps your hydration ice-cold for up to 24 hours or hot for 12 hours.',
+      desc: 'Double-walled insulated bottle — 24h cold, 12h hot.',
       sizes: ['750ml'],
       colors: ['Matte Grey']
     },
@@ -100,7 +100,7 @@ export default function MerchandiseSection({ onBackHome, onOrderPaid }) {
       price: 45.00,
       badge: 'EASY CARRY',
       images: ['/merch-bag.png'],
-      desc: 'Ultralight, heavy-duty water-resistant ripstop nylon waist bag. Spacious main compartment designed for rapid transition gear, keys, and runner essentials.',
+      desc: 'Lightweight, water-resistant waist bag for run essentials.',
       sizes: ['One Size'],
       colors: ['Black']
     },
@@ -111,7 +111,7 @@ export default function MerchandiseSection({ onBackHome, onOrderPaid }) {
       price: 110.00,
       badge: 'VIP EXCLUSIVE',
       images: ['/merch-hoodie-folded.png', '/merch-hoodie-front.png', '/merch-hoodie-back.png', '/size10km.png'], 
-      desc: 'Crafted from premium heavyweight combed cotton-fleece for absolute warmth and comfort. Styled with dropped shoulders, custom gold-stitched embroidery of the ferry on center-chest, and ribbed trimmings.',
+      desc: 'Heavyweight fleece hoodie with gold ferry embroidery.',
       sizes: ['S', 'M', 'L', 'XL', 'XXL'],
       colors: ['Black', 'Grey']
     },

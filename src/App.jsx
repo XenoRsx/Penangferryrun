@@ -8,6 +8,8 @@ import MerchandiseSection from './components/MerchandiseSection';
 import PackageComparison from './components/PackageComparison';
 import ResultPage from './components/ResultPage';
 import AboutPage from './components/AboutPage';
+import VisitPage from './components/VisitPage';
+import SocialLinks from './components/SocialLinks';
 
 import {
   EVENT_INFO,
@@ -19,7 +21,6 @@ import {
   RACE_CATEGORIES,
   RUNNER_PACKAGES,
   CONTACT_INFO,
-  SOCIAL_LINKS,
 } from './data/eventData';
 
 const STORAGE_KEY_RUNNERS = 'penang_ferry_run_participants_v1';
@@ -46,6 +47,7 @@ function getPageFromHash() {
   if (hash === '#/merchandise') return 'merchandise'; // <-- MENGHUBUNGKAN HALAMAN BARU
   if (hash === '#/results') return 'results';
   if (hash === '#/about') return 'about';
+  if (hash === '#/visit') return 'visit';
   return 'home';
 }
 
@@ -68,7 +70,6 @@ export default function App() {
   const [page, setPage] = useState(getPageFromHash);
   const [menuOpen, setMenuOpen] = useState(false);
   const [runMenuOpen, setRunMenuOpen] = useState(false);
-  const [resultMenuOpen, setResultMenuOpen] = useState(false);
   const [activeDistanceTab, setActiveDistanceTab] = useState('10KM');
   const [showSizeTable, setShowSizeTable] = useState(false);
   const [lightbox, setLightbox] = useState(null);
@@ -147,44 +148,19 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [lightbox]);
 
-  // Close the "Run 2027" dropdown on outside click or Escape
+  // Close the side navigation drawer on Escape
   useEffect(() => {
-    if (!runMenuOpen) return undefined;
-    const onDocClick = (e) => {
-      if (!e.target.closest('.dropdown-container')) setRunMenuOpen(false);
-    };
+    if (!menuOpen) return undefined;
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') setRunMenuOpen(false);
+      if (e.key === 'Escape') setMenuOpen(false);
     };
-    document.addEventListener('click', onDocClick);
     document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('click', onDocClick);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [runMenuOpen]);
-
-  // Close the "Result" dropdown on outside click or Escape
-  useEffect(() => {
-    if (!resultMenuOpen) return undefined;
-    const onDocClick = (e) => {
-      if (!e.target.closest('.dropdown-container')) setResultMenuOpen(false);
-    };
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') setResultMenuOpen(false);
-    };
-    document.addEventListener('click', onDocClick);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('click', onDocClick);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [resultMenuOpen]);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
 
   const navigateTo = (targetPage, sectionId) => {
     setMenuOpen(false);
     setRunMenuOpen(false);
-    setResultMenuOpen(false);
     setPage(targetPage);
 
     if (targetPage === 'register') {
@@ -219,6 +195,12 @@ export default function App() {
 
     if (targetPage === 'about') {
       window.location.hash = '#/about';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    if (targetPage === 'visit') {
+      window.location.hash = '#/visit';
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -381,131 +363,84 @@ export default function App() {
   }
 
   return (
-    <div id="top">
-      {/* Sticky Navigation */}
-      <header className="navbar">
-        <div className="container nav-container">
-          <a
-            href="#top"
-            className="brand"
-            onClick={(e) => {
-              e.preventDefault();
-              navigateTo('home');
-            }}
-          >
-            <img src="/logoferry.png" alt="Penang Ferry Logo" className="brand-logo" />
-            <div className="brand-text">
-              <strong>Penang Ferry International Run</strong>
-              <span>2027 Heritage Edition</span>
-            </div>
+    <div id="top" className="app-shell">
+      {/* Mobile top bar (desktop uses the side nav) */}
+      <header className="mobile-topbar">
+        <button
+          type="button"
+          className={`hamburger-btn ${menuOpen ? 'open' : ''}`}
+          onClick={() => setMenuOpen((prev) => !prev)}
+          aria-expanded={menuOpen}
+          aria-label="Toggle navigation menu"
+        >
+          <span className="hamburger-bar" />
+          <span className="hamburger-bar" />
+          <span className="hamburger-bar" />
+        </button>
+        <a href="#top" className="mobile-brand" onClick={(e) => { e.preventDefault(); navigateTo('home'); }}>
+          <img src="/logoferry.png" alt="Penang Ferry Logo" />
+          <span>Penang Ferry International Run</span>
+        </a>
+        <button type="button" className="btn btn-gold btn-sm" onClick={() => handleOpenRegistration()}>
+          Register
+        </button>
+      </header>
+
+      <div
+        className={`side-overlay ${menuOpen ? 'open' : ''}`}
+        onClick={() => setMenuOpen(false)}
+        aria-hidden="true"
+      />
+
+      {/* Side navigation */}
+      <aside className={`side-nav ${menuOpen ? 'open' : ''}`} aria-label="Primary Navigation">
+        <div className="side-nav-head">
+          <a href="#top" className="side-brand" onClick={(e) => { e.preventDefault(); navigateTo('home'); }}>
+            <img src="/logoferry.png" alt="Penang Ferry Logo" />
+            <span>Penang Ferry<br />International Run</span>
           </a>
-
-          <nav aria-label="Primary Navigation">
-            <ul className="nav-links">
-              <li className="dropdown-container">
-                <button
-                  type="button"
-                  className={`dropdown-toggle ${runMenuOpen ? 'open' : ''}`}
-                  aria-expanded={runMenuOpen}
-                  onClick={() => { setRunMenuOpen((v) => !v); setResultMenuOpen(false); }}
-                >
-                  Run 2027 ▾
-                </button>
-                <ul className={`dropdown-menu ${runMenuOpen ? 'open' : ''}`}>
-                  <li><a href="#routes" onClick={(e) => { e.preventDefault(); navigateTo('home', 'routes'); }}>6 KM &amp; 12 KM Routes</a></li>
-                  <li><a href="#kit" onClick={(e) => { e.preventDefault(); navigateTo('home', 'kit'); }}>Medals &amp; Jerseys</a></li>
-                  <li><a href="#packages" onClick={(e) => { e.preventDefault(); navigateTo('home', 'packages'); }}>Entry Packages</a></li>
-                  <li><a href="#prizes" onClick={(e) => { e.preventDefault(); navigateTo('home', 'prizes'); }}>Prizes &amp; Lucky Draw</a></li>
-                  <li><a href="#collection" onClick={(e) => { e.preventDefault(); navigateTo('home', 'collection'); }}>Race Kit Collection</a></li>
-                </ul>
-              </li>
-              <li>
-                <a href="#merchandise" onClick={(e) => { e.preventDefault(); navigateTo('merchandise'); }}>
-                  Merchandise
-                </a>
-              </li>
-              <li className="dropdown-container">
-                <button
-                  type="button"
-                  className={`dropdown-toggle ${resultMenuOpen ? 'open' : ''}`}
-                  aria-expanded={resultMenuOpen}
-                  onClick={() => { setResultMenuOpen((v) => !v); setRunMenuOpen(false); }}
-                >
-                  Result ▾
-                </button>
-                <ul className={`dropdown-menu ${resultMenuOpen ? 'open' : ''}`}>
-                  <li>
-                    <a href="#/results" onClick={(e) => { e.preventDefault(); navigateTo('results'); }}>
-                      2026 Results
-                    </a>
-                  </li>
-                </ul>
-              </li>
-              <li>
-                <a href="#/about" onClick={(e) => { e.preventDefault(); navigateTo('about'); }}>
-                  About
-                </a>
-              </li>
-              <li>
-                <button type="button" className="nav-admin-link" onClick={() => navigateTo('admin')}>
-                  Admin
-                </button>
-              </li>
-              <li>
-                <button type="button" className="btn btn-gold btn-sm" onClick={() => handleOpenRegistration()}>
-                  Register Now
-                </button>
-              </li>
-            </ul>
-          </nav>
-
-          <button
-            type="button"
-            className={`mobile-menu-btn ${menuOpen ? 'open' : ''}`}
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-expanded={menuOpen}
-            aria-label="Toggle navigation menu"
-          >
-            <span className="hamburger-bar" />
-            <span className="hamburger-bar" />
-            <span className="hamburger-bar" />
+          <button type="button" className="side-close" onClick={() => setMenuOpen(false)} aria-label="Close menu">
+            ×
           </button>
         </div>
 
-        <div className={`mobile-drawer ${menuOpen ? 'open' : ''}`}>
-          <a href="#routes" onClick={(e) => { e.preventDefault(); navigateTo('home', 'routes'); }}>
-            6 KM &amp; 12 KM Routes
-          </a>
-          <a href="#kit" onClick={(e) => { e.preventDefault(); navigateTo('home', 'kit'); }}>
-            Medals, Jerseys &amp; Sizing
-          </a>
-          <a href="#packages" onClick={(e) => { e.preventDefault(); navigateTo('home', 'packages'); }}>
-            Packages (Normal / Elite / VIP)
-          </a>
-          <a href="#prizes" onClick={(e) => { e.preventDefault(); navigateTo('home', 'prizes'); }}>
-            Podium Prizes &amp; Lucky Draw
-          </a>
-          <a href="#collection" onClick={(e) => { e.preventDefault(); navigateTo('home', 'collection'); }}>
-            Race Kit Collection
-          </a>
-          {/* MOBILE MERCHANDISE LINK */}
-          <a href="#/merchandise" onClick={(e) => { e.preventDefault(); navigateTo('merchandise'); }}>
-            Official Merchandise
-          </a>
-          <a href="#/results" onClick={(e) => { e.preventDefault(); navigateTo('results'); }}>
-            Result 2026
-          </a>
-          <a href="#/about" onClick={(e) => { e.preventDefault(); navigateTo('about'); }}>
-            About the Run
-          </a>
-          <button type="button" className="btn btn-outline-dark btn-sm" onClick={() => navigateTo('admin')}>
-            Admin Login
-          </button>
-          <button type="button" className="btn btn-gold btn-sm" onClick={() => handleOpenRegistration()}>
+        <nav className="side-nav-body">
+          <ul className="side-links">
+            <li>
+              <button type="button" className={`side-link ${page === 'home' ? 'active' : ''}`} onClick={() => navigateTo('home')}>Home</button>
+            </li>
+            <li className="side-group">
+              <button
+                type="button"
+                className={`side-group-toggle ${runMenuOpen ? 'open' : ''}`}
+                aria-expanded={runMenuOpen}
+                onClick={() => setRunMenuOpen((v) => !v)}
+              >
+                Run 2027 <span className="chev">▾</span>
+              </button>
+              <ul className={`side-sub ${runMenuOpen ? 'open' : ''}`}>
+                <li><button type="button" onClick={() => navigateTo('home', 'routes')}>Routes</button></li>
+                <li><button type="button" onClick={() => navigateTo('home', 'packages')}>Packages</button></li>
+                <li><button type="button" onClick={() => navigateTo('home', 'prizes')}>Prizes</button></li>
+                <li><button type="button" onClick={() => navigateTo('visit')}>Parking &amp; Hotels</button></li>
+              </ul>
+            </li>
+            <li><button type="button" className={`side-link ${page === 'merchandise' ? 'active' : ''}`} onClick={() => navigateTo('merchandise')}>Merchandise</button></li>
+            <li><button type="button" className={`side-link ${page === 'results' ? 'active' : ''}`} onClick={() => navigateTo('results')}>Results 2026</button></li>
+            <li><button type="button" className={`side-link ${page === 'about' ? 'active' : ''}`} onClick={() => navigateTo('about')}>About</button></li>
+            <li><button type="button" className={`side-link ${page === 'admin' ? 'active' : ''}`} onClick={() => navigateTo('admin')}>Admin</button></li>
+          </ul>
+        </nav>
+
+        <div className="side-nav-foot">
+          <button type="button" className="btn btn-gold btn-full" onClick={() => handleOpenRegistration()}>
             Register Now
           </button>
+          <div className="side-social">
+            <SocialLinks />
+          </div>
         </div>
-      </header>
+      </aside>
 
       {page === 'register' && (
         <RegistrationPage
@@ -548,6 +483,10 @@ export default function App() {
           onBackHome={() => navigateTo('home')}
           onRegister={() => handleOpenRegistration()}
         />
+      )}
+
+      {page === 'visit' && (
+        <VisitPage onBackHome={() => navigateTo('home')} />
       )}
 
       {page === 'home' && (
@@ -798,19 +737,7 @@ export default function App() {
             </div>
             <p className="footer-about">A waterfront heritage run along George Town&apos;s coast.</p>
             <div className="footer-social">
-              {SOCIAL_LINKS.map((social) => (
-                <a
-                  key={social.id}
-                  className="social-badge"
-                  href={social.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  title={social.name}
-                  aria-label={social.name}
-                >
-                  {social.label}
-                </a>
-              ))}
+              <SocialLinks />
             </div>
           </div>
 
@@ -822,6 +749,7 @@ export default function App() {
               <li><button type="button" onClick={() => navigateTo('merchandise')}>Merchandise</button></li>
               <li><button type="button" onClick={() => navigateTo('results')}>Results</button></li>
               <li><button type="button" onClick={() => navigateTo('about')}>About</button></li>
+              <li><button type="button" onClick={() => navigateTo('visit')}>Parking &amp; Hotels</button></li>
             </ul>
           </div>
 

@@ -1,5 +1,6 @@
 import React from 'react';
-import { EVENT_INFO, CONTACT_INFO, SOCIAL_LINKS, RACE_CATEGORIES } from '../data/eventData';
+import { EVENT_INFO, CONTACT_INFO, RACE_CATEGORIES } from '../data/eventData';
+import SocialLinks from './SocialLinks';
 
 export default function AboutPage({ onBackHome, onRegister }) {
   return (
@@ -21,8 +22,7 @@ export default function AboutPage({ onBackHome, onRegister }) {
           <div className="about-main panel-card">
             <h2>Run for Our Ferry. Run for Our Heritage.</h2>
             <p>
-              {EVENT_INFO.organizer} brings runners along Penang&apos;s historic ferry waterfront,
-              celebrating the iconic double-ended ferry.
+              A waterfront heritage run celebrating Penang&apos;s iconic double-ended ferry.
             </p>
             <div className="about-facts">
               <div>
@@ -61,19 +61,7 @@ export default function AboutPage({ onBackHome, onRegister }) {
 
             <h3>Follow Us</h3>
             <div className="footer-social">
-              {SOCIAL_LINKS.map((social) => (
-                <a
-                  key={social.id}
-                  className="social-badge"
-                  href={social.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  title={social.name}
-                  aria-label={social.name}
-                >
-                  {social.label}
-                </a>
-              ))}
+              <SocialLinks />
             </div>
 
             <h3>Categories</h3>

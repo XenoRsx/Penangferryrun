@@ -3528,3 +3528,476 @@ select:focus {
   max-width: 560px;
 }
 
+
+/* =========================================================
+   VISIT PAGE — PARKING & HOTELS
+   ========================================================= */
+.visit-tabs {
+  display: inline-flex;
+  gap: 0.25rem;
+  background: var(--bg-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 0.25rem;
+  margin-bottom: 1.75rem;
+}
+
+.visit-tab {
+  border: none;
+  background: transparent;
+  padding: 0.55rem 1.1rem;
+  border-radius: 8px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text-body);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.visit-tab.active {
+  background: var(--hull-navy);
+  color: #FFFFFF;
+}
+
+.visit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.1rem;
+}
+
+.visit-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-white);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.35rem;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.visit-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-md);
+}
+
+.visit-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-bottom: 0.4rem;
+}
+
+.visit-card h3 {
+  font-size: 1.02rem;
+}
+
+.visit-badge {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: var(--ferry-gold-soft);
+  color: var(--ferry-ochre);
+  padding: 0.18rem 0.5rem;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.visit-distance {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ferry-ochre);
+  margin-bottom: 0.45rem;
+}
+
+.visit-card p {
+  color: var(--text-body);
+  font-size: 0.86rem;
+  margin-bottom: 1rem;
+}
+
+.visit-card .btn {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+.visit-note {
+  margin-top: 1.5rem;
+  font-size: 0.8rem;
+  color: var(--text-soft);
+}
+
+
+/* =========================================================
+   APP SHELL + SIDE NAVIGATION (desktop) / SLIDE-IN (mobile)
+   ========================================================= */
+@media (min-width: 1024px) {
+  .app-shell {
+    padding-left: 264px;
+  }
+}
+
+/* Mobile top bar */
+.mobile-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.9rem;
+  background: rgba(10, 10, 10, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.mobile-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+}
+
+.mobile-brand span {
+  font-size: 0.82rem;
+  line-height: 1.08;
+  max-width: 220px;
+}
+
+.mobile-brand img {
+  height: 30px;
+  filter: invert(1) brightness(1.5);
+}
+
+.hamburger-btn {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 11px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.hamburger-btn .hamburger-bar {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background: #FFFFFF;
+  border-radius: 2px;
+  transition: transform 0.25s ease, opacity 0.2s ease;
+}
+
+.hamburger-btn.open .hamburger-bar:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.hamburger-btn.open .hamburger-bar:nth-child(2) {
+  opacity: 0;
+}
+
+.hamburger-btn.open .hamburger-bar:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+@media (min-width: 1024px) {
+  .mobile-topbar {
+    display: none;
+  }
+}
+
+/* Overlay behind the mobile side nav */
+.side-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  background: rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.side-overlay.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (min-width: 1024px) {
+  .side-overlay {
+    display: none;
+  }
+}
+
+/* Side navigation panel */
+.side-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 1100;
+  width: 264px;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1.1rem;
+  background: var(--brand-navy-deep);
+  color: #C9C6BF;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  overflow-y: auto;
+  transform: translateX(-100%);
+  transition: transform 0.28s ease;
+}
+
+.side-nav.open {
+  transform: translateX(0);
+}
+
+@media (min-width: 1024px) {
+  .side-nav {
+    transform: translateX(0);
+  }
+}
+
+.side-nav-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1.35rem;
+}
+
+.side-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  color: #FFFFFF;
+}
+
+.side-brand img {
+  height: 34px;
+  filter: invert(1) brightness(1.5);
+}
+
+.side-brand span {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.88rem;
+  line-height: 1.15;
+  color: #FFFFFF;
+}
+
+.side-close {
+  display: none;
+  background: none;
+  border: none;
+  color: #FFFFFF;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (max-width: 1023px) {
+  .side-close {
+    display: block;
+  }
+}
+
+
+.side-nav-body {
+  flex: 1;
+}
+
+.side-links {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.side-links > li > button,
+.side-group-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  text-align: left;
+  background: none;
+  border: none;
+  color: #C9C6BF;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.side-links > li > button:hover,
+.side-group-toggle:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #FFFFFF;
+}
+
+.side-group-toggle.open {
+  color: #FFFFFF;
+}
+
+.side-group-toggle .chev {
+  transition: transform 0.2s ease;
+  font-size: 0.8rem;
+}
+
+.side-group-toggle.open .chev {
+  transform: rotate(180deg);
+}
+
+.side-sub {
+  list-style: none;
+  overflow: hidden;
+  max-height: 0;
+  padding-left: 0.5rem;
+  transition: max-height 0.28s ease;
+}
+
+.side-sub.open {
+  max-height: 420px;
+}
+
+.side-sub li button {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  color: #9A968F;
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 0.45rem 0.7rem 0.45rem 1.4rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.side-sub li button:hover {
+  color: var(--ferry-gold);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.side-nav-foot {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.side-social {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+
+/* =========================================================
+   SIDE NAV — hidden until the 3-line button is clicked (ALL sizes)
+   ========================================================= */
+@media (min-width: 1024px) {
+  .app-shell {
+    padding-left: 0;
+  }
+
+  .mobile-topbar {
+    display: flex;
+  }
+
+  .side-nav {
+    transform: translateX(-100%);
+  }
+
+  .side-nav.open {
+    transform: translateX(0);
+  }
+
+  .side-overlay {
+    display: block;
+  }
+
+  .side-close {
+    display: block;
+  }
+}
+
+.side-nav {
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04), 24px 0 60px rgba(0, 0, 0, 0.45);
+}
+
+/* Staggered animation for nav items when the drawer opens */
+.side-nav.open .side-links > li {
+  animation: sideItemIn 0.35s ease both;
+}
+
+.side-nav.open .side-links > li:nth-child(1) { animation-delay: 0.05s; }
+.side-nav.open .side-links > li:nth-child(2) { animation-delay: 0.09s; }
+.side-nav.open .side-links > li:nth-child(3) { animation-delay: 0.13s; }
+.side-nav.open .side-links > li:nth-child(4) { animation-delay: 0.17s; }
+.side-nav.open .side-links > li:nth-child(5) { animation-delay: 0.21s; }
+.side-nav.open .side-links > li:nth-child(6) { animation-delay: 0.25s; }
+
+@keyframes sideItemIn {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side-nav {
+    transition: none;
+  }
+
+  .side-nav.open .side-links > li {
+    animation: none;
+  }
+}
+
+
+/* Active page state in the side navigation (all pages) */
+.side-links > li > button.side-link.active {
+  color: var(--ferry-gold);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 2px 0 0 var(--ferry-gold);
+}
+
+.side-links > li > button.side-link.active:hover {
+  color: var(--ferry-gold);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+
+/* Real social brand icons */
+.social-badge svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+

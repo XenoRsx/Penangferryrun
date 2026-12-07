@@ -28,10 +28,30 @@ export const CONTACT_INFO = {
 };
 
 export const SOCIAL_LINKS = [
-  { id: 'instagram', label: 'IG', name: 'Instagram', url: 'https://www.instagram.com/penangferryrun' },
-  { id: 'facebook', label: 'FB', name: 'Facebook', url: 'https://www.facebook.com/penangferryrun' },
-  { id: 'tiktok', label: 'TT', name: 'TikTok', url: 'https://www.tiktok.com/@penangferryrun' },
-  { id: 'youtube', label: 'YT', name: 'YouTube', url: 'https://www.youtube.com/@penangferryrun' },
+  { id: 'instagram', label: 'Instagram', name: 'Instagram', url: 'https://www.instagram.com/penangferryrun?cnvx=bTFyNTRyZ3FlNTFh' },
+  { id: 'facebook', label: 'Facebook', name: 'Facebook', url: 'https://www.facebook.com/share/1A6zhLjixu/' },
+  { id: 'tiktok', label: 'TikTok', name: 'TikTok', url: 'https://www.tiktok.com/@penang.ferry.run?_r=1&_t=ZS-9C1fJOdt3jh' },
+  { id: 'threads', label: 'Threads', name: 'Threads', url: 'https://www.threads.com/@penangferryrun' },
+];
+
+export const PARKING_SPOTS = [
+  { name: 'Pengkalan Weld (Ferry Terminal) Car Park', distance: 'On-site · 0 m', badge: 'Closest', note: 'Right by the start/finish — arrive early, it fills fast.' },
+  { name: 'Weld Quay Roadside Parking', distance: '±100 m', badge: 'Street', note: 'Roadside bays along Lebuh Weld Quay.' },
+  { name: 'Esplanade (Padang Kota Lama) Car Park', distance: '±800 m', badge: 'Open-air', note: 'Open-air parking near the Esplanade.' },
+  { name: 'Lebuh Light / Lebuh Pantai Parking', distance: '±900 m', badge: 'Street', note: 'Street bays near the courthouse district.' },
+  { name: 'Komtar / Prangin Mall Multi-Storey', distance: '±1.5 km', badge: 'Covered', note: 'Covered parking, short e-hail to the venue.' },
+  { name: 'Penang Times Square / Sia Boey', distance: '±1.8 km', badge: 'Covered', note: 'Multi-storey option with easy access.' },
+];
+
+export const NEARBY_HOTELS = [
+  { name: 'Royale Chulan Penang', distance: '±0.7 km', badge: '4-star', note: 'Heritage-style hotel a short walk from Weld Quay.' },
+  { name: 'The Prestige Hotel Penang', distance: '±1.0 km', badge: 'Boutique', note: 'Glasshouse-style hotel in the heart of George Town.' },
+  { name: 'Eastern & Oriental Hotel', distance: '±1.2 km', badge: '5-star', note: 'Iconic seafront colonial hotel.' },
+  { name: 'Bayview Hotel Georgetown', distance: '±1.1 km', badge: '4-star', note: 'Central stay near Farquhar Street.' },
+  { name: 'Seven Terraces', distance: '±1.1 km', badge: 'Boutique', note: 'Award-winning Peranakan heritage hotel.' },
+  { name: 'Yeng Keng Hotel', distance: '±1.2 km', badge: 'Heritage', note: 'Restored 19th-century mansion on Chulia Street.' },
+  { name: 'Cititel Penang', distance: '±1.3 km', badge: '3-star', note: 'Value option along Penang Road.' },
+  { name: 'The Wembley — A St Giles Hotel', distance: '±1.4 km', badge: '4-star', note: 'Modern rooms near Magazine Road.' },
 ];
 
 export const RACE_CATEGORIES = [

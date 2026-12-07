@@ -66,7 +66,7 @@ export default function RegistrationPage({
             </button>
             <h1>Participant Registration</h1>
             <p>
-              Choose your distance and package, add optional merchandise, then pay via FPX Online Banking.
+              Choose your distance, package and add-ons, then pay via FPX.
             </p>
           </div>
           <div className="total-summary-chip">
@@ -146,7 +146,7 @@ export default function RegistrationPage({
                 3. Add-On Merchandise <span className="step-optional">(optional)</span>
               </div>
               <p className="field-note" style={{ marginBottom: '0.75rem' }}>
-                Free woven bag with any add-on. Use + / − to set quantity.
+                Free woven bag with any add-on.
               </p>
               <div className="addon-select-grid">
                 {ADD_ON_ITEMS.map((item) => {
@@ -263,7 +263,7 @@ export default function RegistrationPage({
                     ))}
                   </select>
                   <small className="field-note">
-                    Note: Strictly no size changes after registration.
+                    No size changes after registration.
                   </small>
                 </div>
 
@@ -282,7 +282,7 @@ export default function RegistrationPage({
 
                 <div className="form-group full" style={{ marginTop: '0.5rem' }}>
                   <button type="submit" className="btn btn-primary btn-full btn-lg">
-                    Proceed to FPX Online Banking (RM {totalAmount}.00) →
+                    Pay with FPX (RM {totalAmount}.00) →
                   </button>
                 </div>
               </div>
