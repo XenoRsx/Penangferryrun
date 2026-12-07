@@ -1,15 +1,34 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 export default function MerchandiseSection({ onBackHome }) {
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [addedItem, setAddedItem] = useState('');
   const [activeProduct, setActiveProduct] = useState(null);
-  
-  // State untuk menyimpan barangan di dalam troli belanja (Shopping Cart)
-  const [cart, setCart] = useState([]);
-  const [isCartOpen, setIsCartOpen] = useState(false); // Mengawal paparan laci troli (Cart Drawer)
+  const [activeImgIndex, setActiveImgIndex] = useState(0);
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
 
-  // State untuk pilihan atribut produk sebelum dimasukkan ke dalam troli
+  // State untuk Shopping Cart
+  const [cart, setCart] = useState([]);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+
+  // Aliran Checkout & Pembayaran FPX
+  const [checkoutStep, setCheckoutStep] = useState('shop'); // 'shop' | 'billing' | 'fpx' | 'success'
+  const [billingDetails, setBillingDetails] = useState({
+    fullName: '',
+    email: '',
+    phone: '',
+    address: '',
+  });
+  const [selectedBank, setSelectedBank] = useState('');
+  const [isPaying, setIsPaying] = useState(false);
+  const [paymentReceipt, setPaymentReceipt] = useState(null);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   const [productStates, setProductStates] = useState({
     tee: { size: 'M', color: 'Yellow', qty: 1 },
     cap: { size: 'Free Size', color: 'Black', qty: 1 },
@@ -28,7 +47,7 @@ export default function MerchandiseSection({ onBackHome }) {
       category: 'APPAREL',
       price: 55.00,
       badge: 'OFFICIAL RUN',
-      image: '/tshirt5km.jpeg', 
+      images: ['/tshirt5km.jpeg', '/size5km.png'], 
       desc: 'Engineered with professional-grade, sweat-wicking athletic fabric. Features a clean retro Penang Ferry vector graphic across the chest. Built to keep you cool, dry, and focused during long miles.',
       sizes: ['S', 'M', 'L', 'XL', 'XXL'],
       colors: ['Yellow', 'Red']
@@ -39,7 +58,7 @@ export default function MerchandiseSection({ onBackHome }) {
       category: 'HEADWEAR',
       price: 45.00,
       badge: 'BEST SELLER',
-      image: '/merch-cap.png', 
+      images: ['/merch-cap.png'], 
       desc: 'A premium 6-panel adjustable sports hat tailored with structured cotton twill. Features highly-detailed, custom yellow embroidery of the historical Penang double-ended ferry on the center crown.',
       sizes: ['Free Size'],
       colors: ['Black', 'Navy']
@@ -50,7 +69,7 @@ export default function MerchandiseSection({ onBackHome }) {
       category: 'ACCESSORIES',
       price: 25.00,
       badge: 'LIMITED EDITION',
-      image: '/merch-keychain.png',
+      images: ['/merch-keychain.png'],
       desc: 'A highly collectible, solid antique brass keychain precision-molded to showcase the iconic architecture of Penang\'s ferry. Comes encased in a premium velvet-lined presentation box.',
       sizes: ['One Size'],
       colors: ['Gold']
@@ -61,7 +80,7 @@ export default function MerchandiseSection({ onBackHome }) {
       category: 'ACCESSORIES',
       price: 65.00,
       badge: 'ESSENTIAL',
-      image: '/merch-bottle.png',
+      images: ['/merch-bottle.png'],
       desc: 'Double-walled vacuum insulated professional-grade stainless steel bottle. Finished in iconic Ferry Yellow. Keeps your hydration ice-cold for up to 24 hours or hot for 12 hours.',
       sizes: ['750ml'],
       colors: ['Matte Grey']
@@ -72,7 +91,7 @@ export default function MerchandiseSection({ onBackHome }) {
       category: 'ACCESSORIES',
       price: 45.00,
       badge: 'EASY CARRY',
-      image: '/merch-bag.png',
+      images: ['/merch-bag.png'],
       desc: 'Ultralight, heavy-duty water-resistant ripstop nylon waist bag. Spacious main compartment designed for rapid transition gear, keys, and runner essentials.',
       sizes: ['One Size'],
       colors: ['Black']
@@ -83,7 +102,7 @@ export default function MerchandiseSection({ onBackHome }) {
       category: 'APPAREL',
       price: 110.00,
       badge: 'VIP EXCLUSIVE',
-      image: '/merch-hoodie.png', 
+      images: ['/merch-hoodie-folded.png', '/merch-hoodie-front.png', '/merch-hoodie-back.png', '/size10km.png'], 
       desc: 'Crafted from premium heavyweight combed cotton-fleece for absolute warmth and comfort. Styled with dropped shoulders, custom gold-stitched embroidery of the ferry on center-chest, and ribbed trimmings.',
       sizes: ['S', 'M', 'L', 'XL', 'XXL'],
       colors: ['Black', 'Grey']
@@ -97,33 +116,31 @@ export default function MerchandiseSection({ onBackHome }) {
     }));
   };
 
-  // Fungsi menambah barang ke dalam troli belanja yang betul-betul berfungsi
+  const handleOpenProduct = (prod) => {
+    setActiveProduct(prod);
+    setActiveImgIndex(0);
+  };
+
   const handleAddToCart = (prod) => {
     const itemState = productStates[prod.id];
     const itemQty = itemState.qty;
     
     setCart((prevCart) => {
       const existingItemIndex = prevCart.findIndex(
-        (item) => 
-          item.id === prod.id && 
-          item.size === itemState.size && 
-          item.color === itemState.color
+        (item) => item.id === prod.id && item.size === itemState.size && item.color === itemState.color
       );
-
       if (existingItemIndex > -1) {
-        // Jika produk dengan saiz & warna yang sama sudah ada, tambahkan kuantiti sahaja
         const newCart = [...prevCart];
         newCart[existingItemIndex].qty += itemQty;
         return newCart;
       } else {
-        // Jika produk baharu, masukkan ke dalam senarai troli
         return [
           ...prevCart,
           {
             id: prod.id,
             name: prod.name,
             price: prod.price,
-            image: prod.image,
+            image: prod.images[0],
             size: itemState.size,
             color: itemState.color,
             qty: itemQty,
@@ -133,20 +150,17 @@ export default function MerchandiseSection({ onBackHome }) {
       }
     });
 
-    setAddedItem(`${itemQty}x ${prod.name} successfully added to cart!`);
+    setAddedItem(`${itemQty}x ${prod.name} added to bag!`);
     setActiveProduct(null);
-    // Set semula kuantiti produk kepada 1
     updateProductState(prod.id, 'qty', 1);
     setTimeout(() => setAddedItem(''), 3000);
   };
 
-  // Fungsi mengawal kuantiti barangan terus dari dalam troli
   const updateCartQty = (index, delta) => {
     setCart((prevCart) => {
       const newCart = [...prevCart];
       const newQty = newCart[index].qty + delta;
       if (newQty <= 0) {
-        // Jika kuantiti sifar, buang dari troli
         newCart.splice(index, 1);
       } else {
         newCart[index].qty = newQty;
@@ -159,46 +173,81 @@ export default function MerchandiseSection({ onBackHome }) {
     setCart((prevCart) => prevCart.filter((_, i) => i !== index));
   };
 
-  // Kira jumlah kuantiti barangan di dalam troli
   const totalCartCount = cart.reduce((total, item) => total + item.qty, 0);
-
-  // Kira jumlah harga keseluruhan
   const totalCartPrice = cart.reduce((total, item) => total + (item.price * item.qty), 0);
+
+  // Fungsi mengawal pengisian borang maklumat penghantaran
+  const handleBillingSubmit = (e) => {
+    e.preventDefault();
+    if (!billingDetails.fullName || !billingDetails.email || !billingDetails.phone || !billingDetails.address) {
+      alert('Sila lengkapkan semua butiran maklumat penghantaran.');
+      return;
+    }
+    setCheckoutStep('fpx');
+  };
+
+  // Fungsi mengawal bayaran FPX
+  const handlePayNow = () => {
+    if (!selectedBank) {
+      alert('Sila pilih bank anda untuk meneruskan pembayaran.');
+      return;
+    }
+    setIsPaying(true);
+    
+    // Simulate payment loading
+    setTimeout(() => {
+      setIsPaying(false);
+      const receiptNo = `TXN-MERCH-${Date.now().toString().slice(-6)}`;
+      setPaymentReceipt({
+        receiptNo,
+        date: new Date().toLocaleString(),
+        items: [...cart],
+        subtotal: totalCartPrice,
+        tax: totalCartPrice * 0.06, // 6% SST
+        shipping: 10.00, // RM10 Shipping Flat Rate
+        total: totalCartPrice + (totalCartPrice * 0.06) + 10.00,
+        bank: selectedBank,
+        billing: { ...billingDetails }
+      });
+      setCart([]); // Kosongkan troli selepas bayaran berjaya
+      setCheckoutStep('success');
+    }, 2000);
+  };
 
   const filteredProducts = selectedCategory === 'ALL'
     ? products
     : products.filter(p => p.category === selectedCategory);
 
   return (
-    <section id="merchandise" className="section" style={{ padding: '40px 0 100px 0', background: '#ffffff', fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif', minHeight: '100vh', position: 'relative' }}>
+    <section id="merchandise" className="section" style={{ padding: isMobile ? '20px 0 60px 0' : '40px 0 100px 0', background: '#ffffff', fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif', minHeight: '100vh', position: 'relative' }}>
       <div className="container" style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 20px' }}>
         
-        {/* Butang Kembali */}
-        <div style={{ marginBottom: '30px' }}>
-          <button 
-            onClick={onBackHome}
-            style={{
-              background: 'none',
-              border: 'none',
-              fontSize: '0.9rem',
-              fontWeight: 'bold',
-              color: '#767676',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              textTransform: 'uppercase',
-              letterSpacing: '1px',
-              padding: '0'
-            }}
-            onMouseEnter={(e) => e.currentTarget.style.color = '#111111'}
-            onMouseLeave={(e) => e.currentTarget.style.color = '#767676'}
-          >
-            ← Back to Home
-          </button>
-        </div>
+        {/* Butang Kembali (Hanya dipaparkan di fasa membeli-belah) */}
+        {checkoutStep === 'shop' && (
+          <div style={{ marginBottom: '20px' }}>
+            <button 
+              onClick={onBackHome}
+              style={{
+                background: 'none',
+                border: 'none',
+                fontSize: '0.85rem',
+                fontWeight: 'bold',
+                color: '#767676',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                textTransform: 'uppercase',
+                letterSpacing: '1px',
+                padding: '0'
+              }}
+            >
+              ← Back to Home
+            </button>
+          </div>
+        )}
 
-        {/* Toast Notifikasi Minimalis */}
+        {/* Toast Notifikasi Tambah Bag */}
         {addedItem && (
           <div style={{
             position: 'fixed',
@@ -214,175 +263,367 @@ export default function MerchandiseSection({ onBackHome }) {
             fontWeight: '600',
             textTransform: 'uppercase',
           }}>
-            Added to cart: {addedItem}
+            {addedItem}
           </div>
         )}
 
-        {/* Header Seksyen Bersih */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '30px', paddingBottom: '15px' }}>
-          <div style={{ textAlign: 'left' }}>
-            <span style={{ letterSpacing: '2px', textTransform: 'uppercase', color: '#767676', fontWeight: 'bold', fontSize: '0.75rem' }}>
-              PENANG FERRY RUN 2026
-            </span>
-            <h2 style={{ fontSize: '2.5rem', fontWeight: '800', marginTop: '5px', color: '#111111', letterSpacing: '-1px', textTransform: 'uppercase' }}>
-              The Commemorative Collection
-            </h2>
-          </div>
-          
-          {/* Butang Bag / Troli Belanja */}
-          <div 
-            onClick={() => setIsCartOpen(true)} // <-- Buka Laci Troli
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              fontSize: '0.85rem',
-              fontWeight: '600',
-              gap: '8px',
-              color: '#111111',
-              letterSpacing: '1px',
-              textTransform: 'uppercase',
-              cursor: 'pointer',
-              border: '1px solid #e5e5e5',
-              padding: '8px 16px',
-              borderRadius: '20px'
-            }}
-          >
-            <span>CART ({totalCartCount})</span>
-            <span style={{ fontSize: '1.1rem' }}>👜</span>
-          </div>
-        </div>
+        {/* ============================================== */}
+        {/* FASA 1: HALAMAN UTAMA MERCHANDISE SHOPPING */}
+        {/* ============================================== */}
+        {checkoutStep === 'shop' && (
+          <>
+            {/* Header Seksyen */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: isMobile ? 'flex-start' : 'flex-end', flexDirection: isMobile ? 'column' : 'row', gap: '15px', marginBottom: '30px', paddingBottom: '15px' }}>
+              <div style={{ textAlign: 'left' }}>
+                <span style={{ letterSpacing: '2px', textTransform: 'uppercase', color: '#767676', fontWeight: 'bold', fontSize: '0.75rem' }}>
+                  PENANG FERRY RUN 2026
+                </span>
+                <h2 style={{ fontSize: isMobile ? '1.8rem' : '2.5rem', fontWeight: '800', marginTop: '5px', color: '#111111', letterSpacing: '-0.5px', textTransform: 'uppercase' }}>
+                  The Commemorative Collection
+                </h2>
+              </div>
+              
+              {/* Bag Counter */}
+              <div 
+                onClick={() => setIsCartOpen(true)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  fontSize: '0.85rem',
+                  fontWeight: '600',
+                  gap: '8px',
+                  color: '#111111',
+                  letterSpacing: '1px',
+                  textTransform: 'uppercase',
+                  cursor: 'pointer',
+                  border: '1px solid #e5e5e5',
+                  padding: '8px 16px',
+                  borderRadius: '20px',
+                  width: isMobile ? '100%' : 'auto',
+                  justifyContent: 'center',
+                  boxSizing: 'border-box'
+                }}
+              >
+                <span>Bag ({totalCartCount})</span>
+                <span style={{ fontSize: '1.1rem' }}>👜</span>
+              </div>
+            </div>
 
-        {/* Bar Menu Kategori */}
-        <div style={{ display: 'flex', gap: '25px', marginBottom: '40px', borderBottom: '1px solid #f1f1f1', paddingBottom: '15px' }}>
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setSelectedCategory(cat)}
-              style={{
-                background: 'none',
-                border: 'none',
-                fontSize: '0.85rem',
-                fontWeight: '700',
-                color: selectedCategory === cat ? '#111111' : '#767676',
-                cursor: 'pointer',
-                letterSpacing: '1px',
-                paddingBottom: '12px',
-                position: 'relative',
-                borderBottom: selectedCategory === cat ? '2px solid #111111' : '2px solid transparent',
-                transition: 'all 0.2s ease',
-              }}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-
-        {/* Grid Produk */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '60px 30px' }}>
-          {filteredProducts.map((prod) => {
-            return (
-              <article key={prod.id} style={{ background: '#ffffff', display: 'flex', flexDirection: 'column', height: '100%' }}>
-                
-                {/* Bingkai Imej */}
-                <div 
-                  style={{ 
-                    aspectRatio: '3/4', 
-                    overflow: 'hidden', 
-                    background: '#f6f6f6', 
-                    cursor: 'pointer',
-                    position: 'relative',
-                    padding: '20px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    boxSizing: 'border-box'
-                  }}
-                  onClick={() => setActiveProduct(prod)}
-                >
-                  <img 
-                    src={prod.image} 
-                    alt={prod.name} 
-                    style={{ 
-                      width: '100%', 
-                      height: '100%', 
-                      objectFit: 'contain',
-                      transition: 'transform 0.4s ease'
-                    }} 
-                    onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.03)'}
-                    onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1.0)'}
-                  />
-                  <div style={{
-                    position: 'absolute',
-                    bottom: '0',
-                    left: '0',
-                    right: '0',
-                    background: 'rgba(17,17,17,0.7)',
-                    color: '#ffffff',
-                    padding: '10px',
-                    textAlign: 'center',
+            {/* Bar Menu Kategori */}
+            <div style={{ display: 'flex', gap: isMobile ? '15px' : '25px', marginBottom: '30px', borderBottom: '1px solid #f1f1f1', paddingBottom: '15px', overflowX: 'auto', width: '100%' }}>
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setSelectedCategory(cat)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
                     fontSize: '0.8rem',
-                    fontWeight: 'bold',
+                    fontWeight: '700',
+                    color: selectedCategory === cat ? '#111111' : '#767676',
+                    cursor: 'pointer',
                     letterSpacing: '1px',
-                    opacity: 0,
-                    transition: 'opacity 0.2s ease',
+                    paddingBottom: '10px',
+                    whiteSpace: 'nowrap',
+                    borderBottom: selectedCategory === cat ? '2px solid #111111' : '2px solid transparent',
                   }}
-                  className="quick-view-overlay"
-                  onMouseEnter={(e) => e.currentTarget.style.opacity = 1}
-                  onMouseLeave={(e) => e.currentTarget.style.opacity = 0}
-                  >
-                    QUICK VIEW / DETAILS
-                  </div>
-                  {prod.badge && (
-                    <span style={{ position: 'absolute', top: '15px', left: '15px', background: '#111111', color: '#ffffff', fontSize: '0.65rem', fontWeight: 'bold', padding: '5px 10px', letterSpacing: '1px' }}>
-                      {prod.badge}
-                    </span>
-                  )}
-                </div>
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
 
-                {/* Info Produk */}
-                <div style={{ padding: '20px 0 0 0', display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
-                  <h3 
-                    style={{ fontSize: '1.05rem', fontWeight: '700', margin: '0 0 6px 0', color: '#111111', letterSpacing: '0.5px', cursor: 'pointer', lineHeight: '1.3' }}
-                    onClick={() => setActiveProduct(prod)}
-                  >
-                    {prod.name}
-                  </h3>
-                  
-                  <div style={{ fontSize: '0.85rem', color: '#767676', marginBottom: '15px', display: 'block', fontWeight: '500' }}>
-                    {prod.category}
-                  </div>
-
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 'auto', paddingTop: '15px', borderTop: '1px solid #f5f5f5' }}>
-                    <span style={{ fontSize: '1.1rem', fontWeight: '700', color: '#111111' }}>
-                      RM {prod.price.toFixed(2)}
-                    </span>
-                    <button 
-                      type="button" 
-                      onClick={() => setActiveProduct(prod)}
+            {/* Grid Produk */}
+            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fill, minmax(320px, 1fr))', gap: '40px 20px' }}>
+              {filteredProducts.map((prod) => {
+                return (
+                  <article key={prod.id} style={{ background: '#ffffff', display: 'flex', flexDirection: 'column', height: '100%' }}>
+                    <div 
                       style={{ 
-                        padding: '10px 22px', 
-                        borderRadius: '30px', 
-                        fontWeight: 'bold',
-                        fontSize: '0.8rem',
-                        background: '#111111',
-                        color: '#ffffff',
-                        border: 'none',
+                        aspectRatio: '3/4', 
+                        overflow: 'hidden', 
+                        background: '#f6f6f6', 
                         cursor: 'pointer',
-                        transition: 'background 0.2s',
-                        textTransform: 'uppercase',
-                        letterSpacing: '1.5px'
+                        position: 'relative',
+                        padding: '15px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        boxSizing: 'border-box'
                       }}
+                      onClick={() => handleOpenProduct(prod)}
                     >
-                      View Details
-                    </button>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+                      <img src={prod.images[0]} alt={prod.name} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                    </div>
 
-        {/* POP-UP DETAIL PRODUK (QUICK VIEW MODAL) */}
+                    <div style={{ padding: '15px 0 0 0', display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
+                      <h3 style={{ fontSize: '1rem', fontWeight: '700', margin: '0 0 4px 0', color: '#111111', cursor: 'pointer' }} onClick={() => handleOpenProduct(prod)}>
+                        {prod.name}
+                      </h3>
+                      <div style={{ fontSize: '0.8rem', color: '#767676', marginBottom: '15px', display: 'block', fontWeight: '500' }}>
+                        {prod.category}
+                      </div>
+
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 'auto', paddingTop: '10px', borderTop: '1px solid #f5f5f5' }}>
+                        <span style={{ fontSize: '1.05rem', fontWeight: '700', color: '#111111' }}>
+                          RM {prod.price.toFixed(2)}
+                        </span>
+                        <button 
+                          type="button" 
+                          onClick={() => handleOpenProduct(prod)}
+                          style={{ padding: '8px 18px', borderRadius: '30px', fontWeight: 'bold', fontSize: '0.75rem', background: '#111111', color: '#ffffff', border: 'none', cursor: 'pointer' }}
+                        >
+                          View Details
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </>
+        )}
+
+        {/* ============================================== */}
+        {/* FASA 2: ISI MAKLUMAT PENGHANTARAN / BILLING */}
+        {/* ============================================== */}
+        {checkoutStep === 'billing' && (
+          <div style={{ maxWidth: '600px', margin: '40px auto', background: '#ffffff', border: '1px solid #e5e5e5', padding: isMobile ? '20px' : '40px', boxSizing: 'border-box' }}>
+            <h3 style={{ fontSize: '1.5rem', fontWeight: '800', marginBottom: '20px', letterSpacing: '-0.5px' }}>SHIPPING & BILLING INFO</h3>
+            
+            <form onSubmit={handleBillingSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+              <div>
+                <label style={{ fontSize: '0.75rem', fontWeight: 'bold', display: 'block', marginBottom: '6px' }}>FULL NAME</label>
+                <input 
+                  type="text" 
+                  required
+                  placeholder="e.g. Muhammad Haikal"
+                  value={billingDetails.fullName}
+                  onChange={(e) => setBillingDetails({ ...billingDetails, fullName: e.target.value })}
+                  style={{ width: '100%', padding: '12px', border: '1px solid #e5e5e5', boxSizing: 'border-box', outline: 'none' }}
+                />
+              </div>
+
+              <div>
+                <label style={{ fontSize: '0.75rem', fontWeight: 'bold', display: 'block', marginBottom: '6px' }}>EMAIL ADDRESS</label>
+                <input 
+                  type="email" 
+                  required
+                  placeholder="e.g. haikal@gmail.com"
+                  value={billingDetails.email}
+                  onChange={(e) => setBillingDetails({ ...billingDetails, email: e.target.value })}
+                  style={{ width: '100%', padding: '12px', border: '1px solid #e5e5e5', boxSizing: 'border-box', outline: 'none' }}
+                />
+              </div>
+
+              <div>
+                <label style={{ fontSize: '0.75rem', fontWeight: 'bold', display: 'block', marginBottom: '6px' }}>PHONE NUMBER</label>
+                <input 
+                  type="tel" 
+                  required
+                  placeholder="e.g. +60123456789"
+                  value={billingDetails.phone}
+                  onChange={(e) => setBillingDetails({ ...billingDetails, phone: e.target.value })}
+                  style={{ width: '100%', padding: '12px', border: '1px solid #e5e5e5', boxSizing: 'border-box', outline: 'none' }}
+                />
+              </div>
+
+              <div>
+                <label style={{ fontSize: '0.75rem', fontWeight: 'bold', display: 'block', marginBottom: '6px' }}>SHIPPING ADDRESS</label>
+                <textarea 
+                  required
+                  rows="3"
+                  placeholder="Enter full physical address for postage"
+                  value={billingDetails.address}
+                  onChange={(e) => setBillingDetails({ ...billingDetails, address: e.target.value })}
+                  style={{ width: '100%', padding: '12px', border: '1px solid #e5e5e5', boxSizing: 'border-box', outline: 'none', resize: 'vertical', fontFamily: 'inherit' }}
+                />
+              </div>
+
+              <div style={{ display: 'flex', gap: '15px', marginTop: '10px' }}>
+                <button 
+                  type="button" 
+                  onClick={() => setCheckoutStep('shop')}
+                  style={{ width: '50%', padding: '14px', background: '#f5f5f5', color: '#111111', border: 'none', fontWeight: 'bold', cursor: 'pointer' }}
+                >
+                  Back to Bag
+                </button>
+                <button 
+                  type="submit"
+                  style={{ width: '50%', padding: '14px', background: '#111111', color: '#ffffff', border: 'none', fontWeight: 'bold', cursor: 'pointer' }}
+                >
+                  Proceed to Payment
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {/* ============================================== */}
+        {/* FASA 3: GERBANG PEMBAYARAN FPX (FPX GATEWAY MOCKUP) */}
+        {/* ============================================== */}
+        {checkoutStep === 'fpx' && (
+          <div style={{ maxWidth: '550px', margin: '40px auto', background: '#fcfcfc', border: '1px solid #bfa15f', borderRadius: '4px', overflow: 'hidden' }}>
+            {/* Header FPX */}
+            <div style={{ background: '#bfa15f', padding: '20px', color: '#ffffff', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <span style={{ fontSize: '1.5rem' }}>🏦</span>
+                <div>
+                  <h4 style={{ margin: 0, fontWeight: '800', letterSpacing: '0.5px' }}>FPX SECURE PAYMENT</h4>
+                  <small style={{ opacity: 0.9 }}>Penang Ferry Run 2026 Merchandise</small>
+                </div>
+              </div>
+              <span style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>RM {(totalCartPrice + (totalCartPrice * 0.06) + 10).toFixed(2)}</span>
+            </div>
+
+            {/* Isi FPX */}
+            <div style={{ padding: '30px', boxSizing: 'border-box' }}>
+              <div style={{ marginBottom: '20px', background: '#ffffff', border: '1px solid #e5e5e5', padding: '15px', borderRadius: '4px' }}>
+                <p style={{ margin: '0 0 5px 0', fontSize: '0.8rem', color: '#767676' }}>Paying To:</p>
+                <strong style={{ fontSize: '0.95rem' }}>Rakyat Digital (Penang Ferry Run 2026)</strong>
+              </div>
+
+              <span style={{ fontSize: '0.8rem', fontWeight: 'bold', display: 'block', marginBottom: '10px', color: '#111111' }}>SELECT YOUR ONLINE BANKING:</span>
+              
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '30px' }}>
+                {['Maybank2u', 'CIMB Clicks', 'Bank Islam', 'RHB Now', 'Public Bank', 'AmBank'].map((bank) => (
+                  <button
+                    key={bank}
+                    onClick={() => setSelectedBank(bank)}
+                    style={{
+                      padding: '15px',
+                      background: selectedBank === bank ? '#111111' : '#ffffff',
+                      color: selectedBank === bank ? '#ffffff' : '#111111',
+                      border: selectedBank === bank ? '1px solid #111111' : '1px solid #e5e5e5',
+                      borderRadius: '4px',
+                      fontWeight: 'bold',
+                      fontSize: '0.85rem',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                      transition: 'all 0.2s'
+                    }}
+                  >
+                    🏦 {bank}
+                  </button>
+                ))}
+              </div>
+
+              {isPaying ? (
+                <div style={{ textAlign: 'center', padding: '20px 0' }}>
+                  <span style={{ fontSize: '2rem', display: 'block', animation: 'spin 1s linear infinite' }}>⏳</span>
+                  <p style={{ fontWeight: 'bold', marginTop: '10px', color: '#111111' }}>Processing secure FPX transaction... Please wait.</p>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', gap: '15px' }}>
+                  <button 
+                    onClick={() => setCheckoutStep('billing')}
+                    style={{ width: '40%', padding: '14px', background: '#f5f5f5', color: '#111111', border: 'none', fontWeight: 'bold', cursor: 'pointer', borderRadius: '4px' }}
+                  >
+                    Cancel
+                  </button>
+                  <button 
+                    onClick={handlePayNow}
+                    style={{ width: '60%', padding: '14px', background: '#bfa15f', color: '#ffffff', border: 'none', fontWeight: 'bold', cursor: 'pointer', borderRadius: '4px', letterSpacing: '0.5px' }}
+                  >
+                    PAY NOW VIA FPX
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ============================================== */}
+        {/* FASA 4: RESIT RASMI BAYARAN BERJAYA (SUCCESS / RECEIPT) */}
+        {/* ============================================== */}
+        {checkoutStep === 'success' && paymentReceipt && (
+          <div style={{ maxWidth: '600px', margin: '40px auto', background: '#ffffff', border: '1px solid #e5e5e5', boxShadow: '0 10px 30px rgba(0,0,0,0.05)', boxSizing: 'border-box' }}>
+            {/* Slaid Kejayaan */}
+            <div style={{ background: '#2e7d32', color: '#ffffff', padding: '30px', textAlign: 'center' }}>
+              <span style={{ fontSize: '3rem', display: 'block', marginBottom: '10px' }}>✅</span>
+              <h3 style={{ margin: '0 0 5px 0', fontSize: '1.5rem', fontWeight: '800' }}>PAYMENT SUCCESSFUL!</h3>
+              <p style={{ margin: 0, opacity: 0.9, fontSize: '0.85rem' }}>Thank you for purchasing the Penang Ferry Run 2026 Memorabilia.</p>
+            </div>
+
+            {/* Kandungan Resit */}
+            <div style={{ padding: isMobile ? '20px' : '40px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px dashed #e5e5e5', paddingBottom: '15px', marginBottom: '20px', fontSize: '0.8rem', color: '#767676' }}>
+                <div>
+                  <p style={{ margin: '0 0 4px 0' }}>Receipt No: <strong>{paymentReceipt.receiptNo}</strong></p>
+                  <p style={{ margin: 0 }}>Date: {paymentReceipt.date}</p>
+                </div>
+                <div style={{ textAlign: 'right' }}>
+                  <p style={{ margin: '0 0 4px 0' }}>Payment Mode: <strong>FPX ({paymentReceipt.bank})</strong></p>
+                  <p style={{ margin: 0 }}>Merchant: Rakyat Digital</p>
+                </div>
+              </div>
+
+              {/* Butiran Pembeli */}
+              <div style={{ marginBottom: '25px', fontSize: '0.85rem' }}>
+                <h5 style={{ margin: '0 0 8px 0', fontWeight: 'bold', textTransform: 'uppercase', color: '#111111' }}>Shipping Details:</h5>
+                <p style={{ margin: '0 0 4px 0' }}><strong>Name:</strong> {paymentReceipt.billing.fullName}</p>
+                <p style={{ margin: '0 0 4px 0' }}><strong>Phone:</strong> {paymentReceipt.billing.phone}</p>
+                <p style={{ margin: '0 0 4px 0' }}><strong>Email:</strong> {paymentReceipt.billing.email}</p>
+                <p style={{ margin: 0 }}><strong>Address:</strong> {paymentReceipt.billing.address}</p>
+              </div>
+
+              {/* Ringkasan Tempahan */}
+              <h5 style={{ margin: '0 0 10px 0', fontWeight: 'bold', textTransform: 'uppercase', color: '#111111', fontSize: '0.85rem' }}>Order Summary:</h5>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', borderBottom: '1px solid #e5e5e5', paddingBottom: '15px', marginBottom: '15px' }}>
+                {paymentReceipt.items.map((item) => (
+                  <div key={`${item.id}-${item.size}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.85rem' }}>
+                    <div>
+                      <strong>{item.name}</strong>
+                      <span style={{ display: 'block', fontSize: '0.75rem', color: '#767676' }}>Size: {item.size} / Qty: {item.qty}</span>
+                    </div>
+                    <strong>RM {(item.price * item.qty).toFixed(2)}</strong>
+                  </div>
+                ))}
+              </div>
+
+              {/* Jumlah Ringkasan */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.85rem', color: '#111111', borderBottom: '1px solid #e5e5e5', paddingBottom: '15px', marginBottom: '20px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Subtotal</span>
+                  <span>RM {paymentReceipt.subtotal.toFixed(2)}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>SST (6%)</span>
+                  <span>RM {paymentReceipt.tax.toFixed(2)}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Shipping &amp; Delivery Fee</span>
+                  <span>RM {paymentReceipt.shipping.toFixed(2)}</span>
+                </div>
+              </div>
+
+              {/* Grand Total */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 'bold', fontSize: '1.15rem', color: '#111111', marginBottom: '30px' }}>
+                <span>TOTAL PAID</span>
+                <span>RM {paymentReceipt.total.toFixed(2)}</span>
+              </div>
+
+              <button 
+                onClick={() => setCheckoutStep('shop')}
+                style={{
+                  width: '100%',
+                  padding: '14px',
+                  background: '#111111',
+                  color: '#ffffff',
+                  border: 'none',
+                  fontWeight: 'bold',
+                  cursor: 'pointer',
+                  borderRadius: '30px',
+                  fontSize: '0.85rem'
+                }}
+              >
+                Continue Shopping
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* POP-UP DETAIL PRODUK (SLIDER GAMBAR & CARTA SAIZ) */}
         {activeProduct && (
           <div 
             style={{
@@ -397,7 +638,7 @@ export default function MerchandiseSection({ onBackHome }) {
               alignItems: 'center',
               justifyContent: 'center',
               zIndex: 10000,
-              padding: '20px'
+              padding: isMobile ? '10px' : '20px'
             }}
             onClick={() => setActiveProduct(null)}
           >
@@ -406,83 +647,164 @@ export default function MerchandiseSection({ onBackHome }) {
                 background: '#ffffff',
                 width: '100%',
                 maxWidth: '850px',
-                borderRadius: '0px',
                 position: 'relative',
                 boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15)',
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))',
-                overflow: 'hidden',
-                maxHeight: '90vh',
+                gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
+                overflowY: 'auto',
+                maxHeight: '95vh',
               }}
               onClick={(e) => e.stopPropagation()}
             >
+              {/* Butang Tutup */}
               <button 
                 onClick={() => setActiveProduct(null)}
                 style={{
                   position: 'absolute',
-                  top: '15px',
-                  right: '20px',
-                  background: 'none',
+                  top: '10px',
+                  right: '15px',
+                  background: 'rgba(255, 255, 255, 0.8)',
                   border: 'none',
-                  fontSize: '2rem',
+                  fontSize: '1.8rem',
                   cursor: 'pointer',
                   zIndex: 10,
                   color: '#111111',
-                  fontWeight: '300'
+                  width: '35px',
+                  height: '35px',
+                  borderRadius: '50%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  boxShadow: '0 4px 10px rgba(0,0,0,0.05)'
                 }}
               >
                 &times;
               </button>
 
-              <div style={{ background: '#f6f6f6', padding: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              {/* SISI KIRI: SLIDER GAMBAR */}
+              <div style={{ background: '#f6f6f6', padding: '20px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative', minHeight: isMobile ? '280px' : '450px' }}>
+                
+                {activeProduct.images.length > 1 && (
+                  <button
+                    onClick={() => setActiveImgIndex((prev) => (prev === 0 ? activeProduct.images.length - 1 : prev - 1))}
+                    style={{
+                      position: 'absolute',
+                      left: '15px',
+                      background: '#ffffff',
+                      border: '1px solid #e5e5e5',
+                      borderRadius: '50%',
+                      width: '36px',
+                      height: '36px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                      zIndex: 2,
+                      fontWeight: 'bold',
+                      boxShadow: '0 4px 10px rgba(0,0,0,0.05)'
+                    }}
+                  >
+                    ❮
+                  </button>
+                )}
+
                 <img 
-                  src={activeProduct.image} 
+                  src={activeProduct.images[activeImgIndex]} 
                   alt={activeProduct.name} 
-                  style={{ width: '100%', height: 'auto', maxHeight: '400px', objectFit: 'contain' }} 
+                  style={{ width: '100%', height: 'auto', maxHeight: isMobile ? '220px' : '380px', objectFit: 'contain', transition: 'all 0.3s ease' }} 
                 />
+
+                {activeProduct.images.length > 1 && (
+                  <button
+                    onClick={() => setActiveImgIndex((prev) => (prev === activeProduct.images.length - 1 ? 0 : prev + 1))}
+                    style={{
+                      position: 'absolute',
+                      right: '15px',
+                      background: '#ffffff',
+                      border: '1px solid #e5e5e5',
+                      borderRadius: '50%',
+                      width: '36px',
+                      height: '36px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                      zIndex: 2,
+                      fontWeight: 'bold',
+                      boxShadow: '0 4px 10px rgba(0,0,0,0.05)'
+                    }}
+                  >
+                    ❯
+                  </button>
+                )}
+
+                {activeProduct.images.length > 1 && (
+                  <div style={{ marginTop: '15px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                      {activeProduct.images.map((_, idx) => (
+                        <span
+                          key={idx}
+                          onClick={() => setActiveImgIndex(idx)}
+                          style={{
+                            width: '8px',
+                            height: '8px',
+                            borderRadius: '50%',
+                            background: activeImgIndex === idx ? '#111111' : '#cccccc',
+                            cursor: 'pointer',
+                            display: 'inline-block',
+                            transition: 'background 0.2s'
+                          }}
+                        />
+                      ))}
+                    </div>
+                    <span style={{ fontSize: '0.75rem', fontWeight: 'bold', color: '#bfa15f', letterSpacing: '0.5px' }}>
+                      {activeImgIndex === activeProduct.images.length - 1 ? 'VIEWING SIZE CHART' : 'SLIDE TO VIEW NEXT IMAGE'}
+                    </span>
+                  </div>
+                )}
               </div>
 
-              <div style={{ padding: '40px', display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
-                <span style={{ fontSize: '0.75rem', fontWeight: 'bold', color: '#bfa15f', letterSpacing: '1.5px', textTransform: 'uppercase' }}>
+              {/* SISI KANAN: Perincian Atribut */}
+              <div style={{ padding: isMobile ? '25px' : '40px', display: 'flex', flexDirection: 'column' }}>
+                <span style={{ fontSize: '0.7rem', fontWeight: 'bold', color: '#bfa15f', letterSpacing: '1.5px', textTransform: 'uppercase' }}>
                   {activeProduct.badge || 'MEMORABILIA'}
                 </span>
-                <h2 style={{ fontSize: '1.6rem', fontWeight: '800', margin: '5px 0 10px 0', color: '#111111', letterSpacing: '-0.5px' }}>
+                <h2 style={{ fontSize: isMobile ? '1.3rem' : '1.6rem', fontWeight: '800', margin: '5px 0 8px 0', color: '#111111', letterSpacing: '-0.5px', lineHeight: '1.2' }}>
                   {activeProduct.name}
                 </h2>
-                <div style={{ fontSize: '0.9rem', color: '#767676', marginBottom: '20px', display: 'block', fontWeight: '500' }}>
+                <div style={{ fontSize: '0.85rem', color: '#767676', marginBottom: '15px', display: 'block' }}>
                   {activeProduct.category}
                 </div>
 
-                <span style={{ fontSize: '1.4rem', fontWeight: '700', color: '#111111', marginBottom: '20px' }}>
+                <span style={{ fontSize: '1.3rem', fontWeight: '700', color: '#111111', marginBottom: '15px' }}>
                   RM {activeProduct.price.toFixed(2)}
                 </span>
 
-                <hr style={{ border: '0', borderTop: '1px solid #e5e5e5', margin: '0 0 20px 0' }} />
+                <hr style={{ border: '0', borderTop: '1px solid #e5e5e5', margin: '0 0 15px 0' }} />
 
-                <p style={{ color: '#666666', fontSize: '0.85rem', lineHeight: '1.6', marginBottom: '25px' }}>
+                <p style={{ color: '#666666', fontSize: '0.8rem', lineHeight: '1.5', marginBottom: '20px' }}>
                   {activeProduct.desc}
                 </p>
 
                 {/* Pilihan Warna */}
                 {activeProduct.colors.length > 1 && (
-                  <div style={{ marginBottom: '20px' }}>
-                    <span style={{ fontSize: '0.75rem', fontWeight: 'bold', color: '#111111', display: 'block', marginBottom: '8px' }}>
+                  <div style={{ marginBottom: '15px' }}>
+                    <span style={{ fontSize: '0.7rem', fontWeight: 'bold', color: '#111111', display: 'block', marginBottom: '6px' }}>
                       COLOUR: {productStates[activeProduct.id].color.toUpperCase()}
                     </span>
-                    <div style={{ display: 'flex', gap: '8px' }}>
+                    <div style={{ display: 'flex', gap: '6px' }}>
                       {activeProduct.colors.map((c) => (
                         <button
                           key={c}
                           onClick={() => updateProductState(activeProduct.id, 'color', c)}
                           style={{
-                            padding: '6px 16px',
-                            fontSize: '0.75rem',
+                            padding: '4px 12px',
+                            fontSize: '0.7rem',
                             fontWeight: '600',
                             background: productStates[activeProduct.id].color === c ? '#111111' : '#ffffff',
                             color: productStates[activeProduct.id].color === c ? '#ffffff' : '#111111',
                             border: '1px solid #111111',
                             borderRadius: '20px',
-                            cursor: 'pointer'
                           }}
                         >
                           {c}
@@ -494,27 +816,25 @@ export default function MerchandiseSection({ onBackHome }) {
 
                 {/* Pilihan Saiz */}
                 {activeProduct.sizes.length > 0 && (
-                  <div style={{ marginBottom: '25px' }}>
-                    <span style={{ fontSize: '0.75rem', fontWeight: 'bold', color: '#111111', display: 'block', marginBottom: '8px' }}>
+                  <div style={{ marginBottom: '20px' }}>
+                    <span style={{ fontSize: '0.7rem', fontWeight: 'bold', color: '#111111', display: 'block', marginBottom: '6px' }}>
                       SELECT SIZE
                     </span>
-                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                       {activeProduct.sizes.map((s) => (
                         <button
                           key={s}
                           disabled={s === 'Free Size' || s === 'One Size' || s === '750ml'}
                           onClick={() => updateProductState(activeProduct.id, 'size', s)}
                           style={{
-                            width: s.length > 3 ? 'auto' : '40px',
-                            height: '40px',
-                            padding: s.length > 3 ? '0 16px' : '0',
+                            width: s.length > 3 ? 'auto' : '36px',
+                            height: '36px',
+                            padding: s.length > 3 ? '0 12px' : '0',
                             fontSize: '0.75rem',
                             fontWeight: 'bold',
                             background: productStates[activeProduct.id].size === s ? '#111111' : '#ffffff',
                             color: productStates[activeProduct.id].size === s ? '#ffffff' : '#111111',
                             border: productStates[activeProduct.id].size === s ? '1px solid #111111' : '1px solid #e5e5e5',
-                            borderRadius: '0px',
-                            cursor: (s === 'Free Size' || s === 'One Size' || s === '750ml') ? 'default' : 'pointer'
                           }}
                         >
                           {s}
@@ -525,20 +845,20 @@ export default function MerchandiseSection({ onBackHome }) {
                 )}
 
                 {/* Kuantiti & Tambah Ke Beg */}
-                <div style={{ display: 'flex', gap: '15px', alignItems: 'center', marginTop: 'auto' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', border: '1px solid #111111', padding: '2px' }}>
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginTop: 'auto' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', border: '1px solid #111111', padding: '1px' }}>
                     <button 
                       onClick={() => updateProductState(activeProduct.id, 'qty', Math.max(1, productStates[activeProduct.id].qty - 1))}
-                      style={{ width: '32px', height: '32px', background: 'none', border: 'none', fontSize: '1.1rem', cursor: 'pointer' }}
+                      style={{ width: '28px', height: '28px', background: 'none', border: 'none', fontSize: '1rem' }}
                     >
                       -
                     </button>
-                    <span style={{ minWidth: '26px', textAlign: 'center', fontWeight: 'bold', fontSize: '0.9rem' }}>
+                    <span style={{ minWidth: '22px', textAlign: 'center', fontWeight: 'bold', fontSize: '0.85rem' }}>
                       {productStates[activeProduct.id].qty}
                     </span>
                     <button 
                       onClick={() => updateProductState(activeProduct.id, 'qty', productStates[activeProduct.id].qty + 1)}
-                      style={{ width: '32px', height: '32px', background: 'none', border: 'none', fontSize: '1.1rem', cursor: 'pointer' }}
+                      style={{ width: '28px', height: '28px', background: 'none', border: 'none', fontSize: '1rem' }}
                     >
                       +
                     </button>
@@ -548,21 +868,17 @@ export default function MerchandiseSection({ onBackHome }) {
                     onClick={() => handleAddToCart(activeProduct)}
                     style={{
                       flexGrow: 1,
-                      padding: '14px',
+                      padding: '12px',
                       background: '#111111',
                       color: '#ffffff',
                       border: 'none',
                       fontWeight: 'bold',
-                      fontSize: '0.85rem',
+                      fontSize: '0.8rem',
                       letterSpacing: '1px',
                       textTransform: 'uppercase',
-                      cursor: 'pointer',
-                      transition: 'background 0.2s'
                     }}
-                    onMouseEnter={(e) => e.currentTarget.style.background = '#767676'}
-                    onMouseLeave={(e) => e.currentTarget.style.background = '#111111'}
                   >
-                    ADD TO CART
+                    ADD TO BAG
                   </button>
                 </div>
 
@@ -571,9 +887,7 @@ export default function MerchandiseSection({ onBackHome }) {
           </div>
         )}
 
-        {/* ==================================================== */}
-        {/* PREMIUM SHOPPING CART DRAWER (LACI TROLI BELANJA) */}
-        {/* ==================================================== */}
+        {/* LACI TROLI BELANJA */}
         {isCartOpen && (
           <div 
             style={{
@@ -588,85 +902,60 @@ export default function MerchandiseSection({ onBackHome }) {
               display: 'flex',
               justifyContent: 'flex-end',
             }}
-            onClick={() => setIsCartOpen(false)} // Tutup laci apabila klik luar
+            onClick={() => setIsCartOpen(false)}
           >
             <div 
               style={{
                 width: '100%',
-                maxWidth: '420px',
+                maxWidth: isMobile ? '100%' : '420px',
                 background: '#ffffff',
                 height: '100vh',
                 boxShadow: '-10px 0 30px rgba(0,0,0,0.1)',
                 display: 'flex',
                 flexDirection: 'column',
-                padding: '30px',
+                padding: isMobile ? '20px' : '30px',
                 boxSizing: 'border-box',
-                animation: 'slideLeft 0.3s ease'
               }}
-              onClick={(e) => e.stopPropagation()} // Halang tertutup sendiri
+              onClick={(e) => e.stopPropagation()}
             >
-              {/* Kepala Laci */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '35px', borderBottom: '1px solid #e5e5e5', paddingBottom: '15px' }}>
-                <h3 style={{ fontSize: '1.25rem', fontWeight: '800', margin: 0, letterSpacing: '0.5px' }}>CART  ({totalCartCount})</h3>
-                <button 
-                  onClick={() => setIsCartOpen(false)}
-                  style={{ background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: '#111111' }}
-                >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '25px', borderBottom: '1px solid #e5e5e5', paddingBottom: '15px' }}>
+                <h3 style={{ fontSize: '1.1rem', fontWeight: '800', margin: 0, letterSpacing: '0.5px' }}>CART BAG ({totalCartCount})</h3>
+                <button onClick={() => setIsCartOpen(false)} style={{ background: 'none', border: 'none', fontSize: '1.5rem', color: '#111111' }}>
                   &times;
                 </button>
               </div>
 
-              {/* Senarai Barangan Dalam Troli (Kawasan Tatal/Scroll) */}
-              <div style={{ flexGrow: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '25px', paddingRight: '5px' }}>
+              <div style={{ flexGrow: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
                 {cart.length === 0 ? (
                   <div style={{ textAlign: 'center', padding: '50px 0', color: '#767676' }}>
-                    <span style={{ fontSize: '3rem', display: 'block', marginBottom: '15px' }}>👜</span>
-                    <p style={{ fontWeight: '600', fontSize: '0.95rem' }}>Your shopping cart is empty.</p>
+                    <span style={{ fontSize: '2.5rem', display: 'block', marginBottom: '10px' }}>👜</span>
+                    <p style={{ fontWeight: '600', fontSize: '0.9rem' }}>Your bag is empty.</p>
                   </div>
                 ) : (
                   cart.map((item, index) => (
-                    <div key={`${item.id}-${item.size}-${item.color}`} style={{ display: 'flex', gap: '15px', borderBottom: '1px solid #f5f5f5', paddingBottom: '20px' }}>
-                      {/* Gambar Item */}
-                      <div style={{ width: '80px', height: '100px', background: '#f6f6f6', borderRadius: '4px', overflow: 'hidden', padding: '5px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div key={`${item.id}-${item.size}-${item.color}`} style={{ display: 'flex', gap: '15px', borderBottom: '1px solid #f5f5f5', paddingBottom: '15px' }}>
+                      <div style={{ width: '70px', height: '90px', background: '#f6f6f6', borderRadius: '4px', overflow: 'hidden', padding: '5px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         <img src={item.image} alt={item.name} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
                       </div>
                       
-                      {/* Informasi Item */}
                       <div style={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                          <h4 style={{ fontSize: '0.9rem', fontWeight: 'bold', margin: '0 0 4px 0', color: '#111111', lineHeight: '1.3' }}>{item.name}</h4>
-                          <button 
-                            onClick={() => removeFromCart(index)}
-                            style={{ background: 'none', border: 'none', color: '#767676', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 'bold', textDecoration: 'underline' }}
-                          >
+                          <h4 style={{ fontSize: '0.85rem', fontWeight: 'bold', margin: '0 0 4px 0', color: '#111111', lineHeight: '1.2' }}>{item.name}</h4>
+                          <button onClick={() => removeFromCart(index)} style={{ background: 'none', border: 'none', color: '#767676', fontSize: '0.75rem', textDecoration: 'underline' }}>
                             Remove
                           </button>
                         </div>
-                        <span style={{ fontSize: '0.8rem', color: '#767676', marginBottom: '10px' }}>
+                        <span style={{ fontSize: '0.75rem', color: '#767676', marginBottom: '8px' }}>
                           Size: {item.size} / Color: {item.color}
                         </span>
                         
-                        {/* Kuantiti & Harga Terperinci */}
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto' }}>
-                          {/* Pengawal Kuantiti */}
-                          <div style={{ display: 'flex', alignItems: 'center', border: '1px solid #e5e5e5', borderRadius: '4px', padding: '1px' }}>
-                            <button 
-                              onClick={() => updateCartQty(index, -1)}
-                              style={{ width: '24px', height: '24px', background: 'none', border: 'none', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.9rem' }}
-                            >
-                              -
-                            </button>
-                            <span style={{ minWidth: '18px', textAlign: 'center', fontSize: '0.8rem', fontWeight: 'bold' }}>{item.qty}</span>
-                            <button 
-                              onClick={() => updateCartQty(index, 1)}
-                              style={{ width: '24px', height: '24px', background: 'none', border: 'none', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.9rem' }}
-                            >
-                              +
-                            </button>
+                          <div style={{ display: 'flex', alignItems: 'center', border: '1px solid #e5e5e5', borderRadius: '4px' }}>
+                            <button onClick={() => updateCartQty(index, -1)} style={{ width: '22px', height: '22px', background: 'none', border: 'none', fontWeight: 'bold' }}>-</button>
+                            <span style={{ minWidth: '16px', textAlign: 'center', fontSize: '0.75rem', fontWeight: 'bold' }}>{item.qty}</span>
+                            <button onClick={() => updateCartQty(index, 1)} style={{ width: '22px', height: '22px', background: 'none', border: 'none', fontWeight: 'bold' }}>+</button>
                           </div>
-                          
-                          {/* Harga Seunit / Jumlah Harga Item */}
-                          <span style={{ fontSize: '0.95rem', fontWeight: 'bold', color: '#111111' }}>
+                          <span style={{ fontSize: '0.9rem', fontWeight: 'bold', color: '#111111' }}>
                             RM {(item.price * item.qty).toFixed(2)}
                           </span>
                         </div>
@@ -676,36 +965,18 @@ export default function MerchandiseSection({ onBackHome }) {
                 )}
               </div>
 
-              {/* Bahagian Bawah Troli (Pengiraan Subtotal & Checkout) */}
               {cart.length > 0 && (
-                <div style={{ borderTop: '1px solid #e5e5e5', paddingTop: '25px', marginTop: '20px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px', fontWeight: 'bold', fontSize: '1.05rem', color: '#111111' }}>
+                <div style={{ borderTop: '1px solid #e5e5e5', paddingTop: '20px', marginTop: '15px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '15px', fontWeight: 'bold', fontSize: '0.95rem', color: '#111111' }}>
                     <span>SUBTOTAL</span>
                     <span>RM {totalCartPrice.toFixed(2)}</span>
                   </div>
-                  
-                  <p style={{ fontSize: '0.75rem', color: '#767676', lineHeight: '1.4', marginBottom: '20px' }}>
-                    SST and shipping rates will be calculated during the final step at checkout.
-                  </p>
-                  
                   <button 
-                    onClick={() => alert('Sistem checkout akan disepadukan bersama bayaran pendaftaran FPX rasmi larian anda!')}
-                    style={{
-                      width: '100%',
-                      padding: '16px',
-                      background: '#111111',
-                      color: '#ffffff',
-                      border: 'none',
-                      fontWeight: 'bold',
-                      fontSize: '0.85rem',
-                      letterSpacing: '1px',
-                      textTransform: 'uppercase',
-                      cursor: 'pointer',
-                      borderRadius: '30px',
-                      transition: 'background 0.2s'
+                    onClick={() => {
+                      setIsCartOpen(false);
+                      setCheckoutStep('billing'); // Buka borang maklumat penghantaran
                     }}
-                    onMouseEnter={(e) => e.currentTarget.style.background = '#767676'}
-                    onMouseLeave={(e) => e.currentTarget.style.background = '#111111'}
+                    style={{ width: '100%', padding: '14px', background: '#111111', color: '#ffffff', border: 'none', fontWeight: 'bold', fontSize: '0.8rem', letterSpacing: '1px', textTransform: 'uppercase', borderRadius: '30px', cursor: 'pointer' }}
                   >
                     CHECKOUT
                   </button>
