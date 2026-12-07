@@ -273,7 +273,7 @@ export default function MerchandiseSection({ onBackHome, onOrderPaid }) {
         orderRef={order.orderRef}
         amount={order.total}
         merchantName="Rakyat Digital"
-        paymentFor="Penang Ferry Run 2026 Merchandise"
+        paymentFor="Penang Ferry International Run 2026 Merchandise"
         summaryRows={[
           ...order.items.map((item) => ({
             label: `${item.name} (${item.size} / ${item.color}) × ${item.qty}`,
@@ -352,7 +352,7 @@ export default function MerchandiseSection({ onBackHome, onOrderPaid }) {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: isMobile ? 'flex-start' : 'flex-end', flexDirection: isMobile ? 'column' : 'row', gap: '15px', marginBottom: '30px', paddingBottom: '15px' }}>
               <div style={{ textAlign: 'left' }}>
                 <span style={{ letterSpacing: '2px', textTransform: 'uppercase', color: '#767676', fontWeight: 'bold', fontSize: '0.75rem' }}>
-                  PENANG FERRY RUN 2026
+                  PENANG FERRY INTERNATIONAL RUN 2026
                 </span>
                 <h2 style={{ fontSize: isMobile ? '1.8rem' : '2.5rem', fontWeight: '800', marginTop: '5px', color: '#111111', letterSpacing: '-0.5px', textTransform: 'uppercase' }}>
                   The Commemorative Collection
@@ -544,7 +544,7 @@ export default function MerchandiseSection({ onBackHome, onOrderPaid }) {
             <div style={{ background: '#2e7d32', color: '#ffffff', padding: '30px', textAlign: 'center' }}>
               <span style={{ fontSize: '3rem', display: 'block', marginBottom: '10px' }}>✅</span>
               <h3 style={{ margin: '0 0 5px 0', fontSize: '1.5rem', fontWeight: '800' }}>PAYMENT SUCCESSFUL!</h3>
-              <p style={{ margin: 0, opacity: 0.9, fontSize: '0.85rem' }}>Thank you for purchasing the Penang Ferry Run 2026 Memorabilia.</p>
+              <p style={{ margin: 0, opacity: 0.9, fontSize: '0.85rem' }}>Thank you for purchasing the Penang Ferry International Run 2026 Memorabilia.</p>
             </div>
 
             {/* Kandungan Resit */}
@@ -761,7 +761,7 @@ export default function MerchandiseSection({ onBackHome, onOrderPaid }) {
                         />
                       ))}
                     </div>
-                    <span style={{ fontSize: '0.75rem', fontWeight: 'bold', color: '#bfa15f', letterSpacing: '0.5px' }}>
+                    <span style={{ fontSize: '0.75rem', fontWeight: 'bold', color: '#767676', letterSpacing: '0.5px' }}>
                       {activeImgIndex === activeProduct.images.length - 1 ? 'VIEWING SIZE CHART' : 'SLIDE TO VIEW NEXT IMAGE'}
                     </span>
                   </div>
@@ -770,7 +770,7 @@ export default function MerchandiseSection({ onBackHome, onOrderPaid }) {
 
               {/* SISI KANAN: Perincian Atribut */}
               <div style={{ padding: isMobile ? '25px' : '40px', display: 'flex', flexDirection: 'column' }}>
-                <span style={{ fontSize: '0.7rem', fontWeight: 'bold', color: '#bfa15f', letterSpacing: '1.5px', textTransform: 'uppercase' }}>
+                <span style={{ fontSize: '0.7rem', fontWeight: 'bold', color: '#767676', letterSpacing: '1.5px', textTransform: 'uppercase' }}>
                   {activeProduct.badge || 'MEMORABILIA'}
                 </span>
                 <h2 style={{ fontSize: isMobile ? '1.3rem' : '1.6rem', fontWeight: '800', margin: '5px 0 8px 0', color: '#111111', letterSpacing: '-0.5px', lineHeight: '1.2' }}>

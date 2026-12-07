@@ -10,7 +10,7 @@ const formatRM = (n) => `RM ${Number(n).toFixed(2)}`;
  * - orderRef        : nombor rujukan pesanan
  * - amount          : jumlah bayaran (number)
  * - merchantName    : nama merchant pada ringkasan
- * - paymentFor      : tajuk pembayaran, contoh "Penang Ferry Run 2026"
+ * - paymentFor      : tajuk pembayaran, contoh "Penang Ferry International Run 2026"
  * - summaryRows     : [{ label, value }] baris ringkasan di panel kanan
  * - cancelLabel     : teks butang batal / kembali
  * - doneLabel       : teks butang selepas bayaran berjaya
@@ -23,7 +23,7 @@ export default function FpxMockupPage({
   orderRef,
   amount,
   merchantName = 'Penang Ferry Museum',
-  paymentFor = 'Penang Ferry Run 2026',
+  paymentFor = 'Penang Ferry International Run 2026',
   summaryRows = [],
   cancelLabel = 'Cancel & Return',
   doneLabel = 'Done',

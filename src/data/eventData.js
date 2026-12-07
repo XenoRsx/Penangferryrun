@@ -1,23 +1,45 @@
 export const EVENT_INFO = {
-  title: 'Penang Ferry Run 2026',
-  shortTitle: 'Penang Ferry Run',
+  title: 'Penang Ferry International Run 2027',
+  shortTitle: 'Penang Ferry International Run',
   tagline: 'Run for Our Ferry, Run for Our Heritage',
   organizer: 'Penang Ferry Museum',
-  dateLabel: 'Sunday, 29 November 2026',
+  dateLabel: 'Sunday, 28 November 2027',
   firstFlagOff: '06:00 AM MYT',
   venue: 'Pengkalan Weld (Penang Ferry Terminal), George Town, Pulau Pinang',
   shortVenue: 'Pengkalan Weld, George Town',
-  targetIso: '2026-11-29T06:00:00+08:00',
-  fallbackIso: '2027-11-28T06:00:00+08:00',
+  targetIso: '2027-11-28T06:00:00+08:00',
+  fallbackIso: '2028-11-26T06:00:00+08:00',
 };
+
+export const RACE_RESULTS = [
+  {
+    year: '2026',
+    label: 'Penang Ferry International Run 2026',
+    albumUrl: 'https://photos.app.goo.gl/NANzwh2gi4qSVa6b9',
+    coverImage:
+      'https://lh3.googleusercontent.com/pw/AP1GczN3CoosybDlDuRWuLbeYkOgKx0Boenn8e0fZhGkbsljHMEUb6TSDG0TkqVMRSGfmDUTHS7Xh9mMlAiHQiD7hO9JLg7P2WIYQ2uXGnOtK79QFDjLrv26=w1200',
+  },
+];
+
+export const CONTACT_INFO = {
+  address: 'Penang Ferry Museum, Pengkalan Weld, 10300 George Town, Pulau Pinang',
+  email: 'hello@penangferryrun.com',
+  phone: '+60 4-263 0000',
+};
+
+export const SOCIAL_LINKS = [
+  { id: 'instagram', label: 'IG', name: 'Instagram', url: 'https://www.instagram.com/penangferryrun' },
+  { id: 'facebook', label: 'FB', name: 'Facebook', url: 'https://www.facebook.com/penangferryrun' },
+  { id: 'tiktok', label: 'TT', name: 'TikTok', url: 'https://www.tiktok.com/@penangferryrun' },
+  { id: 'youtube', label: 'YT', name: 'YouTube', url: 'https://www.youtube.com/@penangferryrun' },
+];
 
 export const RACE_CATEGORIES = [
   {
-    id: '5KM',
-    distance: '5 KM',
+    id: '6KM',
+    distance: '6 KM',
     title: 'Heritage Fun Run',
-    price: 55,
-    normalPrice: 65,
+    price: 59,
     flagOff: '6:45 AM',
     cutoff: '1.5 Hours',
     minAge: 'Ages 7 and above',
@@ -27,31 +49,26 @@ export const RACE_CATEGORIES = [
     jerseyImage: '/tshirt5km.jpeg',
     sizeChartImage: '/size5km.png',
     routeSummary:
-      'Starts and finishes at Pengkalan Weld, looping past George Town waterfront, Jalan Sultan Ahmad Shah, and the Esplanade (Padang Kota Lama).',
+      'Start & finish at Pengkalan Weld, looping the George Town waterfront and Padang Kota Lama.',
     landmarks: [
       'Start / Finish at Pengkalan Weld',
       'George Town Heritage Street Loop',
       'Jalan Sultan Ahmad Shah Stretch',
       'Esplanade Waterfront Return',
     ],
-    medalSpec:
-      'Brushed silver-tone zinc-alloy medal with deep navy wave enamel, raised Penang Ferry relief, and official 5 KM finisher lanyard.',
-    jerseySpec:
-      'Signal yellow micro-dry jersey with crimson-navy gradient shoulders and "RUN FOR MORE 5 KM" back print.',
     perks: [
-      'Open to ages 7 and above (Boys & Girls podium 7–12 yrs)',
-      'Flag-off: 6:45 AM · Cut-off: 1.5 Hours',
-      'Official 5 KM Yellow Micro-Dry Event Jersey',
-      'Silver-Tone 3D Penang Ferry Finisher Medal',
-      'Lucky Draw Eligibility (Over RM 20,000 in prizes)',
+      'Official Event Tee',
+      'Finisher Medal',
+      'Race Bib (RFID Chip)',
+      'String Bag',
+      'Free Woven Bag (with Add-ons)',
     ],
   },
   {
-    id: '10KM',
-    distance: '10 KM',
+    id: '12KM',
+    distance: '12 KM',
     title: 'Straits Cruiser Run',
-    price: 80,
-    normalPrice: 95,
+    price: 79,
     flagOff: '6:00 AM',
     cutoff: '2.5 Hours',
     minAge: 'Ages 13 and above',
@@ -61,71 +78,215 @@ export const RACE_CATEGORIES = [
     jerseyImage: '/tshirt10km.jpeg',
     sizeChartImage: '/size10km.png',
     routeSummary:
-      'Starts at Pengkalan Weld, passing Esplanade and Jalan Sultan Ahmad Shah out to Gurney Drive, before returning via Jalan Burma and Jalan Anson.',
+      'Start at Pengkalan Weld, out to Gurney Drive, then back via Jalan Burma.',
     landmarks: [
       'Start / Finish at Pengkalan Weld',
       'Esplanade & Jalan Sultan Ahmad Shah',
       'Gurney Drive Coastal Turnaround',
       'Jalan Burma & Jalan Anson Return',
     ],
-    medalSpec:
-      'Antique gold-tone zinc-alloy medal with deep navy wave enamel, sculpted Penang Ferry centerpiece, and official 10 KM finisher lanyard.',
-    jerseySpec:
-      'Charcoal black micro-dry performance jersey with yellow-crimson wave accents and reflective piping.',
     perks: [
-      'Open to ages 13 and above (Open, Veteran 40+, & Youth categories)',
-      'Flag-off: 6:00 AM · Cut-off: 2.5 Hours',
-      'Official 10 KM Charcoal Micro-Dry Event Jersey',
-      'Gold-Tone 3D Penang Ferry Finisher Medal + Timing Bib',
-      'Cash Podium Prizes up to RM 300 + Lucky Draw Entry',
+      'Official Event Tee',
+      'Finisher Medal',
+      'Race Bib (RFID Chip)',
+      'String Bag',
+      'Free Woven Bag (with Add-ons)',
     ],
   },
 ];
 
 export const RUNNER_PACKAGES = [
   {
-    id: 'normal',
-    name: 'Normal',
+    id: 'standard',
+    name: 'Standard Runner',
+    adminLabel: 'Normal',
     badge: 'Standard Entry',
-    addOnPrice: 0,
-    tagline: 'Complete race essentials for casual runners and families.',
-    featured: false,
+    tagline: 'Essential race kit for every participant.',
+    prices: { '6KM': 59, '12KM': 79 },
     inclusions: [
-      'Official 5 KM or 10 KM Event Jersey (3XS–7XL)',
-      'Race Bib (RFID Timing Chip for 10 KM)',
-      '3D Penang Ferry Finisher Medal (Silver 5K / Gold 10K)',
-      'E-Certificate, Post-Race Refreshments & Lucky Draw Entry',
+      'Official Event Tee (3XS–7XL)',
+      'Finisher Medal',
+      'Race Bib with Timing Chip',
+      'String Bag',
+      'Free Woven Bag (with Add-on items)',
     ],
   },
   {
     id: 'elite',
-    name: 'Elite',
-    badge: 'Most Popular',
-    addOnPrice: 35,
-    tagline: 'Priority start pen and performance perks for competitive pacers.',
-    featured: true,
+    name: 'Elite Runner',
+    adminLabel: 'Elite',
+    badge: 'Limited to 1,000 pax',
+    tagline: 'Exclusive merch, sponsor goodies & trolley bag.',
+    prices: { '6KM': 269, '12KM': 289 },
     inclusions: [
-      'Everything in Normal Package',
-      'Priority Front Starting Corral (Wave A)',
-      'Personalized Runner Name on Official Bib',
-      'Priority Baggage Drop & Chilled Recovery Pack',
+      '6 KM (RM 269) or 12 KM (RM 289) Entry',
+      'Exclusive Elite Running Tee Design',
+      'Get ALL Exclusive Merchandise Items',
+      'At least 10 Items Sponsor Goodies',
+      'Premium Trolley Bag',
     ],
   },
   {
     id: 'vip',
-    name: 'VIP',
-    badge: 'Museum Hospitality',
-    addOnPrice: 85,
-    tagline: 'Exclusive Penang Ferry Museum hospitality and collector keepsakes.',
-    featured: false,
+    name: 'VIP Runner',
+    adminLabel: 'VIP',
+    badge: 'Limited to 50 pax',
+    tagline: 'The ultimate ferry heritage experience.',
+    fixedPrice: 999,
     inclusions: [
-      'Everything in Elite Package',
-      'Penang Ferry Museum VIP Lounge & Light Breakfast Access',
-      'Limited-Edition Commemorative Ferry Enamel Pin & Cap',
-      'Express Race Kit Counter & Reserved Finish Photo Zone',
+      'Both 6 KM + 12 KM Entries Included',
+      'VIP Special Design Tee',
+      'Exclusive Elite Running Tee Design',
+      'Get ALL Exclusive Merchandise Items',
+      'At least 10 Items Sponsor Goodies',
+      'Premium Trolley Bag',
+      'Breakfast Private Lounge (Ferry Rooftop / Special Tent)',
     ],
   },
 ];
+
+/**
+ * Returns the full payable amount for a package in a given distance.
+ * Standard & Elite use per-distance `prices`; VIP uses a single fixed price.
+ */
+export function getPackagePrice(pkg, categoryId) {
+  if (!pkg) return 0;
+  if (typeof pkg.fixedPrice === 'number') return pkg.fixedPrice;
+  if (pkg.prices && typeof pkg.prices[categoryId] === 'number') {
+    return pkg.prices[categoryId];
+  }
+  return 0;
+}
+
+/**
+ * Side-by-side feature matrix used by the PFIR 2027 package comparison table.
+ * A `true` / `false` value renders as a tick / dash; a string renders as text.
+ */
+export const PACKAGE_COMPARISON = {
+  columns: [
+    {
+      id: 'standard',
+      name: 'Standard Runner',
+      note: 'Standard Entry',
+      priceLine: '6 KM RM 59 · 12 KM RM 79',
+    },
+    {
+      id: 'elite',
+      name: 'Elite Runner',
+      note: 'Limited to 1,000 pax',
+      priceLine: '6 KM RM 269 · 12 KM RM 289',
+    },
+    {
+      id: 'vip',
+      name: 'VIP Runner',
+      note: 'Limited to 50 pax',
+      priceLine: 'RM 999 · 6 KM + 12 KM',
+    },
+  ],
+  rows: [
+    {
+      label: 'Distance Entry',
+      standard: '6 KM or 12 KM',
+      elite: '6 KM or 12 KM',
+      vip: 'Both 6 KM + 12 KM',
+    },
+    {
+      label: 'Official Event Tee',
+      standard: true,
+      elite: 'Exclusive Design',
+      vip: 'VIP Special Design',
+    },
+    {
+      label: 'Finisher Medal',
+      standard: true,
+      elite: true,
+      vip: true,
+    },
+    {
+      label: 'Race Bib (Timing Chip)',
+      standard: true,
+      elite: true,
+      vip: true,
+    },
+    {
+      label: 'String Bag',
+      standard: true,
+      elite: true,
+      vip: true,
+    },
+    {
+      label: 'Free Woven Bag (with Add-ons)',
+      standard: true,
+      elite: true,
+      vip: true,
+    },
+    {
+      label: 'All Exclusive Merchandise Items',
+      standard: false,
+      elite: true,
+      vip: true,
+    },
+    {
+      label: 'Exclusive Running Tee Design',
+      standard: false,
+      elite: true,
+      vip: true,
+    },
+    {
+      label: '10+ Sponsor Goodies',
+      standard: false,
+      elite: true,
+      vip: true,
+    },
+    {
+      label: 'Premium Trolley Bag',
+      standard: false,
+      elite: true,
+      vip: true,
+    },
+    {
+      label: 'VIP Special Design Tee',
+      standard: false,
+      elite: false,
+      vip: true,
+    },
+    {
+      label: 'Breakfast Private Lounge',
+      standard: false,
+      elite: false,
+      vip: true,
+    },
+  ],
+};
+
+export const ADD_ON_ITEMS = [
+  { id: 'finisher_tee', name: 'Finisher Tee Exclusive Edition', price: 49.90 },
+  { id: 'bath_towel', name: 'Bath Towel', price: 39.90 },
+  { id: 'face_towel', name: 'Face Towel', price: 19.90 },
+  { id: 'headband', name: 'Headband', price: 15.90 },
+  { id: 'wristband', name: 'Wristband', price: 12.90 },
+  { id: 'socks', name: 'Socks', price: 19.90 },
+  { id: 'cap', name: 'Running Cap', price: 25.90 },
+  { id: 'arm_sleeve', name: 'Arm Sleeve', price: 19.90 },
+  { id: 'singlet', name: 'Running Singlet', price: 22.90 },
+  { id: 'pin', name: 'Enamel Pin (2 in 1)', price: 7.90 },
+  { id: 'lanyard', name: 'Lanyard', price: 9.90 },
+  { id: 'medal_stand', name: 'Medal Stand Display', price: 9.90 },
+  { id: 'luggage_tag', name: 'Luggage Tag', price: 15.00 }, // price assumed
+];
+
+/**
+ * Total price of a selected add-on map ({ [id]: qty }).
+ */
+export function getAddOnTotal(selectedAddOns) {
+  if (!selectedAddOns) return 0;
+  const total = ADD_ON_ITEMS.reduce((sum, item) => {
+    const qty = Number(selectedAddOns[item.id]) || 0;
+    return sum + qty * item.price;
+  }, 0);
+  return Math.round(total * 100) / 100;
+}
+
 
 export const PODIUM_PRIZES = [
   {
@@ -153,15 +314,15 @@ export const LUCKY_DRAW_PRIZES = [
 
 export const KIT_COLLECTION_INFO = {
   venue: 'Penang Ferry Museum',
-  date: 'Saturday, 28 November 2026',
+  date: 'Saturday, 27 November 2027',
   time: '10:00 AM to 6:00 PM',
   image: '/racekitcollection.jpeg',
   policies: [
-    'Strictly no changes in T-shirt sizes once registration is confirmed.',
-    'No late race kit collection will be entertained on race morning.',
-    'Race kits not collected after the designated date will be deemed unwanted and may be redistributed by the organiser.',
-    'If unable to collect in person, you may nominate a representative with a copy of your IC/Passport for verification.',
-    'All participants must present their official E-ticket during collection.',
+    'No jersey size changes after registration.',
+    'No kit collection on race morning.',
+    'Uncollected kits may be redistributed.',
+    'A representative may collect with your IC/Passport copy.',
+    'Bring your E-ticket to collect.',
   ],
 };
 

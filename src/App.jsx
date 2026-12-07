@@ -5,6 +5,9 @@ import CountdownTimer from './components/CountdownTimer';
 import FpxMockupPage from './components/FpxMockupPage';
 import RegistrationPage from './components/RegistrationPage';
 import MerchandiseSection from './components/MerchandiseSection';
+import PackageComparison from './components/PackageComparison';
+import ResultPage from './components/ResultPage';
+import AboutPage from './components/AboutPage';
 
 import {
   EVENT_INFO,
@@ -15,6 +18,8 @@ import {
   PODIUM_PRIZES,
   RACE_CATEGORIES,
   RUNNER_PACKAGES,
+  CONTACT_INFO,
+  SOCIAL_LINKS,
 } from './data/eventData';
 
 const STORAGE_KEY_RUNNERS = 'penang_ferry_run_participants_v1';
@@ -39,6 +44,8 @@ function getPageFromHash() {
   if (hash === '#/fpx') return 'fpx';
   if (hash === '#/admin') return 'admin';
   if (hash === '#/merchandise') return 'merchandise'; // <-- MENGHUBUNGKAN HALAMAN BARU
+  if (hash === '#/results') return 'results';
+  if (hash === '#/about') return 'about';
   return 'home';
 }
 
@@ -60,6 +67,8 @@ function loadInitialRunners() {
 export default function App() {
   const [page, setPage] = useState(getPageFromHash);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [runMenuOpen, setRunMenuOpen] = useState(false);
+  const [resultMenuOpen, setResultMenuOpen] = useState(false);
   const [activeDistanceTab, setActiveDistanceTab] = useState('10KM');
   const [showSizeTable, setShowSizeTable] = useState(false);
   const [lightbox, setLightbox] = useState(null);
@@ -72,10 +81,11 @@ export default function App() {
     icNumber: '',
     email: '',
     phone: '',
-    categoryId: '10KM',
-    packageId: 'normal',
+    categoryId: '12KM',
+    packageId: 'standard',
     size: 'M',
     emergency: '',
+    addOns: {},
   });
 
   const [checkoutOrder, setCheckoutOrder] = useState(null);
@@ -137,8 +147,44 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [lightbox]);
 
+  // Close the "Run 2027" dropdown on outside click or Escape
+  useEffect(() => {
+    if (!runMenuOpen) return undefined;
+    const onDocClick = (e) => {
+      if (!e.target.closest('.dropdown-container')) setRunMenuOpen(false);
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setRunMenuOpen(false);
+    };
+    document.addEventListener('click', onDocClick);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('click', onDocClick);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [runMenuOpen]);
+
+  // Close the "Result" dropdown on outside click or Escape
+  useEffect(() => {
+    if (!resultMenuOpen) return undefined;
+    const onDocClick = (e) => {
+      if (!e.target.closest('.dropdown-container')) setResultMenuOpen(false);
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setResultMenuOpen(false);
+    };
+    document.addEventListener('click', onDocClick);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('click', onDocClick);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [resultMenuOpen]);
+
   const navigateTo = (targetPage, sectionId) => {
     setMenuOpen(false);
+    setRunMenuOpen(false);
+    setResultMenuOpen(false);
     setPage(targetPage);
 
     if (targetPage === 'register') {
@@ -165,6 +211,18 @@ export default function App() {
       return;
     }
 
+    if (targetPage === 'results') {
+      window.location.hash = '#/results';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    if (targetPage === 'about') {
+      window.location.hash = '#/about';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
     window.location.hash = sectionId ? `#${sectionId}` : '';
     if (sectionId) {
       setTimeout(() => {
@@ -185,7 +243,7 @@ export default function App() {
     navigateTo('register');
   };
 
-  const handleProceedToFpx = ({ category, pkg, totalAmount }) => {
+  const handleProceedToFpx = ({ category, pkg, totalAmount, addOns = [] }) => {
     const orderRef = `PFR-${Date.now().toString().slice(-6)}`;
     setCheckoutOrder({
       orderRef,
@@ -197,6 +255,7 @@ export default function App() {
       emergency: formData.emergency.trim(),
       category,
       pkg,
+      addOns,
       totalAmount,
     });
     navigateTo('fpx');
@@ -222,8 +281,9 @@ export default function App() {
       phone: checkoutOrder.phone,
       emergency: checkoutOrder.emergency,
       category: checkoutOrder.category.distance,
-      pkg: checkoutOrder.pkg.name,
+      pkg: checkoutOrder.pkg.adminLabel || checkoutOrder.pkg.name,
       size: checkoutOrder.size,
+      addOns: checkoutOrder.addOns || [],
       amount: checkoutOrder.totalAmount,
       payment: `FPX (${bank.name})`,
       fpxTxnId,
@@ -251,6 +311,7 @@ export default function App() {
       email: '',
       phone: '',
       emergency: '',
+      addOns: {},
     }));
     return receipt;
   };
@@ -280,7 +341,7 @@ export default function App() {
         orderRef={checkoutOrder.orderRef}
         amount={checkoutOrder.totalAmount}
         merchantName="Penang Ferry Museum"
-        paymentFor="Penang Ferry Run 2026"
+        paymentFor="Penang Ferry International Run 2027"
         summaryRows={[
           { label: 'Runner', value: checkoutOrder.fullName },
           {
@@ -288,6 +349,13 @@ export default function App() {
             value: `${checkoutOrder.category.distance} (${checkoutOrder.category.title})`,
           },
           { label: 'Package Tier', value: checkoutOrder.pkg.name },
+          {
+            label: 'Add-Ons',
+            value:
+              checkoutOrder.addOns && checkoutOrder.addOns.length > 0
+                ? checkoutOrder.addOns.map((a) => `${a.name} ×${a.qty}`).join(', ')
+                : 'None',
+          },
           { label: 'Jersey Size', value: checkoutOrder.size },
           { label: 'Buyer Email', value: checkoutOrder.email },
         ]}
@@ -314,17 +382,7 @@ export default function App() {
 
   return (
     <div id="top">
-      {/* Top Event Utility Strip */}
-      <div className="utility-bar">
-        <div className="container utility-inner">
-          <span>
-            Organised by <strong>{EVENT_INFO.organizer}</strong> · {EVENT_INFO.dateLabel}
-          </span>
-          <span>{EVENT_INFO.venue}</span>
-        </div>
-      </div>
-
-      {/* Professional White Sticky Navigation */}
+      {/* Sticky Navigation */}
       <header className="navbar">
         <div className="container nav-container">
           <a
@@ -337,42 +395,55 @@ export default function App() {
           >
             <img src="/logoferry.png" alt="Penang Ferry Logo" className="brand-logo" />
             <div className="brand-text">
-              <strong>Penang Ferry Run</strong>
-              <span>2026 Heritage Edition</span>
+              <strong>Penang Ferry International Run</strong>
+              <span>2027 Heritage Edition</span>
             </div>
           </a>
 
           <nav aria-label="Primary Navigation">
             <ul className="nav-links">
-              <li>
-                <a href="#routes" onClick={(e) => { e.preventDefault(); navigateTo('home', 'routes'); }}>
-                  Routes
-                </a>
+              <li className="dropdown-container">
+                <button
+                  type="button"
+                  className={`dropdown-toggle ${runMenuOpen ? 'open' : ''}`}
+                  aria-expanded={runMenuOpen}
+                  onClick={() => { setRunMenuOpen((v) => !v); setResultMenuOpen(false); }}
+                >
+                  Run 2027 ▾
+                </button>
+                <ul className={`dropdown-menu ${runMenuOpen ? 'open' : ''}`}>
+                  <li><a href="#routes" onClick={(e) => { e.preventDefault(); navigateTo('home', 'routes'); }}>6 KM &amp; 12 KM Routes</a></li>
+                  <li><a href="#kit" onClick={(e) => { e.preventDefault(); navigateTo('home', 'kit'); }}>Medals &amp; Jerseys</a></li>
+                  <li><a href="#packages" onClick={(e) => { e.preventDefault(); navigateTo('home', 'packages'); }}>Entry Packages</a></li>
+                  <li><a href="#prizes" onClick={(e) => { e.preventDefault(); navigateTo('home', 'prizes'); }}>Prizes &amp; Lucky Draw</a></li>
+                  <li><a href="#collection" onClick={(e) => { e.preventDefault(); navigateTo('home', 'collection'); }}>Race Kit Collection</a></li>
+                </ul>
               </li>
               <li>
-                <a href="#kit" onClick={(e) => { e.preventDefault(); navigateTo('home', 'kit'); }}>
-                  Medals &amp; Jersey
-                </a>
-              </li>
-              <li>
-                <a href="#packages" onClick={(e) => { e.preventDefault(); navigateTo('home', 'packages'); }}>
-                  Packages
-                </a>
-              </li>
-              <li>
-                <a href="#prizes" onClick={(e) => { e.preventDefault(); navigateTo('home', 'prizes'); }}>
-                  Prizes
-                </a>
-              </li>
-              <li>
-                <a href="#collection" onClick={(e) => { e.preventDefault(); navigateTo('home', 'collection'); }}>
-                  Collection
-                </a>
-              </li>
-              {/* PAUTAN HALAMAN MERCHANDISE SEBAGAI PAGE ASING */}
-              <li>
-                <a href="#/merchandise" onClick={(e) => { e.preventDefault(); navigateTo('merchandise'); }}>
+                <a href="#merchandise" onClick={(e) => { e.preventDefault(); navigateTo('merchandise'); }}>
                   Merchandise
+                </a>
+              </li>
+              <li className="dropdown-container">
+                <button
+                  type="button"
+                  className={`dropdown-toggle ${resultMenuOpen ? 'open' : ''}`}
+                  aria-expanded={resultMenuOpen}
+                  onClick={() => { setResultMenuOpen((v) => !v); setRunMenuOpen(false); }}
+                >
+                  Result ▾
+                </button>
+                <ul className={`dropdown-menu ${resultMenuOpen ? 'open' : ''}`}>
+                  <li>
+                    <a href="#/results" onClick={(e) => { e.preventDefault(); navigateTo('results'); }}>
+                      2026 Results
+                    </a>
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <a href="#/about" onClick={(e) => { e.preventDefault(); navigateTo('about'); }}>
+                  About
                 </a>
               </li>
               <li>
@@ -390,18 +461,20 @@ export default function App() {
 
           <button
             type="button"
-            className="mobile-menu-btn"
+            className={`mobile-menu-btn ${menuOpen ? 'open' : ''}`}
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-expanded={menuOpen}
             aria-label="Toggle navigation menu"
           >
-            {menuOpen ? 'Close' : 'Menu'}
+            <span className="hamburger-bar" />
+            <span className="hamburger-bar" />
+            <span className="hamburger-bar" />
           </button>
         </div>
 
         <div className={`mobile-drawer ${menuOpen ? 'open' : ''}`}>
           <a href="#routes" onClick={(e) => { e.preventDefault(); navigateTo('home', 'routes'); }}>
-            5 KM &amp; 10 KM Routes
+            6 KM &amp; 12 KM Routes
           </a>
           <a href="#kit" onClick={(e) => { e.preventDefault(); navigateTo('home', 'kit'); }}>
             Medals, Jerseys &amp; Sizing
@@ -418,6 +491,12 @@ export default function App() {
           {/* MOBILE MERCHANDISE LINK */}
           <a href="#/merchandise" onClick={(e) => { e.preventDefault(); navigateTo('merchandise'); }}>
             Official Merchandise
+          </a>
+          <a href="#/results" onClick={(e) => { e.preventDefault(); navigateTo('results'); }}>
+            Result 2026
+          </a>
+          <a href="#/about" onClick={(e) => { e.preventDefault(); navigateTo('about'); }}>
+            About the Run
           </a>
           <button type="button" className="btn btn-outline-dark btn-sm" onClick={() => navigateTo('admin')}>
             Admin Login
@@ -460,6 +539,17 @@ export default function App() {
         />
       )}
 
+      {page === 'results' && (
+        <ResultPage onBackHome={() => navigateTo('home')} />
+      )}
+
+      {page === 'about' && (
+        <AboutPage
+          onBackHome={() => navigateTo('home')}
+          onRegister={() => handleOpenRegistration()}
+        />
+      )}
+
       {page === 'home' && (
         <>
           <section className="hero-section">
@@ -476,28 +566,16 @@ export default function App() {
                   <span>Run for Our Heritage.</span>
                 </h1>
                 <p className="hero-lead">
-                  Join Penang&apos;s waterfront heritage run starting at Pengkalan Weld—featuring official 5 KM and 10 KM coastal routes, bespoke 3D ferry medals, and over RM 20,000 in lucky draw prizes.
+                  Run the waterfront. Chase the sunrise. Take on 6 KM or 12 KM through George Town&apos;s living heritage  finish to a sculpted 3D Penang Ferry medal and a shot at RM 20,000+ in lucky draw prizes.
                 </p>
                 <CountdownTimer />
                 <div className="hero-actions">
                   <button type="button" className="btn btn-gold btn-lg" onClick={() => handleOpenRegistration()}>
-                    Register for 2026
+                    Register for 2027
                   </button>
                   <a href="#routes" className="btn btn-outline-light btn-lg">
                     View Route Maps
                   </a>
-                </div>
-              </div>
-              <div className="hero-showcase-card">
-                <div className="showcase-body">
-                  <img src="/logoferry.png" alt="Penang Iconic Yellow Ferry Logo" />
-                </div>
-                <div className="showcase-footer">
-                  <div>
-                    <strong>Iconic Double-Ended Ferry</strong>
-                    <span>Start &amp; Finish at Pengkalan Weld</span>
-                  </div>
-                  <span className="showcase-tag">5 KM · 10 KM</span>
                 </div>
               </div>
             </div>
@@ -505,10 +583,10 @@ export default function App() {
 
           <section className="facts-strip">
             <div className="container facts-grid">
-              <div className="fact-item"><small>Race Day</small><strong>29 November 2026</strong></div>
+              <div className="fact-item"><small>Race Day</small><strong>28 November 2027</strong></div>
               <div className="fact-item"><small>Start / Finish</small><strong>Pengkalan Weld, George Town</strong></div>
-              <div className="fact-item"><small>Categories</small><strong>5 KM &amp; 10 KM</strong></div>
-              <div className="fact-item"><small>Kit Collection</small><strong>28 Nov 2026 · Ferry Museum</strong></div>
+              <div className="fact-item"><small>Categories</small><strong>6 KM &amp; 12 KM</strong></div>
+              <div className="fact-item"><small>Kit Collection</small><strong>27 Nov 2027 · Ferry Museum</strong></div>
             </div>
           </section>
 
@@ -517,7 +595,7 @@ export default function App() {
               <div className="section-head">
                 <div>
                   <span className="eyebrow-tag">Categories &amp; Course Maps</span>
-                  <h2>5 KM &amp; 10 KM Waterfront Routes</h2>
+                  <h2>6 KM &amp; 12 KM Waterfront Routes</h2>
                 </div>
                 <div className="tab-switch" role="tablist" aria-label="Select route distance">
                   {RACE_CATEGORIES.map((cat) => (
@@ -529,15 +607,15 @@ export default function App() {
               </div>
               <div className="route-feature-grid">
                 <div className="route-image-frame">
-                  <img src={activeCategory.routeImage} alt={`${activeCategory.distance} Official Route Map`} onClick={() => setLightbox({ src: activeCategory.routeImage, title: `${activeCategory.distance} Official Route Map — Penang Ferry Run 2026` })}/>
-                  <button type="button" className="zoom-hint" onClick={() => setLightbox({ src: activeCategory.routeImage, title: `${activeCategory.distance} Official Route Map — Penang Ferry Run 2026` })}>
+                  <img src={activeCategory.routeImage} alt={`${activeCategory.distance} Official Route Map`} onClick={() => setLightbox({ src: activeCategory.routeImage, title: `${activeCategory.distance} Official Route Map — Penang Ferry International Run 2027` })}/>
+                  <button type="button" className="zoom-hint" onClick={() => setLightbox({ src: activeCategory.routeImage, title: `${activeCategory.distance} Official Route Map — Penang Ferry International Run 2027` })}>
                     Click map to enlarge
                   </button>
                 </div>
                 <div className="route-details-card">
                   <div className="route-badge-row">
                     <span className="pill-label">{activeCategory.distance}</span>
-                    <span className="route-price">From RM {activeCategory.price} <small>(Normal RM {activeCategory.normalPrice})</small></span>
+                    <span className="route-price">From RM {activeCategory.price}</span>
                   </div>
                   <h3>{activeCategory.title}</h3>
                   <p className="route-summary">{activeCategory.routeSummary}</p>
@@ -566,39 +644,37 @@ export default function App() {
                   <span className="eyebrow-tag">Runner Entitlements</span>
                   <h2>Finisher Medals, Event Jerseys &amp; Sizing</h2>
                 </div>
-                <p className="section-sub">
-                  Every participant receives a category-specific micro-dry jersey and a commemorative 3D Penang Ferry finisher medal upon completion.
-                </p>
+                <p className="section-sub">Every runner gets a micro-dry jersey and a 3D ferry finisher medal.</p>
               </div>
               <div className="kit-subsection">
                 <div className="subsection-title">
                   <h3>3D Finisher Medals (5 KM Silver &amp; 10 KM Gold)</h3>
-                  <p>Crafted with a deep maritime navy enamel wave backdrop, a sculpted double-ended Penang Ferry centerpiece, and a woven navy-and-yellow lanyard.</p>
+                  <p>Navy enamel waves, a sculpted double-ended ferry, and a navy-gold lanyard.</p>
                 </div>
                 <div className="media-two-col">
                   <article className="media-card">
                     <div className="media-thumb" onClick={() => setLightbox({ src: '/medal5km.jpeg', title: '5 KM Silver-Tone Finisher Medal' })}><img src="/medal5km.jpeg" alt="5 KM Finisher Medal" /></div>
-                    <div className="media-card-body"><span className="pill-label">5 KM Medal</span><h4>Brushed Silver Penang Ferry Edition</h4><p>Features the classic ferry silhouette in raised silver relief with &quot;FINISHER 5 KM&quot; front engraving and the Penang Ferry Museum crest on the reverse.</p></div>
+                    <div className="media-card-body"><span className="pill-label">5 KM Medal</span><h4>Brushed Silver Penang Ferry Edition</h4><p>Classic ferry silhouette in raised silver, with the museum crest on the reverse.</p></div>
                   </article>
                   <article className="media-card">
                     <div className="media-thumb" onClick={() => setLightbox({ src: '/medal10km.jpeg', title: '10 KM Gold-Tone Finisher Medal' })}><img src="/medal10km.jpeg" alt="10 KM Finisher Medal" /></div>
-                    <div className="media-card-body"><span className="pill-label gold">10 KM Medal</span><h4>Antique Gold Penang Ferry Edition</h4><p>Finished in warm antique gold plating over navy wave enamel, celebrating 10 KM cruisers who conquer the Gurney Drive waterfront loop.</p></div>
+                    <div className="media-card-body"><span className="pill-label gold">10 KM Medal</span><h4>Antique Gold Penang Ferry Edition</h4><p>Antique-gold plating over navy waves for the 10 KM course.</p></div>
                   </article>
                 </div>
               </div>
               <div className="kit-subsection">
                 <div className="subsection-title">
                   <h3>Official Event Jerseys — &quot;Run For More&quot;</h3>
-                  <p>Engineered with quick-dry, breathable, lightweight, ultra-soft fabric and reflective visibility details for pre-dawn flag-off safety.</p>
+                  <p>Quick-dry, breathable fabric with reflective details for pre-dawn runs.</p>
                 </div>
                 <div className="media-two-col">
                   <article className="media-card">
                     <div className="media-thumb" onClick={() => setLightbox({ src: '/tshirt5km.jpeg', title: '5 KM Event Jersey — Yellow & Crimson Edition' })}><img src="/tshirt5km.jpeg" alt="5 KM Event Jersey" /></div>
-                    <div className="media-card-body"><span className="pill-label">5 KM Jersey</span><h4>Ferry Signal Yellow Micro-Dry Tee</h4><p>Vibrant yellow body with crimson and navy shoulder dot-gradients, ferry silhouette chest emblem, and &quot;RUN FOR MORE 5 KM&quot; back graphic.</p></div>
+                    <div className="media-card-body"><span className="pill-label">5 KM Jersey</span><h4>Ferry Signal Yellow Micro-Dry Tee</h4><p>Vibrant yellow with navy accents and a ferry chest emblem.</p></div>
                   </article>
                   <article className="media-card">
                     <div className="media-thumb" onClick={() => setLightbox({ src: '/tshirt10km.jpeg', title: '10 KM Event Jersey — Charcoal & Gold Edition' })}><img src="/tshirt10km.jpeg" alt="10 KM Event Jersey" /></div>
-                    <div className="media-card-body"><span className="pill-label gold">10 KM Jersey</span><h4>Harbour Charcoal Performance Tee</h4><p>Stealth charcoal-black jersey accented with gold-yellow and crimson side contours, built for high-tempo 10 KM coastal pacing.</p></div>
+                    <div className="media-card-body"><span className="pill-label gold">10 KM Jersey</span><h4>Harbour Charcoal Performance Tee</h4><p>Charcoal jersey with gold accents for high-tempo 10 KM pacing.</p></div>
                   </article>
                 </div>
               </div>
@@ -606,7 +682,7 @@ export default function App() {
                 <div className="size-guide-head">
                   <div>
                     <h3>Jersey Size Measurement Guide (3XS – 7XL)</h3>
-                    <p>Unisex cutting available in 13 inclusive sizes from 3XS (15&quot; chest) to 7XL (28&quot; chest). Please verify measurements carefully—sizes cannot be changed after registration.</p>
+                    <p>13 unisex sizes, 3XS–7XL. Sizes cannot be changed after registration.</p>
                   </div>
                   <div className="size-guide-actions"><button type="button" className="btn btn-outline-dark btn-sm" onClick={() => setShowSizeTable((prev) => !prev)}>{showSizeTable ? 'Hide Measurement Table' : 'View Measurement Table'}</button></div>
                 </div>
@@ -621,18 +697,18 @@ export default function App() {
 
           <section id="packages" className="section section-light">
             <div className="container">
-              <div className="section-head">
+              <div className="section-head section-head-center">
                 <div>
                   <span className="eyebrow-tag">Entry Packages</span>
                   <h2>Normal, Elite &amp; VIP Packages</h2>
                 </div>
-                <p className="section-sub">Combine either 5 KM or 10 KM with your preferred race-day hospitality tier.</p>
+                <p className="section-sub">Pick your distance, then choose a package tier.</p>
               </div>
               <div className="packages-grid">
                 {RUNNER_PACKAGES.map((pkg) => (
                   <article key={pkg.id} className={`package-card package-${pkg.id}`}>
                     <div>
-                      <div className="package-top"><span className="package-badge">{pkg.badge}</span><span className="package-price">{pkg.addOnPrice === 0 ? 'Included' : `+RM ${pkg.addOnPrice}`}</span></div>
+                      <div className="package-top"><span className="package-badge">{pkg.badge}</span><span className="package-price">{pkg.fixedPrice ? `RM ${pkg.fixedPrice}` : `6KM RM ${pkg.prices['6KM']} · 12KM RM ${pkg.prices['12KM']}`}</span></div>
                       <h3>{pkg.name} Package</h3>
                       <p className="package-tagline">{pkg.tagline}</p>
                       <ul className="check-list">{pkg.inclusions.map((item) => (<li key={item}>{item}</li>))}</ul>
@@ -643,6 +719,7 @@ export default function App() {
                   </article>
                 ))}
               </div>
+              <PackageComparison onSelectPackage={(packageId) => handleOpenRegistration({ packageId })} />
             </div>
           </section>
 
@@ -653,14 +730,14 @@ export default function App() {
                   <span className="eyebrow-tag">Rewards &amp; Giveaways</span>
                   <h2>Podium Cash Prizes &amp; Lucky Draw</h2>
                 </div>
-                <p className="section-sub">Compete for cash podium rewards across 8 age divisions, plus automatic entry into our RM 20,000+ post-race lucky draw.</p>
+                <p className="section-sub">Cash &amp; trophies across 8 divisions, plus a RM 20,000+ lucky draw.</p>
               </div>
               <div className="prizes-split">
                 <article className="poster-info-card">
                   <div className="poster-frame" onClick={() => setLightbox({ src: '/prize.jpeg', title: 'Official Podium Prize Chart (5 KM & 10 KM)' })}><img src="/prize.jpeg" alt="Podium Prize Poster" /></div>
                   <div className="poster-info-body">
                     <h3>Podium Cash &amp; Trophy Categories</h3>
-                    <p>Top 5 finishers across Men/Women Open, Veteran (40+), and Youth divisions earn trophies, with cash rewards for the top 3 in every division:</p>
+                    <p>Top 5 win trophies; the top 3 also win cash in every division.</p>
                     {PODIUM_PRIZES.map((p) => (<div key={p.group} className="prize-group-box"><strong>{p.group}</strong><small>{p.detail}</small><div className="prize-payout">{p.payout}</div></div>))}
                   </div>
                 </article>
@@ -668,7 +745,7 @@ export default function App() {
                   <div className="poster-frame" onClick={() => setLightbox({ src: '/luckydraw.jpeg', title: 'Lucky Draw Gifts — Worth More Than RM 20,000' })}><img src="/luckydraw.jpeg" alt="Lucky Draw Gifts Poster" /></div>
                   <div className="poster-info-body">
                     <div className="lucky-title-row"><h3>Grand Lucky Draw Gifts</h3><span className="pill-label gold">Worth &gt; RM 20K</span></div>
-                    <p>Every registered bib number enters the Penang Ferry Run 2026 Lucky Draw at the finish stage:</p>
+                    <p>Every bib enters the lucky draw at the finish.</p>
                     <ol className="lucky-list">{LUCKY_DRAW_PRIZES.map((prize) => (<li key={prize.rank}><span className="lucky-rank">{prize.rank}</span><strong>{prize.item}</strong></li>))}</ol>
                   </div>
                 </article>
@@ -685,7 +762,7 @@ export default function App() {
                 <div className="collection-details">
                   <span className="eyebrow-tag">Pre-Race Briefing</span>
                   <h2>Race Kit Collection</h2>
-                  <p className="collection-lead">Collect your official event jersey, timing bib, and runner pack one day before race morning at the Penang Ferry Museum.</p>
+                  <p className="collection-lead">Collect your jersey, bib and kit one day before race day at the Ferry Museum.</p>
                   <div className="collection-facts">
                     <div><small>Venue</small><strong>{KIT_COLLECTION_INFO.venue}</strong></div>
                     <div><small>Date</small><strong>{KIT_COLLECTION_INFO.date}</strong></div>
@@ -708,20 +785,56 @@ export default function App() {
 
       {/* Footer */}
       <footer className="footer-band">
-        <div className="container footer-inner">
-          <div className="footer-brand">
-            <div className="footer-logo-badge">
-              <img src="/logoferry.png" alt="Penang Ferry Logo" />
+        <div className="container footer-grid">
+          <div className="footer-col footer-brand-col">
+            <div className="footer-brand">
+              <div className="footer-logo-badge">
+                <img src="/logoferry.png" alt="Penang Ferry Logo" />
+              </div>
+              <div>
+                <strong>Penang Ferry International Run 2027</strong>
+                <span>Run for Our Ferry, Run for Our Heritage.</span>
+              </div>
             </div>
-            <div>
-              <strong>Penang Ferry Run 2026</strong>
-              <span>{EVENT_INFO.organizer} · Preserving the Past, Navigating the Future</span>
+            <p className="footer-about">A waterfront heritage run along George Town&apos;s coast.</p>
+            <div className="footer-social">
+              {SOCIAL_LINKS.map((social) => (
+                <a
+                  key={social.id}
+                  className="social-badge"
+                  href={social.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  title={social.name}
+                  aria-label={social.name}
+                >
+                  {social.label}
+                </a>
+              ))}
             </div>
           </div>
-          <div className="footer-links">
-            <button type="button" onClick={() => navigateTo('home', 'routes')}>Routes</button>
-            <button type="button" onClick={() => navigateTo('home', 'kit')}>Medals &amp; Jersey</button>
-            <button type="button" onClick={() => handleOpenRegistration()}>Register</button>
+
+          <div className="footer-col">
+            <h4>Explore</h4>
+            <ul className="footer-nav">
+              <li><button type="button" onClick={() => navigateTo('home', 'routes')}>Routes</button></li>
+              <li><button type="button" onClick={() => navigateTo('home', 'packages')}>Packages</button></li>
+              <li><button type="button" onClick={() => navigateTo('merchandise')}>Merchandise</button></li>
+              <li><button type="button" onClick={() => navigateTo('results')}>Results</button></li>
+              <li><button type="button" onClick={() => navigateTo('about')}>About</button></li>
+            </ul>
+          </div>
+
+          <div className="footer-col">
+            <h4>Contact</h4>
+            <address className="footer-address">{CONTACT_INFO.address}</address>
+            <p><a href={`mailto:${CONTACT_INFO.email}`}>{CONTACT_INFO.email}</a></p>
+            <p><a href={`tel:${CONTACT_INFO.phone.replace(/\s/g, '')}`}>{CONTACT_INFO.phone}</a></p>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <div className="container footer-bottom-inner">
+            <span>© 2027 {EVENT_INFO.organizer}. All rights reserved.</span>
             <button type="button" onClick={() => navigateTo('admin')}>Organizer Admin</button>
           </div>
         </div>

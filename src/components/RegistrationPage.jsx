@@ -1,5 +1,5 @@
 import React from 'react';
-import { JERSEY_SIZES, RACE_CATEGORIES, RUNNER_PACKAGES } from '../data/eventData';
+import { JERSEY_SIZES, RACE_CATEGORIES, RUNNER_PACKAGES, ADD_ON_ITEMS, getPackagePrice, getAddOnTotal } from '../data/eventData';
 
 export default function RegistrationPage({
   formData,
@@ -13,11 +13,37 @@ export default function RegistrationPage({
     RACE_CATEGORIES.find((cat) => cat.id === formData.categoryId) || RACE_CATEGORIES[1];
   const selectedPackage =
     RUNNER_PACKAGES.find((pkg) => pkg.id === formData.packageId) || RUNNER_PACKAGES[0];
-  const totalAmount = selectedCategory.price + selectedPackage.addOnPrice;
+  const packagePrice = getPackagePrice(selectedPackage, selectedCategory.id);
+  const addOns = formData.addOns || {};
+  const addOnTotal = getAddOnTotal(addOns);
+  const totalAmount = packagePrice + addOnTotal;
+  const selectedAddOnList = ADD_ON_ITEMS.filter((item) => (addOns[item.id] || 0) > 0).map(
+    (item) => ({
+      id: item.id,
+      name: item.name,
+      price: item.price,
+      qty: addOns[item.id],
+      subtotal: Math.round(item.price * addOns[item.id] * 100) / 100,
+    })
+  );
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const setAddOnQty = (id, delta) => {
+    setFormData((prev) => {
+      const current = prev.addOns?.[id] || 0;
+      const next = Math.max(0, current + delta);
+      const nextAddOns = { ...(prev.addOns || {}) };
+      if (next === 0) {
+        delete nextAddOns[id];
+      } else {
+        nextAddOns[id] = next;
+      }
+      return { ...prev, addOns: nextAddOns };
+    });
   };
 
   const handleSubmit = (e) => {
@@ -25,6 +51,7 @@ export default function RegistrationPage({
     onProceedToFpx({
       category: selectedCategory,
       pkg: selectedPackage,
+      addOns: selectedAddOnList,
       totalAmount,
     });
   };
@@ -39,7 +66,7 @@ export default function RegistrationPage({
             </button>
             <h1>Participant Registration</h1>
             <p>
-              Select your distance (5 KM or 10 KM), choose a runner package (Normal, Elite, or VIP), and complete payment via FPX Online Banking.
+              Choose your distance and package, add optional merchandise, then pay via FPX Online Banking.
             </p>
           </div>
           <div className="total-summary-chip">
@@ -107,9 +134,7 @@ export default function RegistrationPage({
                     >
                       <div className="choice-tile-top">
                         <span className="choice-distance">{pkg.name}</span>
-                        <span className="choice-price">
-                          {pkg.addOnPrice === 0 ? 'Standard' : `+RM ${pkg.addOnPrice}`}
-                        </span>
+                        <span className="choice-price">RM {getPackagePrice(pkg, selectedCategory.id)}</span>
                       </div>
                       <small>{pkg.badge}</small>
                     </button>
@@ -118,7 +143,48 @@ export default function RegistrationPage({
               </div>
 
               <div className="form-step-label" style={{ marginTop: '1.75rem' }}>
-                3. Runner Information
+                3. Add-On Merchandise <span className="step-optional">(optional)</span>
+              </div>
+              <p className="field-note" style={{ marginBottom: '0.75rem' }}>
+                Free woven bag with any add-on. Use + / − to set quantity.
+              </p>
+              <div className="addon-select-grid">
+                {ADD_ON_ITEMS.map((item) => {
+                  const qty = addOns[item.id] || 0;
+                  return (
+                    <div
+                      key={item.id}
+                      className={`addon-select-item ${qty > 0 ? 'active' : ''}`}
+                    >
+                      <div className="addon-select-info">
+                        <strong>{item.name}</strong>
+                        <span>RM {item.price.toFixed(2)}</span>
+                      </div>
+                      <div className="qty-stepper">
+                        <button
+                          type="button"
+                          onClick={() => setAddOnQty(item.id, -1)}
+                          disabled={qty === 0}
+                          aria-label={`Remove one ${item.name}`}
+                        >
+                          −
+                        </button>
+                        <span aria-live="polite">{qty}</span>
+                        <button
+                          type="button"
+                          onClick={() => setAddOnQty(item.id, 1)}
+                          aria-label={`Add one ${item.name}`}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="form-step-label" style={{ marginTop: '1.75rem' }}>
+                4. Runner Information
               </div>
               <div className="form-grid">
                 <div className="form-group">
@@ -254,19 +320,24 @@ export default function RegistrationPage({
               </div>
 
               <div className="summary-line">
-                <span>
-                  {selectedCategory.distance} — {selectedCategory.title}
-                </span>
-                <strong>RM {selectedCategory.price}.00</strong>
+                <span>Distance</span>
+                <strong>
+                  {selectedPackage.fixedPrice ? '6 KM + 12 KM' : selectedCategory.distance}
+                </strong>
               </div>
               <div className="summary-line">
                 <span>{selectedPackage.name} Package</span>
-                <strong>
-                  {selectedPackage.addOnPrice === 0
-                    ? 'RM 0.00'
-                    : `RM ${selectedPackage.addOnPrice}.00`}
-                </strong>
+                <strong>RM {packagePrice}.00</strong>
               </div>
+              {selectedAddOnList.length > 0 && (
+                <div className="summary-line">
+                  <span>
+                    Add-Ons ({selectedAddOnList.reduce((n, a) => n + a.qty, 0)} item
+                    {selectedAddOnList.reduce((n, a) => n + a.qty, 0) === 1 ? '' : 's'})
+                  </span>
+                  <strong>RM {addOnTotal.toFixed(2)}</strong>
+                </div>
+              )}
               <div className="summary-line">
                 <span>Jersey Size</span>
                 <strong>{formData.size}</strong>
@@ -280,6 +351,15 @@ export default function RegistrationPage({
                   <li key={item}>{item}</li>
                 ))}
               </ul>
+              {selectedAddOnList.length > 0 && (
+                <ul className="summary-inclusions">
+                  {selectedAddOnList.map((a) => (
+                    <li key={a.id}>
+                      {a.name} ×{a.qty} — RM {a.subtotal.toFixed(2)}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </aside>
         </div>
