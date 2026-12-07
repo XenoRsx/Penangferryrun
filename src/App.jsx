@@ -18,6 +18,20 @@ import {
 } from './data/eventData';
 
 const STORAGE_KEY_RUNNERS = 'penang_ferry_run_participants_v1';
+const STORAGE_KEY_MERCH_ORDERS = 'penang_ferry_run_merch_orders_v1';
+
+function loadInitialMerchOrders() {
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY_MERCH_ORDERS);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return [];
+}
 
 function getPageFromHash() {
   const hash = window.location.hash;
@@ -78,6 +92,27 @@ export default function App() {
       // ignore storage quota errors
     }
   }, [registeredRunners]);
+
+  // Order merchandise yang telah dibayar (dipaparkan dalam Admin)
+  const [merchOrders, setMerchOrders] = useState(loadInitialMerchOrders);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY_MERCH_ORDERS, JSON.stringify(merchOrders));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [merchOrders]);
+
+  const handleMerchOrderPaid = (order) => {
+    setMerchOrders((prev) => [order, ...prev]);
+  };
+
+  const handleToggleOrderShipped = (orderRef) => {
+    setMerchOrders((prev) =>
+      prev.map((o) => (o.orderRef === orderRef ? { ...o, shipped: !o.shipped } : o))
+    );
+  };
 
   useEffect(() => {
     const onHashChange = () => {
@@ -242,9 +277,37 @@ export default function App() {
   if (page === 'fpx' && checkoutOrder) {
     return (
       <FpxMockupPage
-        checkoutOrder={checkoutOrder}
-        onCancelToRegister={() => navigateTo('register')}
-        onCompletePayment={handleCompletePayment}
+        orderRef={checkoutOrder.orderRef}
+        amount={checkoutOrder.totalAmount}
+        merchantName="Penang Ferry Museum"
+        paymentFor="Penang Ferry Run 2026"
+        summaryRows={[
+          { label: 'Runner', value: checkoutOrder.fullName },
+          {
+            label: 'Distance',
+            value: `${checkoutOrder.category.distance} (${checkoutOrder.category.title})`,
+          },
+          { label: 'Package Tier', value: checkoutOrder.pkg.name },
+          { label: 'Jersey Size', value: checkoutOrder.size },
+          { label: 'Buyer Email', value: checkoutOrder.email },
+        ]}
+        cancelLabel="Cancel & Return to Registration"
+        doneLabel="Return to Registration"
+        onCancel={() => navigateTo('register')}
+        onDone={() => navigateTo('register')}
+        onCompletePayment={(bank) => {
+          const r = handleCompletePayment(bank);
+          return {
+            fpxTxnId: r.fpxTxnId,
+            bankName: r.bankName,
+            amount: r.amount,
+            rows: [
+              { label: 'Assigned Race Bib', value: r.bib, highlight: true },
+              { label: 'Runner Name', value: r.fullName },
+              { label: 'Category & Package', value: `${r.category} · ${r.pkg} Package (Size ${r.size})` },
+            ],
+          };
+        }}
       />
     );
   }
@@ -383,13 +446,18 @@ export default function App() {
           onLogout={handleAdminLogout}
           participants={registeredRunners}
           onToggleKitCollected={handleToggleKitCollected}
+          merchOrders={merchOrders}
+          onToggleOrderShipped={handleToggleOrderShipped}
           onBackHome={() => navigateTo('home')}
         />
       )}
 
       {/* RENDER HALAMAN MERCHANDISE SEBAGAI HALAMAN BEBAS */}
       {page === 'merchandise' && (
-        <MerchandiseSection onBackHome={() => navigateTo('home')} />
+        <MerchandiseSection
+          onBackHome={() => navigateTo('home')}
+          onOrderPaid={handleMerchOrderPaid}
+        />
       )}
 
       {page === 'home' && (

@@ -1,6 +1,15 @@
 import React, { useState, useEffect } from 'react';
+import FpxMockupPage from './FpxMockupPage';
 
-export default function MerchandiseSection({ onBackHome }) {
+const SST_RATE = 0.06;
+const SHIPPING_FEE = 10;
+const round2 = (n) => Math.round(n * 100) / 100;
+
+const pad2 = (n) => String(n).padStart(2, '0');
+const formatTimestamp = (d) =>
+  `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+
+export default function MerchandiseSection({ onBackHome, onOrderPaid }) {
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [addedItem, setAddedItem] = useState('');
   const [activeProduct, setActiveProduct] = useState(null);
@@ -19,8 +28,7 @@ export default function MerchandiseSection({ onBackHome }) {
     phone: '',
     address: '',
   });
-  const [selectedBank, setSelectedBank] = useState('');
-  const [isPaying, setIsPaying] = useState(false);
+  const [order, setOrder] = useState(null); // snapshot pesanan yang dihantar ke FPX
   const [paymentReceipt, setPaymentReceipt] = useState(null);
 
   useEffect(() => {
@@ -130,9 +138,9 @@ export default function MerchandiseSection({ onBackHome }) {
         (item) => item.id === prod.id && item.size === itemState.size && item.color === itemState.color
       );
       if (existingItemIndex > -1) {
-        const newCart = [...prevCart];
-        newCart[existingItemIndex].qty += itemQty;
-        return newCart;
+        return prevCart.map((item, i) =>
+          i === existingItemIndex ? { ...item, qty: item.qty + itemQty } : item
+        );
       } else {
         return [
           ...prevCart,
@@ -157,16 +165,11 @@ export default function MerchandiseSection({ onBackHome }) {
   };
 
   const updateCartQty = (index, delta) => {
-    setCart((prevCart) => {
-      const newCart = [...prevCart];
-      const newQty = newCart[index].qty + delta;
-      if (newQty <= 0) {
-        newCart.splice(index, 1);
-      } else {
-        newCart[index].qty = newQty;
-      }
-      return newCart;
-    });
+    setCart((prevCart) =>
+      prevCart
+        .map((item, i) => (i === index ? { ...item, qty: item.qty + delta } : item))
+        .filter((item) => item.qty > 0)
+    );
   };
 
   const removeFromCart = (index) => {
@@ -183,40 +186,113 @@ export default function MerchandiseSection({ onBackHome }) {
       alert('Sila lengkapkan semua butiran maklumat penghantaran.');
       return;
     }
+    // Ambil snapshot pesanan supaya jumlah FPX tidak berubah walaupun troli dikosongkan
+    const subtotal = round2(totalCartPrice);
+    const tax = round2(subtotal * SST_RATE);
+    const shipping = SHIPPING_FEE;
+    setOrder({
+      orderRef: `MRC-${Date.now().toString().slice(-6)}`,
+      items: cart.map((item) => ({ ...item })),
+      subtotal,
+      tax,
+      shipping,
+      total: round2(subtotal + tax + shipping),
+      billing: { ...billingDetails },
+    });
     setCheckoutStep('fpx');
   };
 
-  // Fungsi mengawal bayaran FPX
-  const handlePayNow = () => {
-    if (!selectedBank) {
-      alert('Sila pilih bank anda untuk meneruskan pembayaran.');
-      return;
-    }
-    setIsPaying(true);
-    
-    // Simulate payment loading
-    setTimeout(() => {
-      setIsPaying(false);
-      const receiptNo = `TXN-MERCH-${Date.now().toString().slice(-6)}`;
-      setPaymentReceipt({
+  // Dipanggil oleh FpxMockupPage bila pengguna meluluskan bayaran
+  const handleCompletePayment = (bank) => {
+    const fpxTxnId = `FPX${Date.now().toString().slice(-8)}`;
+    const receiptNo = `TXN-MERCH-${Date.now().toString().slice(-6)}`;
+    const now = new Date();
+
+    // Hantar order yang telah dibayar ke App supaya muncul dalam Admin
+    if (onOrderPaid) {
+      onOrderPaid({
+        orderRef: order.orderRef,
         receiptNo,
-        date: new Date().toLocaleString(),
-        items: [...cart],
-        subtotal: totalCartPrice,
-        tax: totalCartPrice * 0.06, // 6% SST
-        shipping: 10.00, // RM10 Shipping Flat Rate
-        total: totalCartPrice + (totalCartPrice * 0.06) + 10.00,
-        bank: selectedBank,
-        billing: { ...billingDetails }
+        fpxTxnId,
+        paidAt: formatTimestamp(now),
+        bank: bank.name,
+        items: order.items.map((item) => ({
+          id: item.id,
+          name: item.name,
+          category: item.category,
+          size: item.size,
+          color: item.color,
+          qty: item.qty,
+          price: item.price,
+        })),
+        subtotal: order.subtotal,
+        tax: order.tax,
+        shipping: order.shipping,
+        total: order.total,
+        billing: { ...order.billing },
+        shipped: false,
       });
-      setCart([]); // Kosongkan troli selepas bayaran berjaya
-      setCheckoutStep('success');
-    }, 2000);
+    }
+
+    setPaymentReceipt({
+      receiptNo,
+      orderRef: order.orderRef,
+      fpxTxnId,
+      date: now.toLocaleString(),
+      items: order.items,
+      subtotal: order.subtotal,
+      tax: order.tax,
+      shipping: order.shipping,
+      total: order.total,
+      bank: bank.name,
+      billing: order.billing,
+    });
+    setCart([]); // Kosongkan troli selepas bayaran berjaya
+
+    const itemCount = order.items.reduce((sum, item) => sum + item.qty, 0);
+    return {
+      fpxTxnId,
+      bankName: bank.name,
+      amount: order.total,
+      rows: [
+        { label: 'Order Reference', value: order.orderRef, highlight: true },
+        { label: 'Buyer Name', value: order.billing.fullName },
+        { label: 'Items', value: `${itemCount} item${itemCount > 1 ? 's' : ''}` },
+      ],
+    };
   };
 
   const filteredProducts = selectedCategory === 'ALL'
     ? products
     : products.filter(p => p.category === selectedCategory);
+
+  // FASA 3: gerbang pembayaran FPX (guna semula FpxMockupPage yang sama dengan pendaftaran)
+  if (checkoutStep === 'fpx' && order) {
+    return (
+      <FpxMockupPage
+        orderRef={order.orderRef}
+        amount={order.total}
+        merchantName="Rakyat Digital"
+        paymentFor="Penang Ferry Run 2026 Merchandise"
+        summaryRows={[
+          ...order.items.map((item) => ({
+            label: `${item.name} (${item.size} / ${item.color}) × ${item.qty}`,
+            value: `RM ${(item.price * item.qty).toFixed(2)}`,
+          })),
+          { label: 'Subtotal', value: `RM ${order.subtotal.toFixed(2)}` },
+          { label: 'SST (6%)', value: `RM ${order.tax.toFixed(2)}` },
+          { label: 'Shipping & Delivery', value: `RM ${order.shipping.toFixed(2)}` },
+          { label: 'Buyer', value: order.billing.fullName },
+          { label: 'Buyer Email', value: order.billing.email },
+        ]}
+        cancelLabel="Cancel & Back to Billing"
+        doneLabel="View Order Receipt"
+        onCancel={() => setCheckoutStep('billing')}
+        onCompletePayment={handleCompletePayment}
+        onDone={() => setCheckoutStep('success')}
+      />
+    );
+  }
 
   return (
     <section id="merchandise" className="section" style={{ padding: isMobile ? '20px 0 60px 0' : '40px 0 100px 0', background: '#ffffff', fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif', minHeight: '100vh', position: 'relative' }}>
@@ -460,80 +536,6 @@ export default function MerchandiseSection({ onBackHome }) {
         )}
 
         {/* ============================================== */}
-        {/* FASA 3: GERBANG PEMBAYARAN FPX (FPX GATEWAY MOCKUP) */}
-        {/* ============================================== */}
-        {checkoutStep === 'fpx' && (
-          <div style={{ maxWidth: '550px', margin: '40px auto', background: '#fcfcfc', border: '1px solid #bfa15f', borderRadius: '4px', overflow: 'hidden' }}>
-            {/* Header FPX */}
-            <div style={{ background: '#bfa15f', padding: '20px', color: '#ffffff', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span style={{ fontSize: '1.5rem' }}>🏦</span>
-                <div>
-                  <h4 style={{ margin: 0, fontWeight: '800', letterSpacing: '0.5px' }}>FPX SECURE PAYMENT</h4>
-                  <small style={{ opacity: 0.9 }}>Penang Ferry Run 2026 Merchandise</small>
-                </div>
-              </div>
-              <span style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>RM {(totalCartPrice + (totalCartPrice * 0.06) + 10).toFixed(2)}</span>
-            </div>
-
-            {/* Isi FPX */}
-            <div style={{ padding: '30px', boxSizing: 'border-box' }}>
-              <div style={{ marginBottom: '20px', background: '#ffffff', border: '1px solid #e5e5e5', padding: '15px', borderRadius: '4px' }}>
-                <p style={{ margin: '0 0 5px 0', fontSize: '0.8rem', color: '#767676' }}>Paying To:</p>
-                <strong style={{ fontSize: '0.95rem' }}>Rakyat Digital (Penang Ferry Run 2026)</strong>
-              </div>
-
-              <span style={{ fontSize: '0.8rem', fontWeight: 'bold', display: 'block', marginBottom: '10px', color: '#111111' }}>SELECT YOUR ONLINE BANKING:</span>
-              
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '30px' }}>
-                {['Maybank2u', 'CIMB Clicks', 'Bank Islam', 'RHB Now', 'Public Bank', 'AmBank'].map((bank) => (
-                  <button
-                    key={bank}
-                    onClick={() => setSelectedBank(bank)}
-                    style={{
-                      padding: '15px',
-                      background: selectedBank === bank ? '#111111' : '#ffffff',
-                      color: selectedBank === bank ? '#ffffff' : '#111111',
-                      border: selectedBank === bank ? '1px solid #111111' : '1px solid #e5e5e5',
-                      borderRadius: '4px',
-                      fontWeight: 'bold',
-                      fontSize: '0.85rem',
-                      cursor: 'pointer',
-                      textAlign: 'left',
-                      transition: 'all 0.2s'
-                    }}
-                  >
-                    🏦 {bank}
-                  </button>
-                ))}
-              </div>
-
-              {isPaying ? (
-                <div style={{ textAlign: 'center', padding: '20px 0' }}>
-                  <span style={{ fontSize: '2rem', display: 'block', animation: 'spin 1s linear infinite' }}>⏳</span>
-                  <p style={{ fontWeight: 'bold', marginTop: '10px', color: '#111111' }}>Processing secure FPX transaction... Please wait.</p>
-                </div>
-              ) : (
-                <div style={{ display: 'flex', gap: '15px' }}>
-                  <button 
-                    onClick={() => setCheckoutStep('billing')}
-                    style={{ width: '40%', padding: '14px', background: '#f5f5f5', color: '#111111', border: 'none', fontWeight: 'bold', cursor: 'pointer', borderRadius: '4px' }}
-                  >
-                    Cancel
-                  </button>
-                  <button 
-                    onClick={handlePayNow}
-                    style={{ width: '60%', padding: '14px', background: '#bfa15f', color: '#ffffff', border: 'none', fontWeight: 'bold', cursor: 'pointer', borderRadius: '4px', letterSpacing: '0.5px' }}
-                  >
-                    PAY NOW VIA FPX
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* ============================================== */}
         {/* FASA 4: RESIT RASMI BAYARAN BERJAYA (SUCCESS / RECEIPT) */}
         {/* ============================================== */}
         {checkoutStep === 'success' && paymentReceipt && (
@@ -550,10 +552,12 @@ export default function MerchandiseSection({ onBackHome }) {
               <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px dashed #e5e5e5', paddingBottom: '15px', marginBottom: '20px', fontSize: '0.8rem', color: '#767676' }}>
                 <div>
                   <p style={{ margin: '0 0 4px 0' }}>Receipt No: <strong>{paymentReceipt.receiptNo}</strong></p>
+                  <p style={{ margin: '0 0 4px 0' }}>Order Ref: <strong>{paymentReceipt.orderRef}</strong></p>
                   <p style={{ margin: 0 }}>Date: {paymentReceipt.date}</p>
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <p style={{ margin: '0 0 4px 0' }}>Payment Mode: <strong>FPX ({paymentReceipt.bank})</strong></p>
+                  <p style={{ margin: '0 0 4px 0' }}>FPX Ref: <strong>{paymentReceipt.fpxTxnId}</strong></p>
                   <p style={{ margin: 0 }}>Merchant: Rakyat Digital</p>
                 </div>
               </div>
@@ -571,7 +575,7 @@ export default function MerchandiseSection({ onBackHome }) {
               <h5 style={{ margin: '0 0 10px 0', fontWeight: 'bold', textTransform: 'uppercase', color: '#111111', fontSize: '0.85rem' }}>Order Summary:</h5>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', borderBottom: '1px solid #e5e5e5', paddingBottom: '15px', marginBottom: '15px' }}>
                 {paymentReceipt.items.map((item) => (
-                  <div key={`${item.id}-${item.size}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.85rem' }}>
+                  <div key={`${item.id}-${item.size}-${item.color}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.85rem' }}>
                     <div>
                       <strong>{item.name}</strong>
                       <span style={{ display: 'block', fontSize: '0.75rem', color: '#767676' }}>Size: {item.size} / Qty: {item.qty}</span>

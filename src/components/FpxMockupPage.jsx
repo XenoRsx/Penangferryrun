@@ -1,14 +1,39 @@
 import React, { useState } from 'react';
 import { FPX_BANKS } from '../data/eventData';
 
+const formatRM = (n) => `RM ${Number(n).toFixed(2)}`;
+
+/**
+ * Halaman FPX mockup yang boleh dipakai semula (pendaftaran larian & merchandise).
+ *
+ * Props:
+ * - orderRef        : nombor rujukan pesanan
+ * - amount          : jumlah bayaran (number)
+ * - merchantName    : nama merchant pada ringkasan
+ * - paymentFor      : tajuk pembayaran, contoh "Penang Ferry Run 2026"
+ * - summaryRows     : [{ label, value }] baris ringkasan di panel kanan
+ * - cancelLabel     : teks butang batal / kembali
+ * - doneLabel       : teks butang selepas bayaran berjaya
+ * - onCancel()      : dipanggil bila pengguna batal
+ * - onCompletePayment(bank) : dipanggil bila bayaran diluluskan. Mesti pulangkan
+ *                     { fpxTxnId, bankName, amount, rows: [{ label, value, highlight? }] }
+ * - onDone()        : dipanggil bila pengguna tekan butang selepas resit
+ */
 export default function FpxMockupPage({
-  checkoutOrder,
-  onCancelToRegister,
+  orderRef,
+  amount,
+  merchantName = 'Penang Ferry Museum',
+  paymentFor = 'Penang Ferry Run 2026',
+  summaryRows = [],
+  cancelLabel = 'Cancel & Return',
+  doneLabel = 'Done',
+  onCancel,
   onCompletePayment,
+  onDone,
 }) {
   const [selectedBankId, setSelectedBankId] = useState(FPX_BANKS[0].id);
   const [step, setStep] = useState('select-bank'); // 'select-bank' | 'bank-auth' | 'receipt'
-  const [bankUsername, setBankUsername] = useState('runner_fpx');
+  const [bankUsername, setBankUsername] = useState('demo_fpx');
   const [tacCode, setTacCode] = useState('482910');
   const [statusError, setStatusError] = useState('');
   const [receipt, setReceipt] = useState(null);
@@ -29,6 +54,7 @@ export default function FpxMockupPage({
     }
     const createdReceipt = onCompletePayment(selectedBank);
     setReceipt(createdReceipt);
+    setStatusError('');
     setStep('receipt');
   };
 
@@ -57,10 +83,10 @@ export default function FpxMockupPage({
       <div className="container fpx-container">
         {step !== 'receipt' && (
           <div className="fpx-back-row">
-            <button type="button" className="fpx-link-btn" onClick={onCancelToRegister}>
-              ← Cancel &amp; Return to Registration
+            <button type="button" className="fpx-link-btn" onClick={onCancel}>
+              ← {cancelLabel}
             </button>
-            <span className="fpx-ref-pill">Order Ref: {checkoutOrder.orderRef}</span>
+            <span className="fpx-ref-pill">Order Ref: {orderRef}</span>
           </div>
         )}
 
@@ -78,7 +104,7 @@ export default function FpxMockupPage({
                   <h2>Select Your Internet Banking</h2>
                   <p>
                     Choose your participating Malaysian bank to complete payment for{' '}
-                    <strong>Penang Ferry Run 2026</strong>.
+                    <strong>{paymentFor}</strong>.
                   </p>
                 </div>
 
@@ -112,11 +138,7 @@ export default function FpxMockupPage({
                   <button type="submit" className="fpx-btn-primary">
                     Proceed to {selectedBank.name} Login →
                   </button>
-                  <button
-                    type="button"
-                    className="fpx-btn-ghost"
-                    onClick={onCancelToRegister}
-                  >
+                  <button type="button" className="fpx-btn-ghost" onClick={onCancel}>
                     Cancel Payment
                   </button>
                 </div>
@@ -167,13 +189,9 @@ export default function FpxMockupPage({
 
                   <div className="fpx-actions">
                     <button type="submit" className="fpx-btn-approve">
-                      Approve Payment (RM {checkoutOrder.totalAmount}.00)
+                      Approve Payment ({formatRM(amount)})
                     </button>
-                    <button
-                      type="button"
-                      className="fpx-btn-danger"
-                      onClick={handleSimulateFailure}
-                    >
+                    <button type="button" className="fpx-btn-danger" onClick={handleSimulateFailure}>
                       Simulate Failed / Cancel
                     </button>
                   </div>
@@ -196,37 +214,29 @@ export default function FpxMockupPage({
                     <span>FPX Transaction ID</span>
                     <code>{receipt.fpxTxnId}</code>
                   </div>
-                  <div>
-                    <span>Assigned Race Bib</span>
-                    <strong className="fpx-bib-highlight">{receipt.bib}</strong>
-                  </div>
-                  <div>
-                    <span>Runner Name</span>
-                    <strong>{receipt.fullName}</strong>
-                  </div>
-                  <div>
-                    <span>Category &amp; Package</span>
-                    <strong>
-                      {receipt.category} · {receipt.pkg} Package (Size {receipt.size})
-                    </strong>
-                  </div>
+                  {(receipt.rows || []).map((row) => (
+                    <div key={row.label}>
+                      <span>{row.label}</span>
+                      {row.highlight ? (
+                        <strong className="fpx-bib-highlight">{row.value}</strong>
+                      ) : (
+                        <strong>{row.value}</strong>
+                      )}
+                    </div>
+                  ))}
                   <div>
                     <span>Paying Bank</span>
                     <strong>{receipt.bankName}</strong>
                   </div>
                   <div>
                     <span>Amount Paid</span>
-                    <strong>RM {receipt.amount}.00</strong>
+                    <strong>{formatRM(receipt.amount)}</strong>
                   </div>
                 </div>
 
                 <div className="fpx-actions">
-                  <button
-                    type="button"
-                    className="fpx-btn-primary"
-                    onClick={onCancelToRegister}
-                  >
-                    Return to Registration
+                  <button type="button" className="fpx-btn-primary" onClick={onDone}>
+                    {doneLabel}
                   </button>
                 </div>
               </div>
@@ -237,38 +247,22 @@ export default function FpxMockupPage({
             <h3>Merchant Summary</h3>
             <div className="fpx-merchant-row">
               <span>Merchant</span>
-              <strong>Penang Ferry Museum</strong>
+              <strong>{merchantName}</strong>
             </div>
             <div className="fpx-merchant-row">
               <span>Order Reference</span>
-              <code>{checkoutOrder.orderRef}</code>
+              <code>{orderRef}</code>
             </div>
-            <div className="fpx-merchant-row">
-              <span>Runner</span>
-              <strong>{checkoutOrder.fullName}</strong>
-            </div>
-            <div className="fpx-merchant-row">
-              <span>Distance</span>
-              <strong>
-                {checkoutOrder.category.distance} ({checkoutOrder.category.title})
-              </strong>
-            </div>
-            <div className="fpx-merchant-row">
-              <span>Package Tier</span>
-              <strong>{checkoutOrder.pkg.name}</strong>
-            </div>
-            <div className="fpx-merchant-row">
-              <span>Jersey Size</span>
-              <strong>{checkoutOrder.size}</strong>
-            </div>
-            <div className="fpx-merchant-row">
-              <span>Buyer Email</span>
-              <strong>{checkoutOrder.email}</strong>
-            </div>
+            {summaryRows.map((row, i) => (
+              <div className="fpx-merchant-row" key={`${row.label}-${i}`}>
+                <span>{row.label}</span>
+                <strong>{row.value}</strong>
+              </div>
+            ))}
 
             <div className="fpx-amount-box">
               <small>Total FPX Debit Amount</small>
-              <strong>RM {checkoutOrder.totalAmount}.00</strong>
+              <strong>{formatRM(amount)}</strong>
             </div>
           </aside>
         </div>

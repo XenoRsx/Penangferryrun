@@ -2444,3 +2444,63 @@ select:focus {
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================================
+   ADMIN: MERCHANDISE ORDERS
+   ========================================================= */
+.admin-tabs {
+  margin-bottom: 1.5rem;
+}
+
+.modal-address {
+  text-align: right;
+  white-space: pre-line;
+  max-width: 60%;
+}
+
+.order-items-box {
+  margin-top: 1.1rem;
+  padding: 1rem 1.1rem;
+  background: var(--bg-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.order-items-box h4 {
+  font-size: 0.92rem;
+  margin-bottom: 0.6rem;
+}
+
+.order-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.86rem;
+}
+
+.order-item-row span {
+  display: block;
+  color: var(--text-soft);
+  font-size: 0.76rem;
+}
+
+.order-total-row {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 0.4rem;
+  font-size: 0.84rem;
+  color: var(--text-body);
+}
+
+.order-total-row.grand {
+  margin-top: 0.4rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border-subtle);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--text-main);
+}

@@ -9,6 +9,8 @@ export default function AdminPage({
   onLogout,
   participants,
   onToggleKitCollected,
+  merchOrders = [],
+  onToggleOrderShipped,
   onBackHome,
 }) {
   const [username, setUsername] = useState('');
@@ -20,6 +22,12 @@ export default function AdminPage({
   const [packageFilter, setPackageFilter] = useState('ALL');
   const [kitFilter, setKitFilter] = useState('ALL');
   const [selectedParticipant, setSelectedParticipant] = useState(null);
+
+  // Tab merchandise
+  const [activeTab, setActiveTab] = useState('participants'); // 'participants' | 'orders'
+  const [orderSearch, setOrderSearch] = useState('');
+  const [shipFilter, setShipFilter] = useState('ALL');
+  const [selectedOrderRef, setSelectedOrderRef] = useState(null);
 
   const handleLoginSubmit = (e) => {
     e.preventDefault();
@@ -70,6 +78,72 @@ export default function AdminPage({
     const revenue = participants.reduce((acc, p) => acc + (Number(p.amount) || 0), 0);
     return { total, count5K, count10K, collected, revenue };
   }, [participants]);
+
+  /* ---------------- Merchandise orders ---------------- */
+  const filteredOrders = useMemo(() => {
+    const q = orderSearch.trim().toLowerCase();
+    return merchOrders.filter((o) => {
+      const matchesSearch =
+        !q ||
+        o.orderRef.toLowerCase().includes(q) ||
+        (o.fpxTxnId && o.fpxTxnId.toLowerCase().includes(q)) ||
+        (o.billing?.fullName && o.billing.fullName.toLowerCase().includes(q)) ||
+        (o.billing?.email && o.billing.email.toLowerCase().includes(q)) ||
+        (o.billing?.phone && o.billing.phone.toLowerCase().includes(q));
+      const matchesShip =
+        shipFilter === 'ALL' ||
+        (shipFilter === 'SHIPPED' && o.shipped) ||
+        (shipFilter === 'PENDING' && !o.shipped);
+      return matchesSearch && matchesShip;
+    });
+  }, [merchOrders, orderSearch, shipFilter]);
+
+  const orderStats = useMemo(() => {
+    const totalOrders = merchOrders.length;
+    const itemsSold = merchOrders.reduce(
+      (acc, o) => acc + o.items.reduce((sum, it) => sum + it.qty, 0),
+      0
+    );
+    const shipped = merchOrders.filter((o) => o.shipped).length;
+    const revenue = merchOrders.reduce((acc, o) => acc + (Number(o.total) || 0), 0);
+    return { totalOrders, itemsSold, shipped, revenue };
+  }, [merchOrders]);
+
+  const selectedOrder = merchOrders.find((o) => o.orderRef === selectedOrderRef) || null;
+
+  const describeItems = (o) =>
+    o.items.map((it) => `${it.name} (${it.size}/${it.color}) x${it.qty}`).join('; ');
+
+  // Elak formula injection di Excel/Sheets untuk data yang diisi pelanggan
+  const csvCell = (val) => {
+    let s = String(val ?? '');
+    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+    return `"${s.replace(/"/g, '""')}"`;
+  };
+
+  const handleExportOrdersCsv = () => {
+    const headers = [
+      'Order Ref', 'Paid At', 'Name', 'Email', 'Phone', 'Address', 'Items',
+      'Subtotal (RM)', 'SST (RM)', 'Shipping (RM)', 'Total (RM)',
+      'Bank', 'FPX Ref', 'Status',
+    ];
+    const rows = filteredOrders.map((o) => [
+      o.orderRef, o.paidAt, o.billing?.fullName, o.billing?.email, o.billing?.phone,
+      o.billing?.address, describeItems(o),
+      Number(o.subtotal).toFixed(2), Number(o.tax).toFixed(2), Number(o.shipping).toFixed(2),
+      Number(o.total).toFixed(2), o.bank, o.fpxTxnId, o.shipped ? 'Shipped' : 'Pending shipment',
+    ]);
+    const csvContent = [headers, ...rows].map((r) => r.map(csvCell).join(',')).join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'penang-ferry-run-merchandise-orders.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
 
   const handleExportCsv = () => {
     const headers = [
@@ -201,8 +275,12 @@ export default function AdminPage({
             </p>
           </div>
           <div className="admin-header-actions">
-            <button type="button" className="btn btn-outline-light btn-sm" onClick={handleExportCsv}>
-              Export CSV ({filteredParticipants.length})
+            <button
+              type="button"
+              className="btn btn-outline-light btn-sm"
+              onClick={activeTab === 'orders' ? handleExportOrdersCsv : handleExportCsv}
+            >
+              Export CSV ({activeTab === 'orders' ? filteredOrders.length : filteredParticipants.length})
             </button>
             <button type="button" className="btn btn-gold btn-sm" onClick={onLogout}>
               Sign Out
@@ -212,6 +290,32 @@ export default function AdminPage({
       </div>
 
       <div className="container admin-body">
+        {/* Tab: Participants / Merchandise Orders */}
+        <div className="admin-tabs">
+          <div className="tab-switch" role="tablist" aria-label="Admin sections">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'participants'}
+              className={`tab-btn ${activeTab === 'participants' ? 'active' : ''}`}
+              onClick={() => setActiveTab('participants')}
+            >
+              Participants ({participants.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'orders'}
+              className={`tab-btn ${activeTab === 'orders' ? 'active' : ''}`}
+              onClick={() => setActiveTab('orders')}
+            >
+              Merchandise Orders ({merchOrders.length})
+            </button>
+          </div>
+        </div>
+
+        {activeTab === 'participants' && (
+        <>
         {/* KPI Metrics */}
         <div className="admin-stats-grid">
           <div className="stat-card">
@@ -371,7 +475,248 @@ export default function AdminPage({
             </table>
           </div>
         </div>
+        </>
+        )}
+
+        {activeTab === 'orders' && (
+          <>
+            <div className="admin-stats-grid">
+              <div className="stat-card">
+                <small>Total Orders</small>
+                <strong>{orderStats.totalOrders}</strong>
+                <span>Paid via FPX</span>
+              </div>
+              <div className="stat-card">
+                <small>Items Sold</small>
+                <strong>{orderStats.itemsSold}</strong>
+                <span>Across all orders</span>
+              </div>
+              <div className="stat-card">
+                <small>Orders Shipped</small>
+                <strong>
+                  {orderStats.shipped} / {orderStats.totalOrders}
+                </strong>
+                <span>Marked as shipped</span>
+              </div>
+              <div className="stat-card">
+                <small>Merchandise Revenue</small>
+                <strong>RM {orderStats.revenue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
+                <span>Incl. SST &amp; shipping</span>
+              </div>
+            </div>
+
+            <div className="admin-toolbar">
+              <div className="search-wrap">
+                <label htmlFor="orderSearch" className="sr-only">
+                  Search orders
+                </label>
+                <input
+                  id="orderSearch"
+                  type="search"
+                  value={orderSearch}
+                  onChange={(e) => setOrderSearch(e.target.value)}
+                  placeholder="Search Order Ref, FPX Ref, Name, Email, or Phone..."
+                />
+              </div>
+              <div className="filter-group">
+                <select
+                  aria-label="Filter by shipping status"
+                  value={shipFilter}
+                  onChange={(e) => setShipFilter(e.target.value)}
+                >
+                  <option value="ALL">All Orders</option>
+                  <option value="PENDING">Pending Shipment</option>
+                  <option value="SHIPPED">Shipped</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="table-card">
+              <div className="table-scroll">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Order Ref</th>
+                      <th>Customer</th>
+                      <th>Items</th>
+                      <th>Payment &amp; Ref</th>
+                      <th>Shipping</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredOrders.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="empty-table-cell">
+                          {merchOrders.length === 0
+                            ? 'No merchandise orders yet. Paid checkouts will appear here.'
+                            : 'No orders match your search or filter criteria.'}
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredOrders.map((o) => {
+                        const count = o.items.reduce((sum, it) => sum + it.qty, 0);
+                        return (
+                          <tr key={o.orderRef}>
+                            <td>
+                              <span className="bib-tag">{o.orderRef}</span>
+                              <div className="runner-cell-sub">{o.paidAt}</div>
+                            </td>
+                            <td>
+                              <div className="runner-cell-name">{o.billing?.fullName}</div>
+                              <div className="runner-cell-sub">
+                                {o.billing?.phone} · {o.billing?.email}
+                              </div>
+                            </td>
+                            <td>
+                              <div className="runner-cell-name">
+                                {count} item{count > 1 ? 's' : ''}
+                              </div>
+                              <div className="runner-cell-sub">
+                                {o.items[0]?.name}
+                                {o.items.length > 1 ? ` +${o.items.length - 1} more` : ''}
+                              </div>
+                            </td>
+                            <td>
+                              <div className="runner-cell-name">RM {Number(o.total).toFixed(2)}</div>
+                              <div className="runner-cell-sub">
+                                FPX ({o.bank}) · {o.fpxTxnId}
+                              </div>
+                            </td>
+                            <td>
+                              <span className={`status-pill ${o.shipped ? 'status-done' : 'status-pending'}`}>
+                                {o.shipped ? 'Shipped' : 'Pending'}
+                              </span>
+                            </td>
+                            <td>
+                              <div className="row-actions">
+                                <button
+                                  type="button"
+                                  className="btn-table"
+                                  onClick={() => onToggleOrderShipped && onToggleOrderShipped(o.orderRef)}
+                                >
+                                  {o.shipped ? 'Undo' : 'Mark Shipped'}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn-table-ghost"
+                                  onClick={() => setSelectedOrderRef(o.orderRef)}
+                                >
+                                  Details
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </>
+        )}
       </div>
+
+      {/* Merchandise Order Detail Modal */}
+      {selectedOrder && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Order Details"
+          onClick={() => setSelectedOrderRef(null)}
+        >
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-head">
+              <div>
+                <span className="bib-tag">{selectedOrder.orderRef}</span>
+                <h3>{selectedOrder.billing?.fullName}</h3>
+              </div>
+              <button
+                type="button"
+                className="modal-close"
+                onClick={() => setSelectedOrderRef(null)}
+                aria-label="Close modal"
+              >
+                ×
+              </button>
+            </div>
+            <div className="modal-detail-list">
+              <div>
+                <span>Email</span>
+                <strong>{selectedOrder.billing?.email || '-'}</strong>
+              </div>
+              <div>
+                <span>Phone</span>
+                <strong>{selectedOrder.billing?.phone || '-'}</strong>
+              </div>
+              <div>
+                <span>Shipping Address</span>
+                <strong className="modal-address">{selectedOrder.billing?.address || '-'}</strong>
+              </div>
+              <div>
+                <span>Payment</span>
+                <strong>
+                  FPX ({selectedOrder.bank}) / {selectedOrder.fpxTxnId}
+                </strong>
+              </div>
+              <div>
+                <span>Paid At</span>
+                <strong>{selectedOrder.paidAt}</strong>
+              </div>
+            </div>
+
+            <div className="order-items-box">
+              <h4>Items</h4>
+              {selectedOrder.items.map((it) => (
+                <div className="order-item-row" key={`${it.id}-${it.size}-${it.color}`}>
+                  <div>
+                    <strong>{it.name}</strong>
+                    <span>
+                      Size {it.size} · {it.color} · Qty {it.qty}
+                    </span>
+                  </div>
+                  <strong>RM {(it.price * it.qty).toFixed(2)}</strong>
+                </div>
+              ))}
+              <div className="order-total-row">
+                <span>Subtotal</span>
+                <span>RM {Number(selectedOrder.subtotal).toFixed(2)}</span>
+              </div>
+              <div className="order-total-row">
+                <span>SST (6%)</span>
+                <span>RM {Number(selectedOrder.tax).toFixed(2)}</span>
+              </div>
+              <div className="order-total-row">
+                <span>Shipping</span>
+                <span>RM {Number(selectedOrder.shipping).toFixed(2)}</span>
+              </div>
+              <div className="order-total-row grand">
+                <span>Total Paid</span>
+                <span>RM {Number(selectedOrder.total).toFixed(2)}</span>
+              </div>
+            </div>
+
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => onToggleOrderShipped && onToggleOrderShipped(selectedOrder.orderRef)}
+              >
+                {selectedOrder.shipped ? 'Mark as Pending Shipment' : 'Mark as Shipped'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline-dark"
+                onClick={() => setSelectedOrderRef(null)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Participant Detail Modal */}
       {selectedParticipant && (
