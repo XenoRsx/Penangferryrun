@@ -318,7 +318,7 @@ export default function RegistrationPage({
                     disabled={isPaying}
                   >
                     {isPaying
-                      ? 'Menghubungkan ke Stripe...'
+                      ? 'Connecting to Stripe...'
                       : `Pay Now (RM ${totalAmount.toFixed(2)}) →`}
                   </button>
                 </div>
