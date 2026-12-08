@@ -3,12 +3,12 @@ export const EVENT_INFO = {
   shortTitle: 'Penang Ferry International Run',
   tagline: 'Run for Our Ferry, Run for Our Heritage',
   organizer: 'Penang Ferry Museum',
-  dateLabel: 'Sunday, 28 November 2027',
+  dateLabel: 'Sunday, 18 July 2027',
   firstFlagOff: '06:00 AM MYT',
   venue: 'Pengkalan Weld (Penang Ferry Terminal), George Town, Pulau Pinang',
   shortVenue: 'Pengkalan Weld, George Town',
-  targetIso: '2027-11-28T06:00:00+08:00',
-  fallbackIso: '2028-11-26T06:00:00+08:00',
+  targetIso: '2027-07-18T06:00:00+08:00',
+  fallbackIso: '2028-07-16T06:00:00+08:00',
 };
 
 export const RACE_RESULTS = [
@@ -334,7 +334,7 @@ export const LUCKY_DRAW_PRIZES = [
 
 export const KIT_COLLECTION_INFO = {
   venue: 'Penang Ferry Museum',
-  date: 'Saturday, 27 November 2027',
+  date: 'Saturday, 17 July 2027',
   time: '10:00 AM to 6:00 PM',
   image: '/racekitcollection.jpeg',
   policies: [

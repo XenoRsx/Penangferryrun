@@ -12,7 +12,6 @@ import VisitPage from './components/VisitPage';
 import SocialLinks from './components/SocialLinks';
 
 import {
-  EVENT_INFO,
   INITIAL_RUNNERS,
   JERSEY_SIZES,
   KIT_COLLECTION_INFO,
@@ -22,6 +21,14 @@ import {
   RUNNER_PACKAGES,
   CONTACT_INFO,
 } from './data/eventData';
+import {
+  STORAGE_KEYS,
+  loadJSON,
+  saveJSON,
+  DEFAULT_CURRENT_EVENT,
+  DEFAULT_RESULTS,
+  DEFAULT_PRODUCTS,
+} from './data/siteStore';
 
 const STORAGE_KEY_RUNNERS = 'penang_ferry_run_participants_v1';
 const STORAGE_KEY_MERCH_ORDERS = 'penang_ferry_run_merch_orders_v1';
@@ -70,6 +77,7 @@ export default function App() {
   const [page, setPage] = useState(getPageFromHash);
   const [menuOpen, setMenuOpen] = useState(false);
   const [runMenuOpen, setRunMenuOpen] = useState(false);
+  const [resultsMenuOpen, setResultsMenuOpen] = useState(false);
   const [activeDistanceTab, setActiveDistanceTab] = useState('10KM');
   const [showSizeTable, setShowSizeTable] = useState(false);
   const [lightbox, setLightbox] = useState(null);
@@ -92,6 +100,22 @@ export default function App() {
   const [checkoutOrder, setCheckoutOrder] = useState(null);
   const [lastReceipt, setLastReceipt] = useState(null);
   const [registeredRunners, setRegisteredRunners] = useState(loadInitialRunners);
+
+  const [currentEvent, setCurrentEvent] = useState(() => loadJSON(STORAGE_KEYS.event, DEFAULT_CURRENT_EVENT));
+  const [results, setResults] = useState(() => loadJSON(STORAGE_KEYS.results, DEFAULT_RESULTS));
+  const [products, setProducts] = useState(() => loadJSON(STORAGE_KEYS.products, DEFAULT_PRODUCTS));
+
+  useEffect(() => {
+    saveJSON(STORAGE_KEYS.event, currentEvent);
+  }, [currentEvent]);
+
+  useEffect(() => {
+    saveJSON(STORAGE_KEYS.results, results);
+  }, [results]);
+
+  useEffect(() => {
+    saveJSON(STORAGE_KEYS.products, products);
+  }, [products]);
 
   useEffect(() => {
     try {
@@ -161,6 +185,7 @@ export default function App() {
   const navigateTo = (targetPage, sectionId) => {
     setMenuOpen(false);
     setRunMenuOpen(false);
+    setResultsMenuOpen(false);
     setPage(targetPage);
 
     if (targetPage === 'register') {
@@ -426,7 +451,19 @@ export default function App() {
               </ul>
             </li>
             <li><button type="button" className={`side-link ${page === 'merchandise' ? 'active' : ''}`} onClick={() => navigateTo('merchandise')}>Merchandise</button></li>
-            <li><button type="button" className={`side-link ${page === 'results' ? 'active' : ''}`} onClick={() => navigateTo('results')}>Results 2026</button></li>
+            <li className="side-group">
+              <button
+                type="button"
+                className={`side-group-toggle ${resultsMenuOpen ? 'open' : ''}`}
+                aria-expanded={resultsMenuOpen}
+                onClick={() => setResultsMenuOpen((v) => !v)}
+              >
+                Results <span className="chev">▾</span>
+              </button>
+              <ul className={`side-sub ${resultsMenuOpen ? 'open' : ''}`}>
+                <li><button type="button" onClick={() => navigateTo('results')}>2026</button></li>
+              </ul>
+            </li>
             <li><button type="button" className={`side-link ${page === 'about' ? 'active' : ''}`} onClick={() => navigateTo('about')}>About</button></li>
             <li><button type="button" className={`side-link ${page === 'admin' ? 'active' : ''}`} onClick={() => navigateTo('admin')}>Admin</button></li>
           </ul>
@@ -463,6 +500,12 @@ export default function App() {
           merchOrders={merchOrders}
           onToggleOrderShipped={handleToggleOrderShipped}
           onBackHome={() => navigateTo('home')}
+          currentEvent={currentEvent}
+          setCurrentEvent={setCurrentEvent}
+          results={results}
+          setResults={setResults}
+          products={products}
+          setProducts={setProducts}
         />
       )}
 
@@ -471,17 +514,19 @@ export default function App() {
         <MerchandiseSection
           onBackHome={() => navigateTo('home')}
           onOrderPaid={handleMerchOrderPaid}
+          products={products}
         />
       )}
 
       {page === 'results' && (
-        <ResultPage onBackHome={() => navigateTo('home')} />
+        <ResultPage onBackHome={() => navigateTo('home')} results={results} />
       )}
 
       {page === 'about' && (
         <AboutPage
           onBackHome={() => navigateTo('home')}
           onRegister={() => handleOpenRegistration()}
+          event={currentEvent}
         />
       )}
 
@@ -495,9 +540,9 @@ export default function App() {
             <div className="container hero-grid">
               <div className="hero-copy">
                 <div className="hero-kicker">
-                  <span>{EVENT_INFO.organizer}</span>
+                  <span>{currentEvent.organizer}</span>
                   <span className="dot-sep">•</span>
-                  <span>{EVENT_INFO.dateLabel}</span>
+                  <span>{currentEvent.dateLabel}</span>
                 </div>
                 <h1>
                   Run for Our Ferry.
@@ -505,12 +550,12 @@ export default function App() {
                   <span>Run for Our Heritage.</span>
                 </h1>
                 <p className="hero-lead">
-                  Run the waterfront. Chase the sunrise. Take on 6 KM or 12 KM through George Town&apos;s living heritage  finish to a sculpted 3D Penang Ferry medal and a shot at RM 20,000+ in lucky draw prizes.
+                  Run the waterfront. Chase the sunrise. Take on 6 KM or 12 KM through George Town&apos;s living heritage — finish to a sculpted 3D Penang Ferry medal and a shot at RM 20,000+ in lucky draw prizes.
                 </p>
-                <CountdownTimer />
+                <CountdownTimer key={currentEvent.targetIso} event={currentEvent} />
                 <div className="hero-actions">
                   <button type="button" className="btn btn-gold btn-lg" onClick={() => handleOpenRegistration()}>
-                    Register for 2027
+                    Register for {currentEvent.year}
                   </button>
                   <a href="#routes" className="btn btn-outline-light btn-lg">
                     View Route Maps
@@ -522,10 +567,36 @@ export default function App() {
 
           <section className="facts-strip">
             <div className="container facts-grid">
-              <div className="fact-item"><small>Race Day</small><strong>28 November 2027</strong></div>
+              <div className="fact-item"><small>Race Day</small><strong>{currentEvent.dateLabel}</strong></div>
               <div className="fact-item"><small>Start / Finish</small><strong>Pengkalan Weld, George Town</strong></div>
               <div className="fact-item"><small>Categories</small><strong>6 KM &amp; 12 KM</strong></div>
-              <div className="fact-item"><small>Kit Collection</small><strong>27 Nov 2027 · Ferry Museum</strong></div>
+              <div className="fact-item"><small>Kit Collection</small><strong>17 Jul 2027 · Ferry Museum</strong></div>
+            </div>
+          </section>
+
+          <section className="merch-sneak">
+            <div className="container merch-sneak-grid">
+              <div className="merch-sneak-copy">
+                <span className="eyebrow-tag">Official Merchandise</span>
+                <h2>Wear the <span>heritage</span>.</h2>
+                <p>Limited-edition tees, caps and collectibles — made for the run.</p>
+                <button type="button" className="btn btn-gold" onClick={() => navigateTo('merchandise')}>
+                  Explore Our Merchandise →
+                </button>
+              </div>
+              <div className="merch-sneak-media">
+                <button type="button" className="sneak-hero" onClick={() => navigateTo('merchandise')} aria-label="Explore merchandise">
+                  <img src="/tshirt5km.jpeg" alt="Official event tee" />
+                </button>
+                <div className="sneak-thumbs">
+                  <button type="button" onClick={() => navigateTo('merchandise')} aria-label="Explore merchandise">
+                    <img src="/merch-cap.png" alt="Merchandise cap" />
+                  </button>
+                  <button type="button" onClick={() => navigateTo('merchandise')} aria-label="Explore merchandise">
+                    <img src="/merch-hoodie.png" alt="Merchandise hoodie" />
+                  </button>
+                </div>
+              </div>
             </div>
           </section>
 
@@ -731,7 +802,7 @@ export default function App() {
                 <img src="/logoferry.png" alt="Penang Ferry Logo" />
               </div>
               <div>
-                <strong>Penang Ferry International Run 2027</strong>
+                <strong>{currentEvent.title}</strong>
                 <span>Run for Our Ferry, Run for Our Heritage.</span>
               </div>
             </div>
@@ -762,7 +833,7 @@ export default function App() {
         </div>
         <div className="footer-bottom">
           <div className="container footer-bottom-inner">
-            <span>© 2027 {EVENT_INFO.organizer}. All rights reserved.</span>
+            <span>© {currentEvent.year} {currentEvent.organizer}. All rights reserved.</span>
             <button type="button" onClick={() => navigateTo('admin')}>Organizer Admin</button>
           </div>
         </div>

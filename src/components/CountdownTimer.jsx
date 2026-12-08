@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { EVENT_INFO } from '../data/eventData';
 
-function computeRemaining() {
+function computeRemaining(event) {
   const now = Date.now();
-  const primaryTarget = new Date(EVENT_INFO.targetIso).getTime();
+  const primaryTarget = new Date(event.targetIso).getTime();
   const isNextEdition = now >= primaryTarget;
   const targetMs = isNextEdition
-    ? new Date(EVENT_INFO.fallbackIso).getTime()
+    ? new Date(event.fallbackIso).getTime()
     : primaryTarget;
 
   const diffMs = Math.max(0, targetMs - now);
@@ -23,15 +23,15 @@ function pad(num) {
   return String(num).padStart(2, '0');
 }
 
-export default function CountdownTimer() {
-  const [timeLeft, setTimeLeft] = useState(computeRemaining);
+export default function CountdownTimer({ event = EVENT_INFO }) {
+  const [timeLeft, setTimeLeft] = useState(() => computeRemaining(event));
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setTimeLeft(computeRemaining());
+      setTimeLeft(computeRemaining(event));
     }, 1000);
     return () => clearInterval(timer);
-  }, []);
+  }, [event]);
 
   const units = [
     { label: 'Days', value: pad(timeLeft.days) },
@@ -42,14 +42,6 @@ export default function CountdownTimer() {
 
   return (
     <div className="countdown-panel" aria-label="Countdown to Race Day">
-      <div className="countdown-meta">
-        <span>
-          {timeLeft.isNextEdition ? 'Next Annual Flag-Off' : 'Time Until Flag-Off'}
-        </span>
-        <span>
-          {timeLeft.isNextEdition ? '28 Nov 2027 · 06:00 AM' : `${EVENT_INFO.dateLabel} · ${EVENT_INFO.firstFlagOff}`}
-        </span>
-      </div>
       <div className="countdown-grid">
         {units.map((unit) => (
           <div key={unit.label} className="countdown-box">

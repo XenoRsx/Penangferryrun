@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import FpxMockupPage from './FpxMockupPage';
+import { DEFAULT_MERCH_PRODUCTS } from '../data/merchData';
 
 const SST_RATE = 0.06;
 const SHIPPING_FEE = 10;
@@ -9,7 +10,7 @@ const pad2 = (n) => String(n).padStart(2, '0');
 const formatTimestamp = (d) =>
   `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 
-export default function MerchandiseSection({ onBackHome, onOrderPaid }) {
+export default function MerchandiseSection({ onBackHome, onOrderPaid, products: productProp = DEFAULT_MERCH_PRODUCTS }) {
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [addedItem, setAddedItem] = useState('');
   const [activeProduct, setActiveProduct] = useState(null);
@@ -37,18 +38,11 @@ export default function MerchandiseSection({ onBackHome, onOrderPaid }) {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  const [productStates, setProductStates] = useState({
-    tee: { size: 'M', color: 'Yellow', qty: 1 },
-    cap: { size: 'Free Size', color: 'Black', qty: 1 },
-    keychain: { size: 'One Size', color: 'Gold', qty: 1 },
-    bottle: { size: '750ml', color: 'Matte Grey', qty: 1 },
-    bag: { size: 'One Size', color: 'Black', qty: 1 },
-    hoodie: { size: 'L', color: 'Black', qty: 1 },
-  });
+  // Product option state is built from the (admin-editable) product list below.
 
   const categories = ['ALL', 'APPAREL', 'HEADWEAR', 'ACCESSORIES'];
 
-  const products = [
+  const fallbackProducts = [
     {
       id: 'tee',
       name: 'PENANG FERRY HERITAGE TEE',
@@ -117,6 +111,21 @@ export default function MerchandiseSection({ onBackHome, onOrderPaid }) {
     },
   ];
 
+  const products = productProp && productProp.length ? productProp : fallbackProducts;
+
+  const [productStates, setProductStates] = useState(() =>
+    Object.fromEntries(
+      products.map((p) => [
+        p.id,
+        {
+          size: p.sizes?.[0] || 'One Size',
+          color: p.colors?.[0] || 'Standard',
+          qty: 1,
+        },
+      ])
+    )
+  );
+
   const updateProductState = (id, key, value) => {
     setProductStates((prev) => ({
       ...prev,
@@ -125,12 +134,29 @@ export default function MerchandiseSection({ onBackHome, onOrderPaid }) {
   };
 
   const handleOpenProduct = (prod) => {
+    setProductStates((prev) =>
+      prev[prod.id]
+        ? prev
+        : {
+            ...prev,
+            [prod.id]: {
+              size: prod.sizes?.[0] || 'One Size',
+              color: prod.colors?.[0] || 'Standard',
+              qty: 1,
+            },
+          }
+    );
     setActiveProduct(prod);
     setActiveImgIndex(0);
   };
 
   const handleAddToCart = (prod) => {
-    const itemState = productStates[prod.id];
+    const itemState =
+      productStates[prod.id] || {
+        size: prod.sizes?.[0] || 'One Size',
+        color: prod.colors?.[0] || 'Standard',
+        qty: 1,
+      };
     const itemQty = itemState.qty;
     
     setCart((prevCart) => {

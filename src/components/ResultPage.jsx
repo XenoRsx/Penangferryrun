@@ -1,7 +1,7 @@
 import React from 'react';
 import { RACE_RESULTS } from '../data/eventData';
 
-export default function ResultPage({ onBackHome }) {
+export default function ResultPage({ onBackHome, results = RACE_RESULTS }) {
   return (
     <div className="subpage-wrap">
       <div className="page-header-strip">
@@ -18,17 +18,17 @@ export default function ResultPage({ onBackHome }) {
 
       <div className="container subpage-body">
         <div className="results-grid">
-          {RACE_RESULTS.map((result) => (
+          {results.map((result) => (
             <article key={result.year} className="result-card">
               <span className="result-year-badge">{result.year}</span>
               <a
                 className="result-cover"
-                href={result.albumUrl}
+                href={result.albumUrl || '#'}
                 target="_blank"
                 rel="noreferrer"
                 aria-label={`View ${result.label} photo album`}
               >
-                <img src={result.coverImage} alt={`${result.label} photo album`} loading="lazy" />
+                <img src={result.coverImage || '/logoferry.png'} alt={`${result.label} photo album`} loading="lazy" />
                 <span className="result-cover-cta">View album ↗</span>
               </a>
               <div className="result-body">
@@ -37,7 +37,7 @@ export default function ResultPage({ onBackHome }) {
                 <div className="result-actions">
                   <a
                     className="btn btn-primary btn-sm"
-                    href={result.albumUrl}
+                    href={result.albumUrl || '#'}
                     target="_blank"
                     rel="noreferrer"
                   >

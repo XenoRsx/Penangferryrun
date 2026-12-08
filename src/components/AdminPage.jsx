@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import SiteEditor from './SiteEditor';
 
 const DEMO_ADMIN_USER = 'admin';
 const DEMO_ADMIN_PASS = 'ferry2026';
@@ -12,6 +13,12 @@ export default function AdminPage({
   merchOrders = [],
   onToggleOrderShipped,
   onBackHome,
+  currentEvent,
+  setCurrentEvent,
+  results,
+  setResults,
+  products,
+  setProducts,
 }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -275,13 +282,15 @@ export default function AdminPage({
             </p>
           </div>
           <div className="admin-header-actions">
-            <button
-              type="button"
-              className="btn btn-outline-light btn-sm"
-              onClick={activeTab === 'orders' ? handleExportOrdersCsv : handleExportCsv}
-            >
-              Export CSV ({activeTab === 'orders' ? filteredOrders.length : filteredParticipants.length})
-            </button>
+            {activeTab !== 'editor' && (
+              <button
+                type="button"
+                className="btn btn-outline-light btn-sm"
+                onClick={activeTab === 'orders' ? handleExportOrdersCsv : handleExportCsv}
+              >
+                Export CSV ({activeTab === 'orders' ? filteredOrders.length : filteredParticipants.length})
+              </button>
+            )}
             <button type="button" className="btn btn-gold btn-sm" onClick={onLogout}>
               Sign Out
             </button>
@@ -311,8 +320,28 @@ export default function AdminPage({
             >
               Merchandise Orders ({merchOrders.length})
             </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'editor'}
+              className={`tab-btn ${activeTab === 'editor' ? 'active' : ''}`}
+              onClick={() => setActiveTab('editor')}
+            >
+              Site Editor
+            </button>
           </div>
         </div>
+
+        {activeTab === 'editor' && (
+          <SiteEditor
+            currentEvent={currentEvent}
+            setCurrentEvent={setCurrentEvent}
+            results={results}
+            setResults={setResults}
+            products={products}
+            setProducts={setProducts}
+          />
+        )}
 
         {activeTab === 'participants' && (
         <>

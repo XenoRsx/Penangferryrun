@@ -2,7 +2,7 @@ import React from 'react';
 import { EVENT_INFO, CONTACT_INFO, RACE_CATEGORIES } from '../data/eventData';
 import SocialLinks from './SocialLinks';
 
-export default function AboutPage({ onBackHome, onRegister }) {
+export default function AboutPage({ onBackHome, onRegister, event = EVENT_INFO }) {
   return (
     <div className="subpage-wrap">
       <div className="page-header-strip">
@@ -27,15 +27,15 @@ export default function AboutPage({ onBackHome, onRegister }) {
             <div className="about-facts">
               <div>
                 <small>Date</small>
-                <strong>{EVENT_INFO.dateLabel}</strong>
+                <strong>{event.dateLabel}</strong>
               </div>
               <div>
                 <small>Flag-off</small>
-                <strong>{EVENT_INFO.firstFlagOff}</strong>
+                <strong>{event.firstFlagOff}</strong>
               </div>
               <div>
                 <small>Venue</small>
-                <strong>{EVENT_INFO.shortVenue}</strong>
+                <strong>{event.shortVenue}</strong>
               </div>
             </div>
             <h3>What to Expect</h3>
