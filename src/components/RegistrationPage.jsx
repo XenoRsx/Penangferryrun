@@ -1,5 +1,12 @@
-import React from 'react';
-import { JERSEY_SIZES, RACE_CATEGORIES, RUNNER_PACKAGES, ADD_ON_ITEMS, getPackagePrice, getAddOnTotal } from '../data/eventData';
+import React, { useState } from 'react';
+import {
+  JERSEY_SIZES,
+  RACE_CATEGORIES,
+  RUNNER_PACKAGES,
+  ADD_ON_ITEMS,
+  getPackagePrice,
+  getAddOnTotal,
+} from '../data/eventData';
 
 export default function RegistrationPage({
   formData,
@@ -9,6 +16,8 @@ export default function RegistrationPage({
   onProceedToFpx,
   onOpenImage,
 }) {
+  const [isPaying, setIsPaying] = useState(false);
+
   const selectedCategory =
     RACE_CATEGORIES.find((cat) => cat.id === formData.categoryId) || RACE_CATEGORIES[1];
   const selectedPackage =
@@ -46,14 +55,34 @@ export default function RegistrationPage({
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    onProceedToFpx({
-      category: selectedCategory,
-      pkg: selectedPackage,
-      addOns: selectedAddOnList,
-      totalAmount,
-    });
+    setIsPaying(true);
+
+    try {
+      const res = await fetch('http://localhost:3000/api/create-checkout-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          orderId: 'PFR-' + Date.now(),
+          email: formData.email,
+          amountRM: totalAmount,
+          itemName: `Penang Ferry Run — ${selectedCategory.distance} (${selectedPackage.name} Package)`,
+        }),
+      });
+
+      const data = await res.json();
+      if (data.url) {
+        window.location.href = data.url; // Terus bawa pengguna ke halaman Stripe Checkout
+      } else {
+        alert('Ralat Stripe: ' + (data.error || 'Gagal mencipta sesi bayaran.'));
+        setIsPaying(false);
+      }
+    } catch (err) {
+      console.error('Ralat sambungan backend:', err);
+      alert('Tidak dapat sambung ke server backend. Pastikan npm run server sedang berjalan.');
+      setIsPaying(false);
+    }
   };
 
   return (
@@ -66,12 +95,12 @@ export default function RegistrationPage({
             </button>
             <h1>Participant Registration</h1>
             <p>
-              Choose your distance, package and add-ons, then pay via FPX.
+              Choose your distance, package and add-ons, then pay via Stripe Checkout.
             </p>
           </div>
           <div className="total-summary-chip">
             <small>Total Entry Fee</small>
-            <strong>RM {totalAmount}.00</strong>
+            <strong>RM {totalAmount.toFixed(2)}</strong>
             <span>
               {selectedCategory.distance} · {selectedPackage.name} Package
             </span>
@@ -134,7 +163,9 @@ export default function RegistrationPage({
                     >
                       <div className="choice-tile-top">
                         <span className="choice-distance">{pkg.name}</span>
-                        <span className="choice-price">RM {getPackagePrice(pkg, selectedCategory.id)}</span>
+                        <span className="choice-price">
+                          RM {getPackagePrice(pkg, selectedCategory.id)}
+                        </span>
                       </div>
                       <small>{pkg.badge}</small>
                     </button>
@@ -281,8 +312,14 @@ export default function RegistrationPage({
                 </div>
 
                 <div className="form-group full" style={{ marginTop: '0.5rem' }}>
-                  <button type="submit" className="btn btn-primary btn-full btn-lg">
-                    Pay with FPX (RM {totalAmount}.00) →
+                  <button
+                    type="submit"
+                    className="btn btn-primary btn-full btn-lg"
+                    disabled={isPaying}
+                  >
+                    {isPaying
+                      ? 'Menghubungkan ke Stripe...'
+                      : `Pay Now (RM ${totalAmount.toFixed(2)}) →`}
                   </button>
                 </div>
               </div>
@@ -293,7 +330,7 @@ export default function RegistrationPage({
             <div className="panel-card">
               <div className="summary-card-head">
                 <h4>Registration Summary</h4>
-                <span className="fpx-chip">FPX Checkout</span>
+                <span className="fpx-chip">Stripe Checkout</span>
               </div>
 
               <div className="mini-kit-preview">
@@ -344,7 +381,7 @@ export default function RegistrationPage({
               </div>
               <div className="summary-total">
                 <span>Total Payable</span>
-                <strong>RM {totalAmount}.00</strong>
+                <strong>RM {totalAmount.toFixed(2)}</strong>
               </div>
               <ul className="summary-inclusions">
                 {selectedPackage.inclusions.map((item) => (
