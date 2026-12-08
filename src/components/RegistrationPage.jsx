@@ -16,7 +16,7 @@ export default function RegistrationPage({
   onProceedToFpx,
   onOpenImage,
 }) {
-  const [isPaying, setIsPaying] = useState(false);
+  const [isPaying] = useState(false);
 
   const selectedCategory =
     RACE_CATEGORIES.find((cat) => cat.id === formData.categoryId) || RACE_CATEGORIES[1];
@@ -55,34 +55,14 @@ export default function RegistrationPage({
     });
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    setIsPaying(true);
-
-    try {
-      const res = await fetch('http://localhost:3000/api/create-checkout-session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          orderId: 'PFR-' + Date.now(),
-          email: formData.email,
-          amountRM: totalAmount,
-          itemName: `Penang Ferry Run — ${selectedCategory.distance} (${selectedPackage.name} Package)`,
-        }),
-      });
-
-      const data = await res.json();
-      if (data.url) {
-        window.location.href = data.url; // Terus bawa pengguna ke halaman Stripe Checkout
-      } else {
-        alert('Ralat Stripe: ' + (data.error || 'Gagal mencipta sesi bayaran.'));
-        setIsPaying(false);
-      }
-    } catch (err) {
-      console.error('Ralat sambungan backend:', err);
-      alert('Tidak dapat sambung ke server backend. Pastikan npm run server sedang berjalan.');
-      setIsPaying(false);
-    }
+    onProceedToFpx({
+      category: selectedCategory,
+      pkg: selectedPackage,
+      addOns: selectedAddOnList,
+      totalAmount,
+    });
   };
 
   return (
@@ -95,7 +75,7 @@ export default function RegistrationPage({
             </button>
             <h1>Participant Registration</h1>
             <p>
-              Choose your distance, package and add-ons, then pay via Stripe Checkout.
+              Choose your distance, package and add-ons, then pay securely (card or FPX).
             </p>
           </div>
           <div className="total-summary-chip">
@@ -319,7 +299,7 @@ export default function RegistrationPage({
                   >
                     {isPaying
                       ? 'Connecting to Stripe...'
-                      : `Pay Now (RM ${totalAmount.toFixed(2)}) →`}
+                      : `Pay with Card / FPX (RM ${totalAmount.toFixed(2)}) →`}
                   </button>
                 </div>
               </div>
@@ -330,7 +310,7 @@ export default function RegistrationPage({
             <div className="panel-card">
               <div className="summary-card-head">
                 <h4>Registration Summary</h4>
-                <span className="fpx-chip">Stripe Checkout</span>
+                <span className="fpx-chip">Secure Checkout</span>
               </div>
 
               <div className="mini-kit-preview">

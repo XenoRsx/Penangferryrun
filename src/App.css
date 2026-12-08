@@ -4261,3 +4261,266 @@ select:focus {
   }
 }
 
+
+/* FPX — failed payment confirmation */
+.fpx-fail-circle {
+  background: #B91C1C;
+}
+
+
+/* =========================================================
+   PAYMENT RESULT (Stripe return: success / cancelled)
+   ========================================================= */
+.payment-result {
+  max-width: 640px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.pr-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 1rem;
+  font-size: 2rem;
+  font-weight: 900;
+  color: #FFFFFF;
+}
+
+.pr-icon.ok {
+  background: #16A34A;
+}
+
+.pr-icon.fail {
+  background: #B91C1C;
+}
+
+.payment-result h1 {
+  font-size: 1.8rem;
+  margin-bottom: 0.5rem;
+}
+
+.pr-lead {
+  color: var(--text-body);
+  margin-bottom: 0.5rem;
+}
+
+.pr-ref {
+  font-size: 0.85rem;
+  color: var(--text-soft);
+  margin-bottom: 1rem;
+}
+
+.pr-ref code {
+  font-family: var(--font-mono);
+}
+
+.pr-details {
+  text-align: left;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 0.5rem 1rem;
+  margin: 1rem 0;
+  background: var(--bg-muted);
+}
+
+.pr-details > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.9rem;
+}
+
+.pr-details > div:last-child {
+  border-bottom: none;
+}
+
+.pr-details span {
+  color: var(--text-soft);
+}
+
+.pr-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 1.25rem;
+}
+
+
+/* Site editor: product list actions + inline edit panel */
+.se-list-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.se-edit-grid {
+  margin-top: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.se-product-edit strong {
+  font-size: 0.85rem;
+  color: var(--text-main);
+}
+
+
+/* =========================================================
+   ORDER TRACKING (customer)
+   ========================================================= */
+.track-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 0.85rem;
+  align-items: end;
+  margin-bottom: 1.5rem;
+}
+
+.track-form .se-field {
+  text-align: left;
+}
+
+.track-form .btn {
+  height: 42px;
+}
+
+.track-empty {
+  background: var(--bg-muted);
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid #B91C1C;
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  color: var(--text-body);
+}
+
+.track-card {
+  margin-top: 0.5rem;
+}
+
+.track-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+}
+
+.track-head h2 {
+  font-size: 1.3rem;
+  margin: 0.4rem 0 0.2rem;
+}
+
+.track-sub {
+  color: var(--text-soft);
+  font-size: 0.85rem;
+}
+
+.track-status {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+}
+
+.track-status.processing {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.track-status.shipped {
+  background: #DCFCE7;
+  color: #166534;
+}
+
+.track-items {
+  list-style: none;
+}
+
+.track-items li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.9rem;
+}
+
+.track-items li div {
+  display: flex;
+  flex-direction: column;
+}
+
+.track-items li span {
+  color: var(--text-soft);
+  font-size: 0.8rem;
+}
+
+.track-totals {
+  margin-top: 1rem;
+}
+
+.track-totals > div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  padding: 0.3rem 0;
+  color: var(--text-body);
+}
+
+.track-totals .grand {
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 0.4rem;
+  padding-top: 0.6rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--text-main);
+  font-size: 1rem;
+}
+
+.track-meta {
+  margin-top: 1rem;
+  border-top: 1px dashed var(--border-subtle);
+  padding-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.85rem;
+}
+
+.track-meta div > span {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  font-weight: 700;
+  margin-bottom: 0.15rem;
+}
+
+.track-meta strong {
+  font-size: 0.88rem;
+  color: var(--text-main);
+}
+
+@media (max-width: 720px) {
+  .track-form {
+    grid-template-columns: 1fr;
+  }
+
+  .track-form .btn {
+    width: 100%;
+  }
+
+  .track-meta {
+    grid-template-columns: 1fr;
+  }
+}
+

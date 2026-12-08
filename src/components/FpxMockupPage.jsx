@@ -37,6 +37,7 @@ export default function FpxMockupPage({
   const [tacCode, setTacCode] = useState('482910');
   const [statusError, setStatusError] = useState('');
   const [receipt, setReceipt] = useState(null);
+  const [failedInfo, setFailedInfo] = useState(null);
 
   const selectedBank = FPX_BANKS.find((b) => b.id === selectedBankId) || FPX_BANKS[0];
 
@@ -59,10 +60,13 @@ export default function FpxMockupPage({
   };
 
   const handleSimulateFailure = () => {
-    setStatusError(
-      `Transaction declined by ${selectedBank.name} (Mock Error Code: 1C — Cancelled by User). Please retry or select another bank.`
-    );
-    setStep('select-bank');
+    setFailedInfo({
+      bankName: selectedBank.name,
+      code: '1C',
+      reason: 'Cancelled by user / declined',
+    });
+    setStatusError('');
+    setStep('failed');
   };
 
   return (
@@ -81,7 +85,7 @@ export default function FpxMockupPage({
       </div>
 
       <div className="container fpx-container">
-        {step !== 'receipt' && (
+        {step !== 'receipt' && step !== 'failed' && (
           <div className="fpx-back-row">
             <button type="button" className="fpx-link-btn" onClick={onCancel}>
               ← {cancelLabel}
@@ -237,6 +241,53 @@ export default function FpxMockupPage({
                 <div className="fpx-actions">
                   <button type="button" className="fpx-btn-primary" onClick={onDone}>
                     {doneLabel}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {step === 'failed' && (
+              <div className="fpx-receipt">
+                <div className="fpx-receipt-status">
+                  <span className="fpx-check-circle fpx-fail-circle">✕</span>
+                  <div>
+                    <small>FPX Transaction Status: FAILED ({failedInfo?.code || '1C'})</small>
+                    <h2>Payment Unsuccessful</h2>
+                  </div>
+                </div>
+
+                <div className="fpx-receipt-table">
+                  <div>
+                    <span>Order Reference</span>
+                    <code>{orderRef}</code>
+                  </div>
+                  <div>
+                    <span>Paying Bank</span>
+                    <strong>{failedInfo?.bankName || selectedBank.name}</strong>
+                  </div>
+                  <div>
+                    <span>Reason</span>
+                    <strong>{failedInfo?.reason || 'Transaction declined'}</strong>
+                  </div>
+                  <div>
+                    <span>Amount</span>
+                    <strong>{formatRM(amount)}</strong>
+                  </div>
+                </div>
+
+                <div className="fpx-actions">
+                  <button
+                    type="button"
+                    className="fpx-btn-primary"
+                    onClick={() => {
+                      setFailedInfo(null);
+                      setStep('bank-auth');
+                    }}
+                  >
+                    Retry Payment
+                  </button>
+                  <button type="button" className="fpx-btn-ghost" onClick={onCancel}>
+                    Cancel &amp; Return
                   </button>
                 </div>
               </div>

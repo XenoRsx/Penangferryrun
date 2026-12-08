@@ -1,4 +1,4 @@
-export const MERCH_CATEGORIES = ['APPAREL', 'HEADWEAR', 'ACCESSORIES'];
+﻿export const MERCH_CATEGORIES = ['APPAREL', 'HEADWEAR', 'ACCESSORIES'];
 
 export const DEFAULT_MERCH_PRODUCTS = [
   {
@@ -6,6 +6,7 @@ export const DEFAULT_MERCH_PRODUCTS = [
     name: 'PENANG FERRY HERITAGE TEE',
     category: 'APPAREL',
     price: 55.0,
+    stock: 120,
     badge: 'OFFICIAL RUN',
     images: ['/tshirt5km.jpeg', '/size5km.png'],
     desc: 'Sweat-wicking athletic tee with a retro Penang Ferry graphic.',
@@ -17,6 +18,7 @@ export const DEFAULT_MERCH_PRODUCTS = [
     name: 'ISLAND COMMUTER CAP',
     category: 'HEADWEAR',
     price: 45.0,
+    stock: 80,
     badge: 'BEST SELLER',
     images: ['/merch-cap.png'],
     desc: 'Adjustable cotton-twill cap with an embroidered ferry crest.',
@@ -28,6 +30,7 @@ export const DEFAULT_MERCH_PRODUCTS = [
     name: '3D BRASS FERRY KEYCHAIN',
     category: 'ACCESSORIES',
     price: 25.0,
+    stock: 150,
     badge: 'LIMITED EDITION',
     images: ['/merch-keychain.png'],
     desc: 'Solid brass ferry keychain in a velvet gift box.',
@@ -39,9 +42,10 @@ export const DEFAULT_MERCH_PRODUCTS = [
     name: 'INSULATED SPORTS BOTTLE',
     category: 'ACCESSORIES',
     price: 65.0,
+    stock: 60,
     badge: 'ESSENTIAL',
     images: ['/merch-bottle.png'],
-    desc: 'Double-walled insulated bottle — 24h cold, 12h hot.',
+    desc: 'Double-walled insulated bottle â€” 24h cold, 12h hot.',
     sizes: ['750ml'],
     colors: ['Matte Grey'],
   },
@@ -50,6 +54,7 @@ export const DEFAULT_MERCH_PRODUCTS = [
     name: 'WATERFRONT WAIST BAG',
     category: 'ACCESSORIES',
     price: 45.0,
+    stock: 90,
     badge: 'EASY CARRY',
     images: ['/merch-bag.png'],
     desc: 'Lightweight, water-resistant waist bag for run essentials.',
@@ -61,6 +66,7 @@ export const DEFAULT_MERCH_PRODUCTS = [
     name: 'PREMIUM FLEECE HOODIE',
     category: 'APPAREL',
     price: 110.0,
+    stock: 40,
     badge: 'VIP EXCLUSIVE',
     images: ['/merch-hoodie-folded.png', '/merch-hoodie-front.png', '/merch-hoodie-back.png'],
     desc: 'Heavyweight fleece hoodie with gold ferry embroidery.',

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './App.css';
 import AdminPage from './components/AdminPage';
 import CountdownTimer from './components/CountdownTimer';
@@ -10,6 +10,8 @@ import ResultPage from './components/ResultPage';
 import AboutPage from './components/AboutPage';
 import VisitPage from './components/VisitPage';
 import SocialLinks from './components/SocialLinks';
+import PaymentResultPage from './components/PaymentResultPage';
+import OrderTrackingPage from './components/OrderTrackingPage';
 
 import {
   INITIAL_RUNNERS,
@@ -25,6 +27,8 @@ import {
   STORAGE_KEYS,
   loadJSON,
   saveJSON,
+  takeJSON,
+  CHECKOUT_KEYS,
   DEFAULT_CURRENT_EVENT,
   DEFAULT_RESULTS,
   DEFAULT_PRODUCTS,
@@ -55,6 +59,7 @@ function getPageFromHash() {
   if (hash === '#/results') return 'results';
   if (hash === '#/about') return 'about';
   if (hash === '#/visit') return 'visit';
+  if (hash === '#/track-order') return 'trackorder';
   return 'home';
 }
 
@@ -98,6 +103,8 @@ export default function App() {
   });
 
   const [checkoutOrder, setCheckoutOrder] = useState(null);
+  const [paymentOutcome, setPaymentOutcome] = useState(null);
+  const didHandlePaymentReturn = useRef(false);
   const [lastReceipt, setLastReceipt] = useState(null);
   const [registeredRunners, setRegisteredRunners] = useState(loadInitialRunners);
 
@@ -138,6 +145,78 @@ export default function App() {
       // ignore storage quota errors
     }
   }, [merchOrders]);
+
+  // Handle Stripe return URLs (/payment-success or /payment-cancel)
+  useEffect(() => {
+    if (didHandlePaymentReturn.current) return;
+    const path = window.location.pathname;
+    const isSuccess = path.endsWith('/payment-success');
+    const isCancel = path.endsWith('/payment-cancel');
+    if (!isSuccess && !isCancel) return;
+    didHandlePaymentReturn.current = true;
+
+    const sessionId = new URLSearchParams(window.location.search).get('session_id') || '';
+    const now = new Date();
+    const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+    if (isSuccess) {
+      const pendingRunner = takeJSON(CHECKOUT_KEYS.runner);
+      const pendingMerch = takeJSON(CHECKOUT_KEYS.merch);
+      let runnerInfo = null;
+      let orderInfo = null;
+
+      if (pendingRunner) {
+        const bib = `PFR-${1001 + registeredRunners.length}`;
+        const runner = {
+          bib,
+          fullName: pendingRunner.fullName,
+          icNumber: pendingRunner.icNumber,
+          email: pendingRunner.email,
+          phone: pendingRunner.phone,
+          emergency: pendingRunner.emergency,
+          category: pendingRunner.category?.distance || '',
+          pkg: pendingRunner.pkg?.adminLabel || pendingRunner.pkg?.name || '',
+          size: pendingRunner.size,
+          amount: pendingRunner.totalAmount,
+          payment: 'Stripe Checkout',
+          fpxTxnId: sessionId || bib,
+          registeredAt: stamp,
+          kitCollected: false,
+          addOns: pendingRunner.addOns || [],
+        };
+        // eslint-disable-next-line react/set-state-in-effect
+        setRegisteredRunners((prev) => [runner, ...prev]);
+        runnerInfo = runner;
+      }
+
+      if (pendingMerch) {
+        const order = {
+          orderRef: pendingMerch.orderRef,
+          receiptNo: `TXN-${(sessionId || String(Date.now())).slice(-6)}`,
+          fpxTxnId: sessionId || `CHK${Date.now().toString().slice(-8)}`,
+          paidAt: stamp,
+          bank: 'Stripe Checkout',
+          items: pendingMerch.items || [],
+          subtotal: pendingMerch.subtotal,
+          tax: pendingMerch.tax,
+          shipping: pendingMerch.shipping,
+          total: pendingMerch.total,
+          billing: pendingMerch.billing || {},
+          shipped: false,
+        };
+        setMerchOrders((prev) => [order, ...prev]);
+        orderInfo = order;
+      }
+
+      setPaymentOutcome({ status: 'success', sessionId, runner: runnerInfo, order: orderInfo });
+    } else {
+      takeJSON(CHECKOUT_KEYS.runner);
+      takeJSON(CHECKOUT_KEYS.merch);
+      setPaymentOutcome({ status: 'cancel' });
+    }
+
+    window.history.replaceState({}, '', '/');
+  }, [registeredRunners]);
 
   const handleMerchOrderPaid = (order) => {
     setMerchOrders((prev) => [order, ...prev]);
@@ -230,6 +309,12 @@ export default function App() {
       return;
     }
 
+    if (targetPage === 'trackorder') {
+      window.location.hash = '#/track-order';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
     window.location.hash = sectionId ? `#${sectionId}` : '';
     if (sectionId) {
       setTimeout(() => {
@@ -250,9 +335,9 @@ export default function App() {
     navigateTo('register');
   };
 
-  const handleProceedToFpx = ({ category, pkg, totalAmount, addOns = [] }) => {
+  const handleProceedToFpx = async ({ category, pkg, totalAmount, addOns = [] }) => {
     const orderRef = `PFR-${Date.now().toString().slice(-6)}`;
-    setCheckoutOrder({
+    const order = {
       orderRef,
       fullName: formData.fullName.trim(),
       icNumber: formData.icNumber.trim(),
@@ -264,7 +349,30 @@ export default function App() {
       pkg,
       addOns,
       totalAmount,
-    });
+    };
+    setCheckoutOrder(order);
+
+    // Prefer Stripe Checkout; fall back to the built-in FPX mockup if the backend is unavailable.
+    try {
+      const res = await fetch('http://localhost:3000/api/create-checkout-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          orderId: orderRef,
+          email: order.email,
+          amountRM: totalAmount,
+          itemName: `Penang Ferry International Run — ${category.distance} (${pkg.name})`,
+        }),
+      });
+      const data = await res.json();
+      if (data.url) {
+        saveJSON(CHECKOUT_KEYS.runner, order);
+        window.location.assign(data.url);
+        return;
+      }
+    } catch {
+      // Stripe backend unavailable → use FPX mockup fallback
+    }
     navigateTo('fpx');
   };
 
@@ -341,6 +449,26 @@ export default function App() {
 
   const activeCategory =
     RACE_CATEGORIES.find((c) => c.id === activeDistanceTab) || RACE_CATEGORIES[1];
+
+  if (paymentOutcome) {
+    return (
+      <PaymentResultPage
+        outcome={paymentOutcome}
+        onHome={() => {
+          setPaymentOutcome(null);
+          navigateTo('home');
+        }}
+        onRetry={() => {
+          setPaymentOutcome(null);
+          navigateTo('register');
+        }}
+        onTrack={() => {
+          setPaymentOutcome(null);
+          navigateTo('trackorder');
+        }}
+      />
+    );
+  }
 
   if (page === 'fpx' && checkoutOrder) {
     return (
@@ -451,6 +579,7 @@ export default function App() {
               </ul>
             </li>
             <li><button type="button" className={`side-link ${page === 'merchandise' ? 'active' : ''}`} onClick={() => navigateTo('merchandise')}>Merchandise</button></li>
+            <li><button type="button" className={`side-link ${page === 'trackorder' ? 'active' : ''}`} onClick={() => navigateTo('trackorder')}>Track Order</button></li>
             <li className="side-group">
               <button
                 type="button"
@@ -516,6 +645,10 @@ export default function App() {
           onOrderPaid={handleMerchOrderPaid}
           products={products}
         />
+      )}
+
+      {page === 'trackorder' && (
+        <OrderTrackingPage orders={merchOrders} onBackHome={() => navigateTo('home')} />
       )}
 
       {page === 'results' && (
@@ -818,6 +951,7 @@ export default function App() {
               <li><button type="button" onClick={() => navigateTo('home', 'routes')}>Routes</button></li>
               <li><button type="button" onClick={() => navigateTo('home', 'packages')}>Packages</button></li>
               <li><button type="button" onClick={() => navigateTo('merchandise')}>Merchandise</button></li>
+              <li><button type="button" onClick={() => navigateTo('trackorder')}>Track Order</button></li>
               <li><button type="button" onClick={() => navigateTo('results')}>Results</button></li>
               <li><button type="button" onClick={() => navigateTo('about')}>About</button></li>
               <li><button type="button" onClick={() => navigateTo('visit')}>Parking &amp; Hotels</button></li>

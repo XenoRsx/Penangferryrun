@@ -23,7 +23,10 @@ export default function SiteEditor({
     desc: '',
     sizes: 'S,M,L,XL',
     colors: 'Black',
+    stock: '100',
   });
+  const [editingId, setEditingId] = useState(null);
+  const [editForm, setEditForm] = useState(null);
 
   const setEventField = (key, type, value) => {
     setCurrentEvent((prev) => ({
@@ -76,17 +79,61 @@ export default function SiteEditor({
       desc: newProduct.desc || '',
       sizes: newProduct.sizes.split(',').map((s) => s.trim()).filter(Boolean),
       colors: newProduct.colors.split(',').map((s) => s.trim()).filter(Boolean),
+      stock: Number(newProduct.stock) || 0,
     };
     setProducts((prev) => [...prev, product]);
-    setNewProduct({ name: '', category: MERCH_CATEGORIES[0], price: '', badge: '', image: '', desc: '', sizes: 'S,M,L,XL', colors: 'Black' });
-  };
-
-  const updateProduct = (id, key, value) => {
-    setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, [key]: value } : p)));
+    setNewProduct({ name: '', category: MERCH_CATEGORIES[0], price: '', badge: '', image: '', desc: '', sizes: 'S,M,L,XL', colors: 'Black', stock: '100' });
   };
 
   const removeProduct = (id) => {
     setProducts((prev) => prev.filter((p) => p.id !== id));
+    if (editingId === id) {
+      setEditingId(null);
+      setEditForm(null);
+    }
+  };
+
+  const startEdit = (p) => {
+    setEditingId(p.id);
+    setEditForm({
+      name: p.name,
+      category: p.category,
+      price: String(p.price),
+      stock: String(p.stock ?? 0),
+      badge: p.badge || '',
+      image: p.images?.[0] || '',
+      desc: p.desc || '',
+      sizes: (p.sizes || []).join(', '),
+      colors: (p.colors || []).join(', '),
+    });
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setEditForm(null);
+  };
+
+  const saveEdit = (id) => {
+    if (!editForm) return;
+    setProducts((prev) =>
+      prev.map((p) =>
+        p.id === id
+          ? {
+              ...p,
+              name: editForm.name.toUpperCase(),
+              category: editForm.category,
+              price: Number(editForm.price) || 0,
+              stock: Number(editForm.stock) || 0,
+              badge: editForm.badge,
+              images: [editForm.image || p.images?.[0] || '/merch-cap.png'],
+              desc: editForm.desc,
+              sizes: editForm.sizes.split(',').map((s) => s.trim()).filter(Boolean),
+              colors: editForm.colors.split(',').map((s) => s.trim()).filter(Boolean),
+            }
+          : p
+      )
+    );
+    cancelEdit();
   };
 
   return (
@@ -194,6 +241,10 @@ export default function SiteEditor({
               <input type="number" step="0.01" value={newProduct.price} onChange={(e) => setNewProduct((p) => ({ ...p, price: e.target.value }))} required />
             </label>
             <label className="se-field">
+              <span>Stock Available</span>
+              <input type="number" value={newProduct.stock} onChange={(e) => setNewProduct((p) => ({ ...p, stock: e.target.value }))} />
+            </label>
+            <label className="se-field">
               <span>Badge</span>
               <input type="text" value={newProduct.badge} onChange={(e) => setNewProduct((p) => ({ ...p, badge: e.target.value }))} placeholder="NEW" />
             </label>
@@ -221,26 +272,77 @@ export default function SiteEditor({
 
           <div className="se-list">
             {products.map((p) => (
-              <div className="se-list-row" key={p.id}>
-                <div className="se-product-edit">
-                  <input
-                    type="text"
-                    value={p.name}
-                    onChange={(e) => updateProduct(p.id, 'name', e.target.value)}
-                    aria-label="Product name"
-                  />
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={p.price}
-                    onChange={(e) => updateProduct(p.id, 'price', Number(e.target.value))}
-                    aria-label="Product price"
-                  />
-                  <span className="se-prod-cat">{p.category}</span>
+              <div key={p.id}>
+                <div className="se-list-row">
+                  <div className="se-product-edit">
+                    <strong>{p.name}</strong>
+                    <span className="se-prod-cat">{p.category}</span>
+                    <span className="se-prod-cat">RM {Number(p.price).toFixed(2)}</span>
+                    <span className="se-prod-cat">Stock: {p.stock ?? 0}</span>
+                  </div>
+                  <div className="se-list-actions">
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => (editingId === p.id ? saveEdit(p.id) : startEdit(p))}
+                    >
+                      {editingId === p.id ? 'Save' : 'Edit'}
+                    </button>
+                    {editingId === p.id && (
+                      <button type="button" className="btn btn-outline-dark btn-sm" onClick={cancelEdit}>
+                        Cancel
+                      </button>
+                    )}
+                    <button type="button" className="btn btn-outline-dark btn-sm" onClick={() => removeProduct(p.id)}>
+                      Delete
+                    </button>
+                  </div>
                 </div>
-                <button type="button" className="btn btn-outline-dark btn-sm" onClick={() => removeProduct(p.id)}>
-                  Delete
-                </button>
+
+                {editingId === p.id && editForm && (
+                  <div className="se-grid se-edit-grid">
+                    <label className="se-field">
+                      <span>Name</span>
+                      <input type="text" value={editForm.name} onChange={(e) => setEditForm((f) => ({ ...f, name: e.target.value }))} />
+                    </label>
+                    <label className="se-field">
+                      <span>Category</span>
+                      <select value={editForm.category} onChange={(e) => setEditForm((f) => ({ ...f, category: e.target.value }))}>
+                        {MERCH_CATEGORIES.map((c) => (
+                          <option key={c} value={c}>{c}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="se-field">
+                      <span>Price (RM)</span>
+                      <input type="number" step="0.01" value={editForm.price} onChange={(e) => setEditForm((f) => ({ ...f, price: e.target.value }))} />
+                    </label>
+                    <label className="se-field">
+                      <span>Stock Available</span>
+                      <input type="number" value={editForm.stock} onChange={(e) => setEditForm((f) => ({ ...f, stock: e.target.value }))} />
+                    </label>
+                    <label className="se-field">
+                      <span>Badge</span>
+                      <input type="text" value={editForm.badge} onChange={(e) => setEditForm((f) => ({ ...f, badge: e.target.value }))} />
+                    </label>
+                    <label className="se-field">
+                      <span>Image URL</span>
+                      <input type="text" value={editForm.image} onChange={(e) => setEditForm((f) => ({ ...f, image: e.target.value }))} />
+                    </label>
+                    <label className="se-field">
+                      <span>Sizes (comma separated)</span>
+                      <input type="text" value={editForm.sizes} onChange={(e) => setEditForm((f) => ({ ...f, sizes: e.target.value }))} />
+                    </label>
+                    <label className="se-field">
+                      <span>Colours (comma separated)</span>
+                      <input type="text" value={editForm.colors} onChange={(e) => setEditForm((f) => ({ ...f, colors: e.target.value }))} />
+                    </label>
+                    <label className="se-field se-field-full">
+                      <span>Description</span>
+                      <input type="text" value={editForm.desc} onChange={(e) => setEditForm((f) => ({ ...f, desc: e.target.value }))} />
+                    </label>
+                  </div>
+                )}
               </div>
             ))}
           </div>

@@ -7,6 +7,11 @@ export const STORAGE_KEYS = {
   products: 'pfir_products_v1',
 };
 
+export const CHECKOUT_KEYS = {
+  runner: 'pfir_pending_runner_v1',
+  merch: 'pfir_pending_merch_v1',
+};
+
 export function loadJSON(key, fallback) {
   try {
     const raw = window.localStorage.getItem(key);
@@ -26,6 +31,19 @@ export function saveJSON(key, value) {
   } catch {
     // ignore storage errors
   }
+}
+
+export function takeJSON(key) {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (raw) {
+      window.localStorage.removeItem(key);
+      return JSON.parse(raw);
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return null;
 }
 
 export const DEFAULT_CURRENT_EVENT = {

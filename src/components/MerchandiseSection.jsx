@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import FpxMockupPage from './FpxMockupPage';
 import { DEFAULT_MERCH_PRODUCTS } from '../data/merchData';
+import { saveJSON, CHECKOUT_KEYS } from '../data/siteStore';
 
 const SST_RATE = 0.06;
 const SHIPPING_FEE = 10;
@@ -9,6 +10,8 @@ const round2 = (n) => Math.round(n * 100) / 100;
 const pad2 = (n) => String(n).padStart(2, '0');
 const formatTimestamp = (d) =>
   `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+const genOrderRef = (prefix) => `${prefix}-${Date.now().toString().slice(-6)}`;
+const genFpxTxnId = () => `FPX${Date.now().toString().slice(-8)}`;
 
 export default function MerchandiseSection({
   onBackHome,
@@ -141,6 +144,13 @@ export default function MerchandiseSection({
     }));
   };
 
+  const cartQtyFor = (id) => cart.filter((i) => i.id === id).reduce((s, i) => s + i.qty, 0);
+  const stockFor = (id) => {
+    const p = products.find((x) => x.id === id);
+    return typeof p?.stock === 'number' ? p.stock : Infinity;
+  };
+  const availableFor = (id) => Math.max(0, stockFor(id) - cartQtyFor(id));
+
   const handleOpenProduct = (prod) => {
     setProductStates((prev) =>
       prev[prod.id]
@@ -164,7 +174,13 @@ export default function MerchandiseSection({
       color: prod.colors?.[0] || 'Standard',
       qty: 1,
     };
-    const itemQty = itemState.qty;
+    const available = availableFor(prod.id);
+    if (available <= 0) {
+      setAddedItem(`${prod.name} is sold out.`);
+      setTimeout(() => setAddedItem(''), 3000);
+      return;
+    }
+    const itemQty = Math.min(itemState.qty, available);
 
     setCart((prevCart) => {
       const existingItemIndex = prevCart.findIndex(
@@ -203,7 +219,17 @@ export default function MerchandiseSection({
   const updateCartQty = (index, delta) => {
     setCart((prevCart) =>
       prevCart
-        .map((item, i) => (i === index ? { ...item, qty: item.qty + delta } : item))
+        .map((item, i) => {
+          if (i !== index) return item;
+          if (delta > 0) {
+            const stock = stockFor(item.id);
+            const inCart = prevCart
+              .filter((x) => x.id === item.id)
+              .reduce((s, x) => s + x.qty, 0);
+            if (inCart >= stock) return item;
+          }
+          return { ...item, qty: item.qty + delta };
+        })
         .filter((item) => item.qty > 0)
     );
   };
@@ -221,7 +247,7 @@ export default function MerchandiseSection({
   const currentShipping = cart.length > 0 ? SHIPPING_FEE : 0;
   const currentGrandTotal = round2(currentSubtotal + currentTax + currentShipping);
 
-  // Fungsi mengawal pengisian borang maklumat penghantaran & terus ke Stripe Checkout
+  // Billing → Stripe Checkout (fallback ke FPX mockup jika backend tiada)
   const handleBillingSubmit = async (e) => {
     e.preventDefault();
     if (
@@ -234,18 +260,22 @@ export default function MerchandiseSection({
       return;
     }
 
-    const orderRef = `MRC-${Date.now().toString().slice(-6)}`;
+    const orderRef = genOrderRef('MRC');
     const subtotal = round2(totalCartPrice);
     const tax = round2(subtotal * SST_RATE);
     const shipping = SHIPPING_FEE;
     const total = round2(subtotal + tax + shipping);
-
-    const itemSummary = cart
-      .map((item) => `${item.name} (${item.size}/${item.color}) x${item.qty}`)
-      .join(', ');
+    const orderDraft = {
+      orderRef,
+      items: cart.map((item) => ({ ...item })),
+      subtotal,
+      tax,
+      shipping,
+      total,
+      billing: { ...billingDetails },
+    };
 
     setIsPaying(true);
-
     try {
       const res = await fetch('http://localhost:3000/api/create-checkout-session', {
         method: 'POST',
@@ -254,28 +284,27 @@ export default function MerchandiseSection({
           orderId: orderRef,
           email: billingDetails.email,
           amountRM: total,
-          itemName: `Merchandise (${orderRef}): ${itemSummary}`,
+          itemName: `Merchandise (${orderRef})`,
         }),
       });
-
       const data = await res.json();
       if (data.url) {
-        window.location.href = data.url; // Terus bawa pembeli ke halaman Stripe Checkout
-      } else {
-        alert('Ralat Stripe: ' + (data.error || 'Gagal mencipta sesi bayaran.'));
-        setIsPaying(false);
+        saveJSON(CHECKOUT_KEYS.merch, orderDraft);
+        window.location.assign(data.url);
+        return;
       }
-    } catch (err) {
-      console.error('Ralat sambungan backend:', err);
-      alert('Tidak dapat sambung ke server backend. Pastikan npm run server sedang berjalan.');
-      setIsPaying(false);
+    } catch {
+      // Stripe backend unavailable → FPX mockup fallback
     }
+    setIsPaying(false);
+    setOrder(orderDraft);
+    setCheckoutStep('fpx');
   };
 
   // Dipanggil oleh FpxMockupPage jika masih digunakan
   const handleCompletePayment = (bank) => {
-    const fpxTxnId = `FPX${Date.now().toString().slice(-8)}`;
-    const receiptNo = `TXN-MERCH-${Date.now().toString().slice(-6)}`;
+    const fpxTxnId = genFpxTxnId();
+    const receiptNo = genOrderRef('TXN-MERCH');
     const now = new Date();
 
     if (onOrderPaid) {
@@ -341,8 +370,8 @@ export default function MerchandiseSection({
       <FpxMockupPage
         orderRef={order.orderRef}
         amount={order.total}
-        merchantName="Rakyat Digital"
-        paymentFor="Penang Ferry International Run 2026 Merchandise"
+        merchantName="Penang Ferry Museum"
+        paymentFor="Penang Ferry International Run Merchandise"
         summaryRows={[
           ...order.items.map((item) => ({
             label: `${item.name} (${item.size} / ${item.color}) × ${item.qty}`,
@@ -592,12 +621,29 @@ export default function MerchandiseSection({
                         style={{
                           fontSize: '0.8rem',
                           color: '#767676',
-                          marginBottom: '15px',
+                          marginBottom: '5px',
                           display: 'block',
                           fontWeight: '500',
                         }}
                       >
                         {prod.category}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: '0.75rem',
+                          fontWeight: '700',
+                          marginBottom: '12px',
+                          color:
+                            typeof prod.stock === 'number' && prod.stock <= 0
+                              ? '#B3261E'
+                              : '#2E7D32',
+                        }}
+                      >
+                        {typeof prod.stock === 'number'
+                          ? prod.stock > 0
+                            ? `In stock: ${prod.stock}`
+                            : 'Sold out'
+                          : 'In stock'}
                       </div>
 
                       <div
@@ -785,7 +831,7 @@ export default function MerchandiseSection({
                 />
               </div>
 
-              {/* Ringkasan Harga Sebelum ke Stripe */}
+              {/* Ringkasan Harga Sebelum ke FPX */}
               <div
                 style={{
                   background: '#f9f9f9',
@@ -858,7 +904,7 @@ export default function MerchandiseSection({
                 >
                   {isPaying
                     ? 'Connecting to Stripe...'
-                    : `Pay with Stripe (RM ${currentGrandTotal.toFixed(2)})`}
+                    : `Pay with Card / FPX (RM ${currentGrandTotal.toFixed(2)})`}
                 </button>
               </div>
             </form>
@@ -1357,7 +1403,20 @@ export default function MerchandiseSection({
                 )}
 
                 {/* Kuantiti & Tambah Ke Beg */}
-                <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginTop: 'auto' }}>
+                <div
+                  style={{
+                    fontSize: '0.75rem',
+                    fontWeight: 700,
+                    marginTop: 'auto',
+                    marginBottom: '6px',
+                    color: availableFor(activeProduct.id) <= 0 ? '#B3261E' : '#2E7D32',
+                  }}
+                >
+                  {availableFor(activeProduct.id) <= 0
+                    ? 'Sold out'
+                    : `In stock: ${stockFor(activeProduct.id)} · ${availableFor(activeProduct.id)} available`}
+                </div>
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
                   <div style={{ display: 'flex', alignItems: 'center', border: '1px solid #111111', padding: '1px' }}>
                     <button
                       onClick={() =>
@@ -1379,7 +1438,10 @@ export default function MerchandiseSection({
                         updateProductState(
                           activeProduct.id,
                           'qty',
-                          productStates[activeProduct.id].qty + 1
+                          Math.min(
+                            Math.max(1, availableFor(activeProduct.id)),
+                            productStates[activeProduct.id].qty + 1
+                          )
                         )
                       }
                       style={{ width: '28px', height: '28px', background: 'none', border: 'none', fontSize: '1rem' }}
@@ -1390,6 +1452,7 @@ export default function MerchandiseSection({
 
                   <button
                     onClick={() => handleAddToCart(activeProduct)}
+                    disabled={availableFor(activeProduct.id) <= 0}
                     style={{
                       flexGrow: 1,
                       padding: '12px',
@@ -1400,9 +1463,11 @@ export default function MerchandiseSection({
                       fontSize: '0.8rem',
                       letterSpacing: '1px',
                       textTransform: 'uppercase',
+                      cursor: availableFor(activeProduct.id) <= 0 ? 'not-allowed' : 'pointer',
+                      opacity: availableFor(activeProduct.id) <= 0 ? 0.5 : 1,
                     }}
                   >
-                    ADD TO BAG
+                    {availableFor(activeProduct.id) <= 0 ? 'SOLD OUT' : 'ADD TO BAG'}
                   </button>
                 </div>
               </div>
