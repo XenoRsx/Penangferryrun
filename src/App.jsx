@@ -12,6 +12,7 @@ import VisitPage from './components/VisitPage';
 import SocialLinks from './components/SocialLinks';
 import PaymentResultPage from './components/PaymentResultPage';
 import OrderTrackingPage from './components/OrderTrackingPage';
+import BibCollectionPage from './components/BibCollectionPage';
 
 import {
   INITIAL_RUNNERS,
@@ -22,6 +23,7 @@ import {
   RACE_CATEGORIES,
   RUNNER_PACKAGES,
   CONTACT_INFO,
+  generateBibNumber,
 } from './data/eventData';
 import {
   STORAGE_KEYS,
@@ -59,6 +61,7 @@ function getPageFromHash() {
   if (hash === '#/results') return 'results';
   if (hash === '#/about') return 'about';
   if (hash === '#/visit') return 'visit';
+  if (hash === '#/bib') return 'bib';
   if (hash === '#/track-order') return 'trackorder';
   return 'home';
 }
@@ -166,7 +169,7 @@ export default function App() {
       let orderInfo = null;
 
       if (pendingRunner) {
-        const bib = `PFR-${1001 + registeredRunners.length}`;
+        const bib = generateBibNumber(registeredRunners, pendingRunner.category);
         const runner = {
           bib,
           fullName: pendingRunner.fullName,
@@ -261,6 +264,26 @@ export default function App() {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [menuOpen]);
 
+  // Auto-rotate the route distance: first switch after 1s, then every 3s (home only)
+  useEffect(() => {
+    if (page !== 'home') return undefined;
+    let intervalId;
+    const advance = () => {
+      setActiveDistanceTab((prev) => {
+        const idx = RACE_CATEGORIES.findIndex((c) => c.id === prev);
+        return RACE_CATEGORIES[(idx + 1) % RACE_CATEGORIES.length].id;
+      });
+    };
+    const firstTimeout = setTimeout(() => {
+      advance();
+      intervalId = setInterval(advance, 3000);
+    }, 1000);
+    return () => {
+      clearTimeout(firstTimeout);
+      if (intervalId) clearInterval(intervalId);
+    };
+  }, [page]);
+
   const navigateTo = (targetPage, sectionId) => {
     setMenuOpen(false);
     setRunMenuOpen(false);
@@ -305,6 +328,12 @@ export default function App() {
 
     if (targetPage === 'visit') {
       window.location.hash = '#/visit';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    if (targetPage === 'bib') {
+      window.location.hash = '#/bib';
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -377,7 +406,7 @@ export default function App() {
   };
 
   const handleCompletePayment = (bank) => {
-    const newBib = `PFR-${1001 + registeredRunners.length}`;
+    const newBib = generateBibNumber(registeredRunners, checkoutOrder.category);
     const fpxTxnId = `FPX${Date.now().toString().slice(-8)}`;
     const now = new Date();
     const timestamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
@@ -450,6 +479,13 @@ export default function App() {
   const activeCategory =
     RACE_CATEGORIES.find((c) => c.id === activeDistanceTab) || RACE_CATEGORIES[1];
 
+  const cycleDistance = (dir) => {
+    const idx = RACE_CATEGORIES.findIndex((c) => c.id === activeDistanceTab);
+    const count = RACE_CATEGORIES.length;
+    const next = (idx + dir + count) % count;
+    setActiveDistanceTab(RACE_CATEGORIES[next].id);
+  };
+
   if (paymentOutcome) {
     return (
       <PaymentResultPage
@@ -469,6 +505,8 @@ export default function App() {
       />
     );
   }
+
+  const featuredTee = products.find((p) => p.id === 'tee') || products[0] || {};
 
   if (page === 'fpx' && checkoutOrder) {
     return (
@@ -562,6 +600,7 @@ export default function App() {
             <li>
               <button type="button" className={`side-link ${page === 'home' ? 'active' : ''}`} onClick={() => navigateTo('home')}>Home</button>
             </li>
+            <li><button type="button" className={`side-link ${page === 'about' ? 'active' : ''}`} onClick={() => navigateTo('about')}>About</button></li>
             <li className="side-group">
               <button
                 type="button"
@@ -573,8 +612,10 @@ export default function App() {
               </button>
               <ul className={`side-sub ${runMenuOpen ? 'open' : ''}`}>
                 <li><button type="button" onClick={() => navigateTo('home', 'routes')}>Routes</button></li>
+                <li><button type="button" onClick={() => navigateTo('home', 'kit')}>Medals, Jerseys &amp; Sizing</button></li>
                 <li><button type="button" onClick={() => navigateTo('home', 'packages')}>Packages</button></li>
                 <li><button type="button" onClick={() => navigateTo('home', 'prizes')}>Prizes</button></li>
+                <li><button type="button" onClick={() => navigateTo('bib')}>Bib Collection</button></li>
                 <li><button type="button" onClick={() => navigateTo('visit')}>Parking &amp; Hotels</button></li>
               </ul>
             </li>
@@ -593,7 +634,6 @@ export default function App() {
                 <li><button type="button" onClick={() => navigateTo('results')}>2026</button></li>
               </ul>
             </li>
-            <li><button type="button" className={`side-link ${page === 'about' ? 'active' : ''}`} onClick={() => navigateTo('about')}>About</button></li>
             <li><button type="button" className={`side-link ${page === 'admin' ? 'active' : ''}`} onClick={() => navigateTo('admin')}>Admin</button></li>
           </ul>
         </nav>
@@ -667,6 +707,14 @@ export default function App() {
         <VisitPage onBackHome={() => navigateTo('home')} />
       )}
 
+      {page === 'bib' && (
+        <BibCollectionPage
+          participants={registeredRunners}
+          onBackHome={() => navigateTo('home')}
+          onRegister={() => handleOpenRegistration()}
+        />
+      )}
+
       {page === 'home' && (
         <>
           <section className="hero-section">
@@ -694,6 +742,40 @@ export default function App() {
                     View Route Maps
                   </a>
                 </div>
+              </div>
+
+              <div className="hero-merch-panel">
+                <div className="hero-merch-panel-head">
+                  <span className="eyebrow-tag">Official Merchandise</span>
+                  <button type="button" onClick={() => navigateTo('merchandise')}>Explore All →</button>
+                </div>
+                <button
+                  type="button"
+                  className="hero-merch-panel-img"
+                  onClick={() => navigateTo('merchandise')}
+                  aria-label="Featured Heritage Tee"
+                >
+                  <img src={featuredTee.images?.[0]} alt={featuredTee.name || 'Heritage Tee'} loading="lazy" />
+                </button>
+                <div className="hero-merch-panel-info">
+                  <strong>{featuredTee.name}</strong>
+                  <span>RM {Number(featuredTee.price || 0).toFixed(2)}</span>
+                </div>
+                <div className="hero-merch-panel-thumbs">
+                  {products.filter((p) => p.id !== 'tee').slice(0, 3).map((product) => (
+                    <button
+                      type="button"
+                      key={product.id}
+                      onClick={() => navigateTo('merchandise')}
+                      title={product.name}
+                    >
+                      <img src={product.images?.[0]} alt={product.name} loading="lazy" />
+                    </button>
+                  ))}
+                </div>
+                <button type="button" className="btn btn-gold btn-full" onClick={() => navigateTo('merchandise')}>
+                  Shop Now
+                </button>
               </div>
             </div>
           </section>
@@ -740,22 +822,30 @@ export default function App() {
                   <span className="eyebrow-tag">Categories &amp; Course Maps</span>
                   <h2>6 KM &amp; 12 KM Waterfront Routes</h2>
                 </div>
-                <div className="tab-switch" role="tablist" aria-label="Select route distance">
-                  {RACE_CATEGORIES.map((cat) => (
-                    <button key={cat.id} type="button" role="tab" aria-selected={activeDistanceTab === cat.id} className={`tab-btn ${activeDistanceTab === cat.id ? 'active' : ''}`} onClick={() => setActiveDistanceTab(cat.id)}>
-                      {cat.distance} Route
-                    </button>
-                  ))}
+                <div className="distance-switch">
+                  <button type="button" className="distance-arrow" aria-label="Previous distance" onClick={() => cycleDistance(-1)}>
+                    ‹
+                  </button>
+                  <div className="tab-switch" role="tablist" aria-label="Select route distance">
+                    {RACE_CATEGORIES.map((cat) => (
+                      <button key={cat.id} type="button" role="tab" aria-selected={activeDistanceTab === cat.id} className={`tab-btn ${activeDistanceTab === cat.id ? 'active' : ''}`} onClick={() => setActiveDistanceTab(cat.id)}>
+                        {cat.distance} Route
+                      </button>
+                    ))}
+                  </div>
+                  <button type="button" className="distance-arrow" aria-label="Next distance" onClick={() => cycleDistance(1)}>
+                    ›
+                  </button>
                 </div>
               </div>
               <div className="route-feature-grid">
-                <div className="route-image-frame">
+                <div className="route-image-frame" key={`img-${activeCategory.id}`}>
                   <img src={activeCategory.routeImage} alt={`${activeCategory.distance} Official Route Map`} onClick={() => setLightbox({ src: activeCategory.routeImage, title: `${activeCategory.distance} Official Route Map — Penang Ferry International Run 2027` })}/>
                   <button type="button" className="zoom-hint" onClick={() => setLightbox({ src: activeCategory.routeImage, title: `${activeCategory.distance} Official Route Map — Penang Ferry International Run 2027` })}>
                     Click map to enlarge
                   </button>
                 </div>
-                <div className="route-details-card">
+                <div className="route-details-card" key={`detail-${activeCategory.id}`}>
                   <div className="route-badge-row">
                     <span className="pill-label">{activeCategory.distance}</span>
                     <span className="route-price">From RM {activeCategory.price}</span>
@@ -851,9 +941,30 @@ export default function App() {
                 {RUNNER_PACKAGES.map((pkg) => (
                   <article key={pkg.id} className={`package-card package-${pkg.id}`}>
                     <div>
-                      <div className="package-top"><span className="package-badge">{pkg.badge}</span><span className="package-price">{pkg.fixedPrice ? `RM ${pkg.fixedPrice}` : `6KM RM ${pkg.prices['6KM']} · 12KM RM ${pkg.prices['12KM']}`}</span></div>
+                      <div className="package-top">
+                        <span className="package-badge">{pkg.badge}</span>
+                      </div>
                       <h3>{pkg.name} Package</h3>
                       <p className="package-tagline">{pkg.tagline}</p>
+                      {pkg.fixedPrice ? (
+                        <div className="package-price-block">
+                          <div className="package-price-row">
+                            <span className="package-price-label">Both distances</span>
+                            <strong className="package-price-value">RM {pkg.fixedPrice}</strong>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="package-price-block">
+                          <div className="package-price-row">
+                            <span className="package-price-label">6 KM</span>
+                            <strong className="package-price-value">RM {pkg.prices['6KM']}</strong>
+                          </div>
+                          <div className="package-price-row">
+                            <span className="package-price-label">12 KM</span>
+                            <strong className="package-price-value">RM {pkg.prices['12KM']}</strong>
+                          </div>
+                        </div>
+                      )}
                       <ul className="check-list">{pkg.inclusions.map((item) => (<li key={item}>{item}</li>))}</ul>
                     </div>
                     <button type="button" className={pkg.id === 'vip' ? 'btn btn-gold btn-full' : pkg.id === 'elite' ? 'btn btn-primary btn-full' : 'btn btn-outline-dark btn-full'} onClick={() => handleOpenRegistration({ packageId: pkg.id })}>

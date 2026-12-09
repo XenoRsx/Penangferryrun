@@ -307,6 +307,60 @@ export function getAddOnTotal(selectedAddOns) {
   return Math.round(total * 100) / 100;
 }
 
+/* =========================================================
+   BIB NUMBER SYSTEM
+   ========================================================= */
+const pad4 = (n) => String(n).padStart(4, '0');
+
+export function categoryBibPrefix(category) {
+  const id = typeof category === 'string' ? category : category?.id;
+  if (id === '6KM' || id === '6 KM') return '6K';
+  if (id === '12KM' || id === '12 KM') return '12K';
+  return 'GEN';
+}
+
+/**
+ * Generates a unique, category-based bib number, e.g. PFIR27-12K-0001.
+ * Scans existing runners so the sequence never repeats.
+ */
+export function generateBibNumber(runners = [], category) {
+  const prefix = `PFIR27-${categoryBibPrefix(category)}`;
+  const existing = new Set((runners || []).map((r) => r.bib).filter(Boolean));
+  let max = 0;
+  (runners || []).forEach((r) => {
+    if (typeof r.bib === 'string' && r.bib.startsWith(`${prefix}-`)) {
+      const n = parseInt(r.bib.slice(prefix.length + 1), 10);
+      if (!Number.isNaN(n) && n > max) max = n;
+    }
+  });
+  let next = max + 1;
+  let bib = `${prefix}-${pad4(next)}`;
+  while (existing.has(bib)) {
+    next += 1;
+    bib = `${prefix}-${pad4(next)}`;
+  }
+  return bib;
+}
+
+const normalizeId = (value) => String(value || '').toLowerCase().replace(/[\s-]/g, '');
+
+/**
+ * Finds a participant by IC/passport, email, phone or bib number.
+ */
+export function findRunner(participants = [], query) {
+  const q = normalizeId(query);
+  if (!q) return null;
+  return (
+    (participants || []).find(
+      (r) =>
+        normalizeId(r.icNumber) === q ||
+        normalizeId(r.email) === q ||
+        normalizeId(r.phone) === q ||
+        normalizeId(r.bib) === q
+    ) || null
+  );
+}
+
 
 export const PODIUM_PRIZES = [
   {
@@ -381,10 +435,10 @@ export const INITIAL_RUNNERS = [
     email: 'syafiq.roslan@example.com',
     phone: '+60 12-488 9102',
     emergency: 'Farah — +60 19-876 5432',
-    category: '10 KM',
+    category: '12 KM',
     pkg: 'Elite',
     size: 'M',
-    amount: 115,
+    amount: 999,
     payment: 'FPX (Maybank2u)',
     fpxTxnId: 'FPX88412031',
     registeredAt: '2026-10-12 09:14',
@@ -397,10 +451,10 @@ export const INITIAL_RUNNERS = [
     email: 'meiling.tan@example.com',
     phone: '+60 16-521 3340',
     emergency: 'Jason Tan — +60 16-400 8821',
-    category: '5 KM',
+    category: '6 KM',
     pkg: 'VIP',
     size: 'S',
-    amount: 140,
+    amount: 269,
     payment: 'FPX (CIMB Clicks)',
     fpxTxnId: 'FPX88412089',
     registeredAt: '2026-10-14 14:32',
@@ -413,10 +467,10 @@ export const INITIAL_RUNNERS = [
     email: 'karthik.s@example.com',
     phone: '+60 17-412 7789',
     emergency: 'Devi — +60 17-412 7700',
-    category: '10 KM',
-    pkg: 'Normal',
+    category: '12 KM',
+    pkg: 'Standard',
     size: 'L',
-    amount: 80,
+    amount: 79,
     payment: 'FPX (Public Bank)',
     fpxTxnId: 'FPX88412144',
     registeredAt: '2026-10-15 18:05',
@@ -429,10 +483,10 @@ export const INITIAL_RUNNERS = [
     email: 'nurul.huda@example.com',
     phone: '+60 13-902 1148',
     emergency: 'Aziz — +60 19-442 3011',
-    category: '5 KM',
-    pkg: 'Normal',
+    category: '6 KM',
+    pkg: 'Standard',
     size: 'XS',
-    amount: 55,
+    amount: 59,
     payment: 'FPX (RHB Now)',
     fpxTxnId: 'FPX88412210',
     registeredAt: '2026-10-16 11:20',

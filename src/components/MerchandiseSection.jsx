@@ -22,6 +22,7 @@ export default function MerchandiseSection({
   const [addedItem, setAddedItem] = useState('');
   const [activeProduct, setActiveProduct] = useState(null);
   const [activeImgIndex, setActiveImgIndex] = useState(0);
+  const [zoomImage, setZoomImage] = useState(null);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [isPaying, setIsPaying] = useState(false);
 
@@ -1195,11 +1196,17 @@ export default function MerchandiseSection({
                 <img
                   src={activeProduct.images[activeImgIndex]}
                   alt={activeProduct.name}
+                  onClick={() => {
+                    setZoomImage(activeProduct.images[activeImgIndex]);
+                    setActiveProduct(null);
+                  }}
+                  title="Click to enlarge"
                   style={{
                     width: '100%',
                     height: 'auto',
                     maxHeight: isMobile ? '220px' : '380px',
                     objectFit: 'contain',
+                    cursor: 'zoom-in',
                     transition: 'all 0.3s ease',
                   }}
                 />
@@ -1679,6 +1686,56 @@ export default function MerchandiseSection({
           </div>
         )}
       </div>
+
+      {zoomImage && (
+        <div
+          onClick={() => setZoomImage(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 3000,
+            background: 'rgba(0, 0, 0, 0.9)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px',
+            cursor: 'zoom-out',
+          }}
+        >
+          <button
+            onClick={() => setZoomImage(null)}
+            aria-label="Close"
+            style={{
+              position: 'absolute',
+              top: '16px',
+              right: '16px',
+              width: '42px',
+              height: '42px',
+              borderRadius: '50%',
+              border: '1px solid rgba(255, 255, 255, 0.4)',
+              background: 'rgba(0, 0, 0, 0.5)',
+              color: '#ffffff',
+              fontSize: '1.4rem',
+              lineHeight: 1,
+              cursor: 'pointer',
+            }}
+          >
+            ×
+          </button>
+          <img
+            src={zoomImage}
+            alt="Enlarged product"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              maxWidth: '92vw',
+              maxHeight: '88vh',
+              objectFit: 'contain',
+              borderRadius: '10px',
+              background: '#ffffff',
+            }}
+          />
+        </div>
+      )}
     </section>
   );
 }
