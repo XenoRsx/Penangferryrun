@@ -32,6 +32,7 @@ import {
   RUNNER_PACKAGES,
   CONTACT_INFO,
   generateBibNumber,
+  resolveBibCategory,
 } from './data/eventData';
 import {
   STORAGE_KEYS,
@@ -43,6 +44,8 @@ import {
   DEFAULT_RESULTS,
   DEFAULT_PRODUCTS,
 } from './data/siteStore';
+
+const HERO_SLIDES = ['/background.jpg', '/background1.jpg', '/background2.jpg'];
 
 const STORAGE_KEY_RUNNERS = 'penang_ferry_run_participants_v1';
 const STORAGE_KEY_MERCH_ORDERS = 'penang_ferry_run_merch_orders_v1';
@@ -147,6 +150,7 @@ function runnerSyncKey(runner) {
 export default function App() {
   const [page, setPage] = useState(getPageFromHash);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [heroSlide, setHeroSlide] = useState(0);
   const [runMenuOpen, setRunMenuOpen] = useState(false);
   const [resultsMenuOpen, setResultsMenuOpen] = useState(false);
   const [activeDistanceTab, setActiveDistanceTab] = useState('10KM');
@@ -284,9 +288,12 @@ export default function App() {
       let orderInfo = null;
 
       if (pendingRunner) {
-        const bib = generateBibNumber(registeredRunners, pendingRunner.category);
+        const bibCategory = resolveBibCategory(pendingRunner.icNumber);
+        const bib = generateBibNumber(registeredRunners, bibCategory);
         const runner = {
           bib,
+          bibCategory: bibCategory.label,
+          bibColor: bibCategory.color,
           fullName: pendingRunner.fullName,
           icNumber: pendingRunner.icNumber,
           email: pendingRunner.email,
@@ -386,24 +393,25 @@ export default function App() {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [menuOpen]);
 
-  // Auto-rotate the route distance: first switch after 1s, then every 3s (home only)
+  // Hero background 3D slideshow (cycles every 5s on home)
   useEffect(() => {
     if (page !== 'home') return undefined;
-    let intervalId;
-    const advance = () => {
+    const slideTimer = setInterval(() => {
+      setHeroSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 5000);
+    return () => clearInterval(slideTimer);
+  }, [page]);
+
+  // Auto-switch the route distance ONCE after 1.5s (home only)
+  useEffect(() => {
+    if (page !== 'home') return undefined;
+    const timeoutId = setTimeout(() => {
       setActiveDistanceTab((prev) => {
         const idx = RACE_CATEGORIES.findIndex((c) => c.id === prev);
         return RACE_CATEGORIES[(idx + 1) % RACE_CATEGORIES.length].id;
       });
-    };
-    const firstTimeout = setTimeout(() => {
-      advance();
-      intervalId = setInterval(advance, 3000);
-    }, 1000);
-    return () => {
-      clearTimeout(firstTimeout);
-      if (intervalId) clearInterval(intervalId);
-    };
+    }, 1500);
+    return () => clearTimeout(timeoutId);
   }, [page]);
 
   const navigateTo = (targetPage, sectionId) => {
@@ -523,7 +531,8 @@ export default function App() {
   };
 
   const handleCompletePayment = (bank) => {
-    const newBib = generateBibNumber(registeredRunners, checkoutOrder.category);
+    const bibCategory = resolveBibCategory(checkoutOrder.icNumber, currentEvent.year);
+    const newBib = generateBibNumber(registeredRunners, bibCategory);
     const fpxTxnId = `FPX${Date.now().toString().slice(-8)}`;
     const now = new Date();
     const timestamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
@@ -536,6 +545,8 @@ export default function App() {
 
     const newRunner = {
       bib: newBib,
+      bibCategory: bibCategory.label,
+      bibColor: bibCategory.color,
       fullName: checkoutOrder.fullName,
       icNumber: checkoutOrder.icNumber,
       email: checkoutOrder.email,
@@ -577,6 +588,12 @@ export default function App() {
       addOns: {},
     }));
     return receipt;
+  };
+
+  const handleUpdateParticipant = (originalBib, updates) => {
+    setRegisteredRunners((prev) =>
+      prev.map((r) => (r.bib === originalBib ? { ...r, ...updates } : r))
+    );
   };
 
   const handleToggleKitCollected = (bib) => {
@@ -792,6 +809,7 @@ export default function App() {
           onLogout={handleAdminLogout}
           participants={registeredRunners}
           onToggleKitCollected={handleToggleKitCollected}
+          onUpdateParticipant={handleUpdateParticipant}
           merchOrders={merchOrders}
           onToggleOrderShipped={handleToggleOrderShipped}
           onBackHome={() => navigateTo('home')}
@@ -844,6 +862,16 @@ export default function App() {
       {page === 'home' && (
         <>
           <section className="hero-section">
+            <div className="hero-slideshow" aria-hidden="true">
+              {HERO_SLIDES.map((src, index) => (
+                <div
+                  key={src}
+                  className={`hero-slide ${heroSlide === index ? 'active' : ''}`}
+                  style={{ backgroundImage: `url(${src})` }}
+                />
+              ))}
+            </div>
+            <div className="hero-overlay" aria-hidden="true" />
             <div className="container hero-grid">
               <div className="hero-copy">
                 <div className="hero-kicker">
@@ -909,7 +937,7 @@ export default function App() {
           <section className="facts-strip">
             <div className="container facts-grid">
               <div className="fact-item"><small>Race Day</small><strong>{currentEvent.dateLabel}</strong></div>
-              <div className="fact-item"><small>Start / Finish</small><strong>Pengkalan Weld, George Town</strong></div>
+              <div className="fact-item"><small>Start / Finish</small><strong>Penang ferry museum,Pengkalan Weld, George Town</strong></div>
               <div className="fact-item"><small>Categories</small><strong>6 KM &amp; 12 KM</strong></div>
               <div className="fact-item"><small>Kit Collection</small><strong>17 Jul 2027 · Ferry Museum</strong></div>
             </div>

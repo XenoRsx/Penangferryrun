@@ -49,9 +49,9 @@ export default function SiteEditor({
       ...prev,
       year: nextYear,
       title: String(prev.title).replace(String(prev.year), String(nextYear)),
-      dateLabel: `Sunday, 18 July ${nextYear}`,
-      targetIso: `${nextYear}-07-18T06:00:00+08:00`,
-      fallbackIso: `${nextYear + 1}-07-16T06:00:00+08:00`,
+      dateLabel: `Sunday, 22 August ${nextYear}`,
+      targetIso: `${nextYear}-08-22T06:00:00+08:00`,
+      fallbackIso: `${nextYear + 1}-08-20T06:00:00+08:00`,
     }));
   };
 

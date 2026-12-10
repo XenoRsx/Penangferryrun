@@ -10,6 +10,7 @@ export default function AdminPage({
   onLogout,
   participants,
   onToggleKitCollected,
+  onUpdateParticipant,
   merchOrders = [],
   onToggleOrderShipped,
   onBackHome,
@@ -29,6 +30,8 @@ export default function AdminPage({
   const [packageFilter, setPackageFilter] = useState('ALL');
   const [kitFilter, setKitFilter] = useState('ALL');
   const [selectedParticipant, setSelectedParticipant] = useState(null);
+  const [editingParticipant, setEditingParticipant] = useState(false);
+  const [editForm, setEditForm] = useState({});
 
   // Tab merchandise
   const [activeTab, setActiveTab] = useState('participants'); // 'participants' | 'orders'
@@ -447,7 +450,7 @@ export default function AdminPage({
                   filteredParticipants.map((runner) => (
                     <tr key={runner.bib}>
                       <td>
-                        <span className="bib-tag">{runner.bib}</span>
+                        <span className="bib-tag" style={runner.bibColor ? { background: runner.bibColor, color: '#ffffff' } : undefined}>{runner.bib}</span>
                       </td>
                       <td>
                         <div className="runner-cell-name">{runner.fullName}</div>
@@ -491,7 +494,11 @@ export default function AdminPage({
                           <button
                             type="button"
                             className="btn-table-ghost"
-                            onClick={() => setSelectedParticipant(runner)}
+                            onClick={() => {
+                              setSelectedParticipant(runner);
+                              setEditingParticipant(false);
+                              setEditForm({});
+                            }}
                           >
                             Details
                           </button>
@@ -759,8 +766,11 @@ export default function AdminPage({
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">
               <div>
-                <span className="bib-tag">{selectedParticipant.bib}</span>
+                <span className="bib-tag" style={selectedParticipant.bibColor ? { background: selectedParticipant.bibColor, color: '#ffffff' } : undefined}>{selectedParticipant.bib}</span>
                 <h3>{selectedParticipant.fullName}</h3>
+                {selectedParticipant.bibCategory && (
+                  <span className="runner-cell-sub">Bib category: {selectedParticipant.bibCategory}</span>
+                )}
               </div>
               <button
                 type="button"
@@ -810,28 +820,102 @@ export default function AdminPage({
                 <strong>{selectedParticipant.registeredAt || '-'}</strong>
               </div>
             </div>
+
+            {editingParticipant && (
+              <div className="admin-edit-form">
+                <div className="form-grid">
+                  <div className="form-group">
+                    <label htmlFor="editName">Full Name</label>
+                    <input id="editName" value={editForm.fullName || ''} onChange={(e) => setEditForm((p) => ({ ...p, fullName: e.target.value }))} />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="editIc">IC / Passport</label>
+                    <input id="editIc" value={editForm.icNumber || ''} onChange={(e) => setEditForm((p) => ({ ...p, icNumber: e.target.value }))} />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="editEmail">Email</label>
+                    <input id="editEmail" value={editForm.email || ''} onChange={(e) => setEditForm((p) => ({ ...p, email: e.target.value }))} />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="editPhone">Phone</label>
+                    <input id="editPhone" value={editForm.phone || ''} onChange={(e) => setEditForm((p) => ({ ...p, phone: e.target.value }))} />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="editEmergency">Emergency Contact</label>
+                    <input id="editEmergency" value={editForm.emergency || ''} onChange={(e) => setEditForm((p) => ({ ...p, emergency: e.target.value }))} />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="editBib">Bib No</label>
+                    <input id="editBib" value={editForm.bib || ''} onChange={(e) => setEditForm((p) => ({ ...p, bib: e.target.value }))} />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="editCategory">Category (distance)</label>
+                    <input id="editCategory" value={editForm.category || ''} onChange={(e) => setEditForm((p) => ({ ...p, category: e.target.value }))} />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="editPkg">Package</label>
+                    <input id="editPkg" value={editForm.pkg || ''} onChange={(e) => setEditForm((p) => ({ ...p, pkg: e.target.value }))} />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="editSize">Jersey Size</label>
+                    <input id="editSize" value={editForm.size || ''} onChange={(e) => setEditForm((p) => ({ ...p, size: e.target.value }))} />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="editBibCategory">Bib Category</label>
+                    <input id="editBibCategory" value={editForm.bibCategory || ''} onChange={(e) => setEditForm((p) => ({ ...p, bibCategory: e.target.value }))} />
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div className="modal-actions">
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => {
-                  onToggleKitCollected(selectedParticipant.bib);
-                  setSelectedParticipant((prev) =>
-                    prev ? { ...prev, kitCollected: !prev.kitCollected } : null
-                  );
-                }}
-              >
-                {selectedParticipant.kitCollected
-                  ? 'Mark Kit as Pending'
-                  : 'Confirm Race Kit Collected'}
-              </button>
-              <button
-                type="button"
-                className="btn btn-outline-dark"
-                onClick={() => setSelectedParticipant(null)}
-              >
-                Close
-              </button>
+              {editingParticipant ? (
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => {
+                      const updates = { ...editForm };
+                      if (onUpdateParticipant) onUpdateParticipant(selectedParticipant.bib, updates);
+                      setSelectedParticipant((prev) => (prev ? { ...prev, ...updates } : null));
+                      setEditingParticipant(false);
+                    }}
+                  >
+                    Save Changes
+                  </button>
+                  <button type="button" className="btn btn-outline-dark" onClick={() => setEditingParticipant(false)}>
+                    Cancel
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => {
+                      onToggleKitCollected(selectedParticipant.bib);
+                      setSelectedParticipant((prev) =>
+                        prev ? { ...prev, kitCollected: !prev.kitCollected } : null
+                      );
+                    }}
+                  >
+                    {selectedParticipant.kitCollected ? 'Mark Kit as Pending' : 'Confirm Race Kit Collected'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline-dark"
+                    onClick={() => {
+                      setEditForm({ ...selectedParticipant });
+                      setEditingParticipant(true);
+                    }}
+                  >
+                    Edit Details
+                  </button>
+                  <button type="button" className="btn btn-outline-dark" onClick={() => setSelectedParticipant(null)}>
+                    Close
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>

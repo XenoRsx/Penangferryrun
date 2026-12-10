@@ -3,12 +3,12 @@ export const EVENT_INFO = {
   shortTitle: 'Penang Ferry International Run',
   tagline: 'Run for Our Ferry, Run for Our Heritage',
   organizer: 'Penang Ferry Museum',
-  dateLabel: 'Sunday, 18 July 2027',
+  dateLabel: 'Sunday, 22 August 2027',
   firstFlagOff: '06:00 AM MYT',
-  venue: 'Pengkalan Weld (Penang Ferry Terminal), George Town, Pulau Pinang',
-  shortVenue: 'Pengkalan Weld, George Town',
-  targetIso: '2027-07-18T06:00:00+08:00',
-  fallbackIso: '2028-07-16T06:00:00+08:00',
+  venue: 'Penang Ferry Museum, Pengkalan Weld, George Town, Pulau Pinang',
+  shortVenue: 'Penang Ferry Museum, Pengkalan Weld, George Town',
+  targetIso: '2027-08-22T06:00:00+08:00',
+  fallbackIso: '2028-08-20T06:00:00+08:00',
 };
 
 export const RACE_RESULTS = [
@@ -79,7 +79,7 @@ export const RACE_CATEGORIES = [
     perks: [
       'Official Event Tee',
       'Finisher Medal',
-      'Race Bib (RFID Chip)',
+      'Race Bib',
       'String Bag',
       'Free Woven Bag (with Add-ons)',
     ],
@@ -108,7 +108,7 @@ export const RACE_CATEGORIES = [
     perks: [
       'Official Event Tee',
       'Finisher Medal',
-      'Race Bib (RFID Chip)',
+      'Race Bib',
       'String Bag',
       'Free Woven Bag (with Add-ons)',
     ],
@@ -126,7 +126,7 @@ export const RUNNER_PACKAGES = [
     inclusions: [
       'Official Event Tee (3XS–7XL)',
       'Finisher Medal',
-      'Race Bib with Timing Chip',
+      'Race Bib',
       'String Bag',
       'Free Woven Bag (with Add-on items)',
     ],
@@ -161,6 +161,8 @@ export const RUNNER_PACKAGES = [
       'At least 10 Items Sponsor Goodies',
       'Premium Trolley Bag',
       'Breakfast Private Lounge (Ferry Rooftop / Special Tent)',
+      'A contribution towards preserving the Penang Ferry Museum heritage collection',
+      'Your name elegantly engraved on a display plate, permanently showcased at the Penang Ferry Museum',
     ],
   },
 ];
@@ -223,7 +225,7 @@ export const PACKAGE_COMPARISON = {
       vip: true,
     },
     {
-      label: 'Race Bib (Timing Chip)',
+      label: 'Race Bib',
       standard: true,
       elite: true,
       vip: true,
@@ -276,6 +278,18 @@ export const PACKAGE_COMPARISON = {
       elite: false,
       vip: true,
     },
+    {
+      label: 'Museum Preservation Contribution',
+      standard: false,
+      elite: false,
+      vip: true,
+    },
+    {
+      label: 'Engraved Name Plate at Museum',
+      standard: false,
+      elite: false,
+      vip: true,
+    },
   ],
 };
 
@@ -308,36 +322,63 @@ export function getAddOnTotal(selectedAddOns) {
 }
 
 /* =========================================================
-   BIB NUMBER SYSTEM
+   BIB NUMBER SYSTEM — 1 letter + 4 digits, colour by gender/age
    ========================================================= */
 const pad4 = (n) => String(n).padStart(4, '0');
 
-export function categoryBibPrefix(category) {
-  const id = typeof category === 'string' ? category : category?.id;
-  if (id === '6KM' || id === '6 KM') return '6K';
-  if (id === '12KM' || id === '12 KM') return '12K';
-  return 'GEN';
+export const BIB_CATEGORIES = [
+  { id: 'men_open', label: 'Men Open', letter: 'M', color: '#2E7DD1', gender: 'M', min: 13, max: 39 },
+  { id: 'women_open', label: 'Women Open', letter: 'F', color: '#D4467A', gender: 'F', min: 13, max: 39 },
+  { id: 'men_veteran', label: 'Men Veteran', letter: 'V', color: '#12324F', gender: 'M', min: 40, max: 200 },
+  { id: 'women_veteran', label: 'Women Veteran', letter: 'W', color: '#6B4EE6', gender: 'F', min: 40, max: 200 },
+  { id: 'boys', label: 'Boys', letter: 'B', color: '#1FA971', gender: 'M', min: 0, max: 12 },
+  { id: 'girls', label: 'Girls', letter: 'G', color: '#EF8A3C', gender: 'F', min: 0, max: 12 },
+];
+
+const DEFAULT_BIB_CATEGORY = BIB_CATEGORIES[0];
+
+/**
+ * Resolve gender + age category from a Malaysian IC (YYMMDD-PB-###G).
+ * Falls back to Men Open when the IC/passport is not a valid MY IC.
+ */
+export function resolveBibCategory(icNumber, eventYear = 2027) {
+  const digits = String(icNumber || '').replace(/\D/g, '');
+  if (digits.length < 12) return DEFAULT_BIB_CATEGORY;
+  const yy = parseInt(digits.slice(0, 2), 10);
+  const mm = parseInt(digits.slice(2, 4), 10);
+  const dd = parseInt(digits.slice(4, 6), 10);
+  if (!(mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31)) return DEFAULT_BIB_CATEGORY;
+  const currentYY = eventYear % 100;
+  const year = yy <= currentYY ? 2000 + yy : 1900 + yy;
+  const age = eventYear - year;
+  const last = parseInt(digits.slice(-1), 10);
+  const gender = last % 2 === 1 ? 'M' : 'F';
+  const found = BIB_CATEGORIES.find(
+    (c) => c.gender === gender && age >= c.min && age <= c.max
+  );
+  if (found) return found;
+  if (age >= 40) return gender === 'M' ? BIB_CATEGORIES[2] : BIB_CATEGORIES[3];
+  return gender === 'M' ? BIB_CATEGORIES[0] : BIB_CATEGORIES[1];
 }
 
 /**
- * Generates a unique, category-based bib number, e.g. PFIR27-12K-0001.
- * Scans existing runners so the sequence never repeats.
+ * Generates a unique bib: 1 category letter + 4 digits (e.g. M0001).
  */
-export function generateBibNumber(runners = [], category) {
-  const prefix = `PFIR27-${categoryBibPrefix(category)}`;
+export function generateBibNumber(runners = [], bibCategory) {
+  const letter = (bibCategory && bibCategory.letter) || 'M';
   const existing = new Set((runners || []).map((r) => r.bib).filter(Boolean));
   let max = 0;
   (runners || []).forEach((r) => {
-    if (typeof r.bib === 'string' && r.bib.startsWith(`${prefix}-`)) {
-      const n = parseInt(r.bib.slice(prefix.length + 1), 10);
+    if (typeof r.bib === 'string' && r.bib.startsWith(letter)) {
+      const n = parseInt(r.bib.slice(1), 10);
       if (!Number.isNaN(n) && n > max) max = n;
     }
   });
   let next = max + 1;
-  let bib = `${prefix}-${pad4(next)}`;
+  let bib = `${letter}${pad4(next)}`;
   while (existing.has(bib)) {
     next += 1;
-    bib = `${prefix}-${pad4(next)}`;
+    bib = `${letter}${pad4(next)}`;
   }
   return bib;
 }
@@ -387,8 +428,8 @@ export const LUCKY_DRAW_PRIZES = [
 ];
 
 export const KIT_COLLECTION_INFO = {
-  venue: 'Penang Ferry Museum',
-  date: 'Saturday, 17 July 2027',
+  venue: 'Penang Ferry Museum, Pengkalan Weld, George Town',
+  date: 'Friday & Saturday, 20–21 August 2027',
   time: '10:00 AM to 6:00 PM',
   image: '/racekitcollection.jpeg',
   policies: [

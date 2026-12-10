@@ -73,7 +73,7 @@ export default function BibCollectionPage({ participants = [], onBackHome, onReg
             {result ? (
               <>
                 <div className="bib-pass">
-                  <div className="bib-pass-head">
+                  <div className="bib-pass-head" style={result.bibColor ? { background: result.bibColor } : undefined}>
                     <span>Penang Ferry International Run</span>
                     <span>{result.category}</span>
                   </div>
@@ -82,6 +82,7 @@ export default function BibCollectionPage({ participants = [], onBackHome, onReg
                   <div className="bib-pass-meta">
                     <span>{result.pkg} Package</span>
                     <span>Size {result.size}</span>
+                    {result.bibCategory && <span>{result.bibCategory}</span>}
                   </div>
                   <div className={`bib-status ${result.kitCollected ? 'done' : 'pending'}`}>
                     {result.kitCollected ? 'Collected ✓' : 'Pending collection'}

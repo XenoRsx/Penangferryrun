@@ -5818,3 +5818,130 @@ select:focus {
   }
 }
 
+
+/* =========================================================
+   ADMIN DASHBOARD — full-width layout (tables fill the screen)
+   ========================================================= */
+.admin-dashboard-page .container {
+  max-width: 100%;
+}
+
+.admin-dashboard-page .table-card,
+.admin-dashboard-page .admin-table {
+  width: 100%;
+}
+
+@media (min-width: 1280px) {
+  .admin-dashboard-page .admin-body {
+    padding-inline: 2.5rem;
+  }
+}
+
+
+/* =========================================================
+   HERO 3D SLIDESHOW BACKGROUND
+   ========================================================= */
+.hero-section {
+  background-image: none;
+  background-color: #0A0A0A;
+  overflow: hidden;
+}
+
+.hero-slideshow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  perspective: 1200px;
+  overflow: hidden;
+}
+
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform: scale(1.12) translateZ(-80px);
+  transition: opacity 1.2s ease, transform 6s ease;
+  will-change: opacity, transform;
+}
+
+.hero-slide.active {
+  opacity: 1;
+  transform: scale(1) translateZ(0);
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.55) 45%, rgba(0, 0, 0, 0.85) 100%);
+}
+
+.hero-section > .container {
+  position: relative;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide {
+    transition: opacity 0.4s ease;
+    transform: none;
+  }
+}
+
+
+/* Fit the whole hero photo (smaller, not cropped) behind the title */
+.hero-slide {
+  background-size: contain;
+}
+
+@media (max-width: 600px) {
+  .hero-slide {
+    background-size: cover;
+  }
+}
+
+/* Make the hero photo clearly visible behind the title */
+.hero-overlay {
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.3) 50%, rgba(0, 0, 0, 0.68) 100%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 60%);
+}
+
+.hero-copy h1 {
+  text-shadow: 0 6px 30px rgba(0, 0, 0, 0.8), 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.hero-lead {
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
+}
+
+
+/* Desktop: keep the photo on the LEFT half (behind the title) so the
+   merchandise panel on the right does not cover it */
+@media (min-width: 901px) {
+  .hero-slideshow {
+    inset: 0 50% 0 0;
+    -webkit-mask-image: linear-gradient(90deg, #000000 72%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000000 72%, transparent 100%);
+  }
+
+  .hero-slide {
+    background-size: contain;
+    background-position: left center;
+  }
+}
+
+
+/* Admin participant edit form */
+.admin-edit-form {
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.admin-edit-form .form-group {
+  margin-bottom: 0;
+}
+
