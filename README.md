@@ -52,14 +52,15 @@ Fail contoh konfigurasi: `.env.example`.
 2. Isi env yang `sync: false` (service → **Environment**):
    - `STRIPE_SECRET_KEY` (kunci 107 aksara dari Dashboard → API keys)
    - `STRIPE_WEBHOOK_SECRET` (dari Dashboard → Developers → Webhooks, langkah 5)
-3. URL service anda: `https://penangferryrun-stripe.onrender.com` → uji `/api/health`.
-4. **Cloudflare Pages** → Settings → Environment variables (Production):
-   `VITE_API_URL=https://penangferryrun-stripe.onrender.com` → kemudian **redeploy** (Deployments → Retry).
+3. URL service anda: `https://penangferryrun.onrender.com` (salin dari dashboard jika berbeza) → uji `/api/health`.
+4. **VITE_API_URL untuk frontend** — dua cara (pilih satu):
+   - **Dashboard:** Cloudflare Dashboard → **Workers & Pages** → projek Pages → **Settings → Variables and Secrets** (UI lama: *Environment variables*) → **Add** → Type **Text** → name `VITE_API_URL`, value `https://penangferryrun.onrender.com` → **Save** → **Deployments → Retry deployment** (env hanya terpakai pada deploy seterusnya).
+   - **Fail repo (paling mudah):** `.env.production` sudah disediakan dengan nilai yang sama; Vite memuatkannya automatik semasa `npm run build`. Commit & push → Cloudflare build semula → nilai terbina dalam bundle.
 5. **Stripe** → Developers → Webhooks → Add endpoint:
-   `https://penangferryrun-stripe.onrender.com/api/stripe-webhook`
+   `https://penangferryrun.onrender.com/api/stripe-webhook`
    Events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`.
    Salin `whsec_...` → env `STRIPE_WEBHOOK_SECRET` di Render → **Save** (restart).
-6. Sahkan: `/api/health` → `"webhookConfigured": true`, kemudian cuba daftar/beli dari site Pages.
+6. Sahkan: `/api/health` → `"stripeKeyValid": true` dan `"webhookConfigured": true`, kemudian cuba daftar/beli dari site Pages.
 
 ⚠️ Plan `free` Render tidur selepas ~15 min idle (cold start ~50s). Untuk hari acara, tambah cron ping setiap 10 min ke `/api/health` (cth. cron-job.org) atau naik plan.
 
