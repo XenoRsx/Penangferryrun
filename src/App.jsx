@@ -13,7 +13,14 @@ import SocialLinks from './components/SocialLinks';
 import PaymentResultPage from './components/PaymentResultPage';
 import OrderTrackingPage from './components/OrderTrackingPage';
 import BibCollectionPage from './components/BibCollectionPage';
-
+import {
+  saveMerchOrderDB,
+  fetchMerchOrdersDB,
+  toggleMerchShippedDB,
+  saveRegistrationDB,
+  fetchRegistrationsDB,
+  toggleRegistrationCheckedInDB,
+} from './lib/dbService';
 import {
   INITIAL_RUNNERS,
   JERSEY_SIZES,
@@ -79,6 +86,61 @@ function loadInitialRunners() {
     // ignore storage errors
   }
   return INITIAL_RUNNERS;
+}
+
+/**
+ * Normalises a row returned by Supabase into the shape the UI expects.
+ * The `registrations` table has no bib column, so fall back to the reg id.
+ */
+function normalizeDbRunner(runner) {
+  return {
+    ...runner,
+    bib: runner.bib || runner.regId || runner.id || '',
+    icNumber: runner.icNumber || runner.ic || '',
+    size: runner.size || runner.tshirtSize || '',
+    kitCollected: Boolean(runner.kitCollected ?? runner.checkedIn),
+  };
+}
+
+/**
+ * Merges database records with local records without duplicates.
+ * DB records take precedence, local-only records are preserved.
+ */
+function mergeRecords(primary, secondary, keyOf) {
+  const seen = new Set();
+  const merged = [];
+  [...(primary || []), ...(secondary || [])].forEach((item) => {
+    const key = keyOf(item);
+    if (key && seen.has(key)) return;
+    if (key) seen.add(key);
+    merged.push(item);
+  });
+  return merged;
+}
+
+// Bib demo dalam eventData — jangan push ke Supabase
+const SEED_RUNNER_BIBS = new Set(INITIAL_RUNNERS.map((r) => r.bib));
+
+/** Maps a UI runner object to the fields dbService.saveRegistrationDB expects. */
+function toRegistrationRecord(runner, bankName = 'FPX') {
+  return {
+    ...runner,
+    regId: runner.regId || runner.id || runner.bib,
+    ic: runner.icNumber || runner.ic || '',
+    emergencyName: runner.emergencyName || runner.emergency || '',
+    paymentStatus: runner.paymentStatus || 'Paid',
+    bank: bankName || runner.bank || 'FPX',
+    checkedIn: Boolean(runner.kitCollected ?? runner.checkedIn),
+  };
+}
+
+/** Stable key to detect whether a runner already exists in Supabase. */
+function runnerSyncKey(runner) {
+  const email = String(runner.email || '').trim().toLowerCase();
+  const name = String(runner.fullName || runner.name || '').trim().toLowerCase();
+  const category = String(runner.category || '').trim().toLowerCase();
+  if (!email && !name) return `reg:${runner.regId || runner.id || runner.bib || ''}`;
+  return `${email}|${name}|${category}`;
 }
 
 export default function App() {
@@ -149,6 +211,58 @@ export default function App() {
     }
   }, [merchOrders]);
 
+  // Segerakkan Supabase <-> localStorage semasa aplikasi dimuatkan
+  useEffect(() => {
+    let isCancelled = false;
+
+    async function syncFromDatabase() {
+      // Rekod tempatan yang tersimpan (localStorage) untuk backfill
+      const localRunners = loadInitialRunners();
+      const localOrders = loadInitialMerchOrders();
+
+      const [dbOrders, dbRunners] = await Promise.all([
+        fetchMerchOrdersDB(),
+        fetchRegistrationsDB(),
+      ]);
+      if (isCancelled) return;
+
+      // Supabase tidak dikonfigurasi / tiada akses → kekalkan data tempatan sahaja
+      if (!dbOrders && !dbRunners) return;
+
+      if (dbOrders && dbOrders.length > 0) {
+        setMerchOrders((prev) => mergeRecords(dbOrders, prev, (o) => o.orderRef));
+      }
+
+      if (dbRunners && dbRunners.length > 0) {
+        setRegisteredRunners((prev) =>
+          mergeRecords(dbRunners.map(normalizeDbRunner), prev, (r) => r.bib)
+        );
+      }
+
+      // Backfill: hantar rekod localStorage yang belum wujud dalam Supabase
+      const remoteOrderRefs = new Set((dbOrders || []).map((o) => o.orderRef));
+      const remoteRunnerKeys = new Set((dbRunners || []).map(runnerSyncKey));
+
+      const pendingOrders = (localOrders || []).filter(
+        (o) => o.orderRef && !remoteOrderRefs.has(o.orderRef)
+      );
+      const pendingRunners = (localRunners || []).filter(
+        (r) => r.bib && !SEED_RUNNER_BIBS.has(r.bib) && !remoteRunnerKeys.has(runnerSyncKey(r))
+      );
+
+      await Promise.all([
+        ...pendingOrders.map((order) => saveMerchOrderDB(order)),
+        ...pendingRunners.map((runner) => saveRegistrationDB(toRegistrationRecord(runner))),
+      ]);
+    }
+
+    syncFromDatabase();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
+
   // Handle Stripe return URLs (/payment-success or /payment-cancel)
   useEffect(() => {
     if (didHandlePaymentReturn.current) return;
@@ -189,6 +303,8 @@ export default function App() {
         };
         // eslint-disable-next-line react/set-state-in-effect
         setRegisteredRunners((prev) => [runner, ...prev]);
+        // Automatik simpan pendaftaran ke Supabase
+        saveRegistrationDB(toRegistrationRecord(runner, 'Stripe Checkout'));
         runnerInfo = runner;
       }
 
@@ -208,6 +324,7 @@ export default function App() {
           shipped: false,
         };
         setMerchOrders((prev) => [order, ...prev]);
+        saveMerchOrderDB(order); // Automatik simpan ke Supabase
         orderInfo = order;
       }
 
@@ -221,14 +338,18 @@ export default function App() {
     window.history.replaceState({}, '', '/');
   }, [registeredRunners]);
 
+  // Order merchandise dibayar: kemas kini state + simpan ke Supabase
   const handleMerchOrderPaid = (order) => {
     setMerchOrders((prev) => [order, ...prev]);
+    saveMerchOrderDB(order);
   };
 
   const handleToggleOrderShipped = (orderRef) => {
+    const target = merchOrders.find((o) => o.orderRef === orderRef);
     setMerchOrders((prev) =>
       prev.map((o) => (o.orderRef === orderRef ? { ...o, shipped: !o.shipped } : o))
     );
+    if (target) toggleMerchShippedDB(orderRef, !target.shipped);
   };
 
   useEffect(() => {
@@ -447,6 +568,8 @@ export default function App() {
     };
 
     setRegisteredRunners((prev) => [newRunner, ...prev]);
+    // Automatik simpan pendaftaran ke Supabase
+    saveRegistrationDB(toRegistrationRecord(newRunner, bank.name));
     setLastReceipt(receipt);
     setFormData((prev) => ({
       ...prev,
@@ -461,9 +584,16 @@ export default function App() {
   };
 
   const handleToggleKitCollected = (bib) => {
+    const target = registeredRunners.find((r) => r.bib === bib);
     setRegisteredRunners((prev) =>
       prev.map((r) => (r.bib === bib ? { ...r, kitCollected: !r.kitCollected } : r))
     );
+    if (target) {
+      toggleRegistrationCheckedInDB(
+        target.regId || target.id || target.bib,
+        !target.kitCollected
+      );
+    }
   };
 
   const handleAdminLoginSuccess = () => {
