@@ -23,17 +23,21 @@ const ALLOWED_ORIGINS = [
 ];
 
 const isLiveMode = STRIPE_SECRET_KEY.startsWith('sk_live_');
+const STRIPE_CONFIGURED = /^sk_(test|live)_/.test(STRIPE_SECRET_KEY);
+const KEY_LOOKS_CORRUPTED = STRIPE_CONFIGURED && STRIPE_SECRET_KEY.length > 120;
 
-if (!STRIPE_SECRET_KEY.startsWith('sk_')) {
-  console.error('[Stripe] STRIPE_SECRET_KEY tiada/tidak sah dalam .env â€” server dihentikan.');
-  process.exit(1);
+if (!STRIPE_CONFIGURED) {
+  console.error('[Stripe] STRIPE_SECRET_KEY tiada/tidak sah. Checkout akan pulang 503 sehingga env dibetulkan.');
+} else if (KEY_LOOKS_CORRUPTED) {
+  console.warn('[Stripe] STRIPE_SECRET_KEY kelihatan terlalu panjang (' + STRIPE_SECRET_KEY.length + ' aksara) - mungkin tersilap tampal.');
 }
 
 const WEBHOOK_CONFIGURED =
+  STRIPE_CONFIGURED &&
   STRIPE_WEBHOOK_SECRET.startsWith('whsec_') &&
   !/masukkan|placeholder|xxx/i.test(STRIPE_WEBHOOK_SECRET);
 
-const stripe = new Stripe(STRIPE_SECRET_KEY);
+const stripe = STRIPE_CONFIGURED ? new Stripe(STRIPE_SECRET_KEY) : null;
 const app = express();
 
 app.use(
@@ -52,6 +56,10 @@ app.use(
 // 1. WEBHOOK (sebelum express.json() â€” perlukan raw body)
 // ============================================================================
 app.post('/api/stripe-webhook', express.raw({ type: 'application/json' }), (req, res) => {
+  if (!stripe) {
+    return res.status(503).send('Stripe belum dikonfigurasi di server.');
+  }
+
   if (!WEBHOOK_CONFIGURED) {
     console.error('[Stripe] STRIPE_WEBHOOK_SECRET belum dikonfigurasi dalam .env');
     return res.status(400).send('Webhook secret belum dikonfigurasi.');
@@ -102,7 +110,8 @@ app.get('/', (req, res) => {
 app.get('/api/health', (req, res) => {
   res.json({
     ok: true,
-    mode: isLiveMode ? 'live' : 'test',
+    mode: !STRIPE_CONFIGURED ? 'unconfigured' : isLiveMode ? 'live' : 'test',
+    stripeConfigured: STRIPE_CONFIGURED,
     frontendUrl: FRONTEND_URL,
     allowedOrigins: ALLOWED_ORIGINS,
     webhookConfigured: WEBHOOK_CONFIGURED,
@@ -125,6 +134,12 @@ function toStripeMetadata(input) {
 }
 
 app.post('/api/create-checkout-session', async (req, res) => {
+  if (!stripe) {
+    return res.status(503).json({
+      error: 'Stripe belum dikonfigurasi di server. Set STRIPE_SECRET_KEY di environment Render.',
+    });
+  }
+
   try {
     const { orderId, email, amountRM, itemName, metadata } = req.body || {};
     const amount = Number(amountRM);
@@ -174,7 +189,11 @@ app.post('/api/create-checkout-session', async (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log('Stripe backend: http://localhost:' + PORT + ' (' + (isLiveMode ? 'LIVE' : 'TEST') + ' mode)');
+  const mode = !STRIPE_CONFIGURED ? 'UNCONFIGURED' : isLiveMode ? 'LIVE' : 'TEST';
+  console.log('Stripe backend: http://localhost:' + PORT + ' (' + mode + ' mode)');
+  if (!STRIPE_CONFIGURED) {
+    console.error('[Stripe] Set STRIPE_SECRET_KEY di environment Render (107 aksara, tiada tanda petik).');
+  }
   console.log('Frontend dibenarkan:', ALLOWED_ORIGINS.join(', '));
   console.log('Webhook secret:', WEBHOOK_CONFIGURED ? 'OK' : 'BELUM diset (stripe listen)');
 });
