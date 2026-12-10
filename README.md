@@ -61,6 +61,20 @@ Fail contoh konfigurasi: `.env.example`.
 
 ⚠️ Plan `free` Render tidur selepas ~15 min idle (cold start ~50s). Untuk hari acara, tambah cron ping setiap 10 min ke `/api/health` (cth. cron-job.org) atau naik plan.
 
+### Jika repo bukan milik anda (public + collaborator)
+
+GitHub App Render memerlukan **admin** pada repo untuk dipasang, jadi repo owner-lain tidak akan muncul sebagai pilihan Git Provider walaupun anda ada hak `push`. Dua jalan:
+
+- **Cara pantas (tanpa fork):** Render → New → **Web Service** → **Public Git Repository** → `https://github.com/XenoRsx/Penangferryrun`.
+  Isi manual: Region Singapore · Branch `main` · Language **Node** · Build `npm ci --omit=dev` · Start `npm start` · Advanced → Health Check Path `/api/health` · Plan Free.
+  Had: `render.yaml` **tidak** dipakai dan **tiada auto-deploy** — klik **Manual Deploy → Deploy latest commit** setiap kali push.
+- **Cara terbaik (fork):** Fork repo ke akaun anda, kemudian:
+  ```powershell
+  git remote set-url origin https://github.com/<akaun-anda>/Penangferryrun.git
+  git push -u origin main
+  ```
+  Render → Git Provider → pilih fork → `render.yaml` + auto-deploy berfungsi sepenuhnya.
+
 ## React Compiler
 
 
