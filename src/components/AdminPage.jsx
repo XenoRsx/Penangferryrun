@@ -63,8 +63,8 @@ export default function AdminPage({
     return participants.filter((p) => {
       const matchesSearch =
         !q ||
-        p.bib.toLowerCase().includes(q) ||
-        p.fullName.toLowerCase().includes(q) ||
+        (p.bib || '').toLowerCase().includes(q) ||
+        (p.fullName || '').toLowerCase().includes(q) ||
         (p.icNumber && p.icNumber.toLowerCase().includes(q)) ||
         (p.email && p.email.toLowerCase().includes(q)) ||
         (p.phone && p.phone.toLowerCase().includes(q));
@@ -95,7 +95,7 @@ export default function AdminPage({
     return merchOrders.filter((o) => {
       const matchesSearch =
         !q ||
-        o.orderRef.toLowerCase().includes(q) ||
+        (o.orderRef || '').toLowerCase().includes(q) ||
         (o.fpxTxnId && o.fpxTxnId.toLowerCase().includes(q)) ||
         (o.billing?.fullName && o.billing.fullName.toLowerCase().includes(q)) ||
         (o.billing?.email && o.billing.email.toLowerCase().includes(q)) ||
@@ -460,7 +460,7 @@ export default function AdminPage({
                       </td>
                       <td>
                         <div className="runner-cell-name">{runner.category}</div>
-                        <span className={`pkg-chip pkg-chip-${runner.pkg.toLowerCase()}`}>
+                        <span className={`pkg-chip pkg-chip-${(runner.pkg || 'normal').toLowerCase()}`}>
                           {runner.pkg}
                         </span>
                       </td>
