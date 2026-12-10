@@ -937,9 +937,9 @@ export default function App() {
           <section className="facts-strip">
             <div className="container facts-grid">
               <div className="fact-item"><small>Race Day</small><strong>{currentEvent.dateLabel}</strong></div>
-              <div className="fact-item"><small>Start / Finish</small><strong>Penang ferry museum,Pengkalan Weld, George Town</strong></div>
+              <div className="fact-item"><small>Start / Finish</small><strong>Penang Ferry Museum, Pengkalan Weld, George Town</strong></div>
               <div className="fact-item"><small>Categories</small><strong>6 KM &amp; 12 KM</strong></div>
-              <div className="fact-item"><small>Kit Collection</small><strong>17 Jul 2027 · Ferry Museum</strong></div>
+              <div className="fact-item"><small>Kit Collection</small><strong>20–21 Aug 2027 · Ferry Museum</strong></div>
             </div>
           </section>
 
