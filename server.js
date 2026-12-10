@@ -136,7 +136,7 @@ app.post('/api/create-checkout-session', async (req, res) => {
       return res.status(400).json({ error: 'amountRM mesti antara 0.01 dan ' + MAX_AMOUNT_RM + '.' });
     }
 
-    const session = await stripe.checkout.sessions.create({
+    const sessionParams = {
       mode: 'payment',
       customer_email: email || undefined,
       line_items: [
@@ -152,7 +152,19 @@ app.post('/api/create-checkout-session', async (req, res) => {
       metadata: { orderId: String(orderId).slice(0, 500), ...toStripeMetadata(metadata) },
       success_url: FRONTEND_URL + '/payment-success?session_id={CHECKOUT_SESSION_ID}',
       cancel_url: FRONTEND_URL + '/payment-cancel',
-    });
+    };
+
+    // Pastikan Kad + FPX ditawarkan (jika belum aktif, fallback ke default dashboard)
+    let session;
+    try {
+      session = await stripe.checkout.sessions.create({
+        ...sessionParams,
+        allowed_payment_method_types: ['card', 'fpx'],
+      });
+    } catch (err) {
+      console.warn('[Stripe] allowed_payment_method_types ditolak, guna default dashboard:', err.message);
+      session = await stripe.checkout.sessions.create(sessionParams);
+    }
 
     return res.json({ url: session.url, sessionId: session.id });
   } catch (err) {

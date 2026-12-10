@@ -35,6 +35,7 @@ Aliran: butang bayar → `POST /api/create-checkout-session` → redirect ke Str
 3. **Frontend → backend**: `VITE_API_URL=http://localhost:3000` dalam `.env` (dev default sudah sama).
 4. **Webhook (dev)**: `stripe listen --forward-to localhost:3000/api/stripe-webhook`, salin `whsec_...` ke `STRIPE_WEBHOOK_SECRET`, restart server.
 5. **Aktifkan FPX**: Dashboard → Settings → Payment methods → enable **FPX** + **Card** (currency MYR).
+   Server meminta `allowed_payment_method_types: ['card', 'fpx']`; jika salah satu belum aktif ia fallback ke default Dashboard. Minimum Stripe untuk Kad/FPX = **RM2.00**.
 6. **Production**: host `server.js` (Render/Railway/Fly), set `FRONTEND_URL=https://site-anda`, `ALLOWED_ORIGINS=https://site-anda`, `VITE_API_URL=https://backend-anda`; daftar webhook `https://backend-anda/api/stripe-webhook` di Dashboard → Developers → Webhooks.
 7. **Uji**: `curl http://localhost:3000/api/health` → `{"ok":true,"mode":"test",...}`.
 
