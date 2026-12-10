@@ -46,6 +46,7 @@ Fail contoh konfigurasi: `.env.example`.
 `render.yaml` sudah disediakan (Blueprint) — start command `npm start` = `node server.js`, health check `/api/health`.
 
 1. Render Dashboard → **New → Blueprint** → pilih repo `XenoRsx/Penangferryrun` → **Apply**.
+   Repo private? Semasa authorize GitHub, pilih **Only select repositories → XenoRsx/Penangferryrun** (atau GitHub → Settings → Applications → **Render** → Configure → tambah repo). Jika repo tak muncul dalam senarai Blueprint, itulah puncanya. `render.yaml` tidak perlu medan `repo:`.
 2. Isi env yang `sync: false` (service → **Environment**):
    - `STRIPE_SECRET_KEY` (kunci 107 aksara dari Dashboard → API keys)
    - `STRIPE_WEBHOOK_SECRET` (dari Dashboard → Developers → Webhooks, langkah 5)
