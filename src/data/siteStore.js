@@ -2,7 +2,7 @@ import { EVENT_INFO, RACE_RESULTS } from './eventData';
 import { DEFAULT_MERCH_PRODUCTS } from './merchData';
 
 export const STORAGE_KEYS = {
-  event: 'pfir_current_event_v1',
+  event: 'pfir_current_event_v2',
   results: 'pfir_results_v1',
   products: 'pfir_products_v1',
 };
