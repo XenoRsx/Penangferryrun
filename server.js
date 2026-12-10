@@ -38,6 +38,23 @@ const WEBHOOK_CONFIGURED =
   !/masukkan|placeholder|xxx/i.test(STRIPE_WEBHOOK_SECRET);
 
 const stripe = STRIPE_CONFIGURED ? new Stripe(STRIPE_SECRET_KEY) : null;
+
+// Semakan kunci Stripe (read-only) supaya status boleh dilihat di /api/health
+const stripeKeyState = { valid: STRIPE_CONFIGURED ? null : false, checkedAt: null };
+
+async function verifyStripeKey() {
+  if (!stripe) return;
+  try {
+    await stripe.balance.retrieve();
+    stripeKeyState.valid = true;
+    console.log('[Stripe] Kunci API sah (balance retrieve OK).');
+  } catch (err) {
+    stripeKeyState.valid = false;
+    console.error('[Stripe] Kunci API DITOLAK Stripe:', err.message);
+  } finally {
+    stripeKeyState.checkedAt = new Date().toISOString();
+  }
+}
 const app = express();
 
 app.use(
@@ -112,6 +129,8 @@ app.get('/api/health', (req, res) => {
     ok: true,
     mode: !STRIPE_CONFIGURED ? 'unconfigured' : isLiveMode ? 'live' : 'test',
     stripeConfigured: STRIPE_CONFIGURED,
+    stripeKeyValid: stripeKeyState.valid,
+    stripeKeyCheckedAt: stripeKeyState.checkedAt,
     frontendUrl: FRONTEND_URL,
     allowedOrigins: ALLOWED_ORIGINS,
     webhookConfigured: WEBHOOK_CONFIGURED,
@@ -137,6 +156,12 @@ app.post('/api/create-checkout-session', async (req, res) => {
   if (!stripe) {
     return res.status(503).json({
       error: 'Stripe belum dikonfigurasi di server. Set STRIPE_SECRET_KEY di environment Render.',
+    });
+  }
+
+  if (stripeKeyState.valid === false) {
+    return res.status(503).json({
+      error: 'Kunci Stripe di server ditolak oleh Stripe. Betulkan STRIPE_SECRET_KEY di environment Render.',
     });
   }
 
@@ -194,6 +219,8 @@ app.listen(PORT, () => {
   if (!STRIPE_CONFIGURED) {
     console.error('[Stripe] Set STRIPE_SECRET_KEY di environment Render (107 aksara, tiada tanda petik).');
   }
+
+  verifyStripeKey();
   console.log('Frontend dibenarkan:', ALLOWED_ORIGINS.join(', '));
   console.log('Webhook secret:', WEBHOOK_CONFIGURED ? 'OK' : 'BELUM diset (stripe listen)');
 });

@@ -39,6 +39,7 @@ Aliran: butang bayar → `POST /api/create-checkout-session` → redirect ke Str
 6. **Production**: host `server.js` (Render/Railway/Fly), set `FRONTEND_URL=https://site-anda`, `ALLOWED_ORIGINS=https://site-anda`, `VITE_API_URL=https://backend-anda`; daftar webhook `https://backend-anda/api/stripe-webhook` di Dashboard → Developers → Webhooks.
 7. **Uji**: `curl http://localhost:3000/api/health` → `{"ok":true,"mode":"test","stripeConfigured":true,...}`.
    Jika `STRIPE_SECRET_KEY` tiada/rosak, server **tidak lagi crash** — health pulang `{"mode":"unconfigured","stripeConfigured":false}` dan `POST /api/create-checkout-session` pulang **503**. Ini sengaja supaya deploy Render tidak gagal dan status mudah dilihat.
+   Selepas deploy, `stripeKeyValid` dalam `/api/health` mengesahkan kunci benar-benar **diterima Stripe** (read-only `balance.retrieve`), bukan sekadar format betul.
 
 Fail contoh konfigurasi: `.env.example`.
 
