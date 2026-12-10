@@ -3,74 +3,166 @@ import express from 'express';
 import cors from 'cors';
 import Stripe from 'stripe';
 
+// ============================================================================
+// KONFIGURASI
+// ============================================================================
+const PORT = Number(process.env.PORT || 3000);
+const STRIPE_SECRET_KEY = String(process.env.STRIPE_SECRET_KEY || '').trim();
+const STRIPE_WEBHOOK_SECRET = String(process.env.STRIPE_WEBHOOK_SECRET || '').trim();
+
+const stripSlash = (value) => String(value || '').trim().replace(/\/+$/, '');
+const FRONTEND_URL = stripSlash(process.env.FRONTEND_URL || 'http://localhost:5173');
+
+// FRONTEND_URL + ALLOWED_ORIGINS (pisah dengan koma)
+const ALLOWED_ORIGINS = [
+  ...new Set(
+    [FRONTEND_URL, ...String(process.env.ALLOWED_ORIGINS || '').split(',')]
+      .map(stripSlash)
+      .filter(Boolean)
+  ),
+];
+
+const isLiveMode = STRIPE_SECRET_KEY.startsWith('sk_live_');
+
+if (!STRIPE_SECRET_KEY.startsWith('sk_')) {
+  console.error('[Stripe] STRIPE_SECRET_KEY tiada/tidak sah dalam .env â€” server dihentikan.');
+  process.exit(1);
+}
+
+const WEBHOOK_CONFIGURED =
+  STRIPE_WEBHOOK_SECRET.startsWith('whsec_') &&
+  !/masukkan|placeholder|xxx/i.test(STRIPE_WEBHOOK_SECRET);
+
+const stripe = new Stripe(STRIPE_SECRET_KEY);
 const app = express();
-const PORT = process.env.PORT || 3000;
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
-app.use(cors({ origin: process.env.FRONTEND_URL }));
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || ALLOWED_ORIGINS.includes(stripSlash(origin))) {
+        return callback(null, true);
+      }
+      console.warn('[CORS] Origin ditolak:', origin);
+      return callback(null, false);
+    },
+  })
+);
 
-// 1. Webhook Stripe (MESTI diletakkan sebelum express.json() kerana perlukan raw body)
+// ============================================================================
+// 1. WEBHOOK (sebelum express.json() â€” perlukan raw body)
+// ============================================================================
 app.post('/api/stripe-webhook', express.raw({ type: 'application/json' }), (req, res) => {
-  const sig = req.headers['stripe-signature'];
+  if (!WEBHOOK_CONFIGURED) {
+    console.error('[Stripe] STRIPE_WEBHOOK_SECRET belum dikonfigurasi dalam .env');
+    return res.status(400).send('Webhook secret belum dikonfigurasi.');
+  }
 
   let event;
   try {
-    event = stripe.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET);
+    event = stripe.webhooks.constructEvent(
+      req.body,
+      req.headers['stripe-signature'],
+      STRIPE_WEBHOOK_SECRET
+    );
   } catch (err) {
-    console.error('Webhook signature error:', err.message);
-    return res.status(400).send(`Webhook Error: ${err.message}`);
+    console.error('[Stripe] Tandatangan webhook tidak sah:', err.message);
+    return res.status(400).send('Webhook Error: ' + err.message);
   }
 
-  if (event.type === 'checkout.session.completed') {
-    const session = event.data.object;
-    console.log('Bayaran berjaya untuk Order:', session.metadata?.orderId);
-    // TODO: Kemas kini status pesanan kepada PAID dalam database anda di sini
+  switch (event.type) {
+    case 'checkout.session.completed':
+    case 'checkout.session.async_payment_succeeded': {
+      const session = event.data.object;
+      console.log('[Stripe] Bayaran berjaya:', session.id, session.payment_status, session.metadata?.orderId);
+      // TODO production: kemas kini status pesanan dalam Supabase di sini
+      // (guna SERVICE ROLE key di server, bukan publishable key).
+      break;
+    }
+    case 'checkout.session.expired':
+    case 'checkout.session.async_payment_failed':
+      console.warn('[Stripe] Checkout tidak selesai:', event.type, event.data.object.id);
+      break;
+    default:
+      break;
   }
 
   res.json({ received: true });
 });
 
 // Middleware JSON untuk route lain
-app.use(express.json());
+app.use(express.json({ limit: '100kb' }));
 
-// 2. Semak server hidup
+// ============================================================================
+// 2. HEALTH CHECK
+// ============================================================================
 app.get('/', (req, res) => {
   res.send('Penang Ferry Run Stripe backend is running.');
 });
 
-// 3. Cipta Stripe Checkout Session (FPX + Kad dalam MYR)
+app.get('/api/health', (req, res) => {
+  res.json({
+    ok: true,
+    mode: isLiveMode ? 'live' : 'test',
+    frontendUrl: FRONTEND_URL,
+    allowedOrigins: ALLOWED_ORIGINS,
+    webhookConfigured: WEBHOOK_CONFIGURED,
+  });
+});
+
+// ============================================================================
+// 3. CIPTA STRIPE CHECKOUT SESSION (Kad + FPX, MYR)
+// ============================================================================
+const MAX_AMOUNT_RM = 20000;
+
+function toStripeMetadata(input) {
+  if (!input || typeof input !== 'object') return {};
+  return Object.fromEntries(
+    Object.entries(input)
+      .filter(([, value]) => value !== undefined && value !== null && value !== '')
+      .slice(0, 20)
+      .map(([key, value]) => [String(key).slice(0, 40), String(value).slice(0, 500)])
+  );
+}
+
 app.post('/api/create-checkout-session', async (req, res) => {
   try {
-    const { orderId, email, amountRM, itemName } = req.body;
-    const amountInSen = Math.round(Number(amountRM) * 100); // Contoh: RM50 -> 5000
+    const { orderId, email, amountRM, itemName, metadata } = req.body || {};
+    const amount = Number(amountRM);
+
+    if (!orderId || typeof orderId !== 'string') {
+      return res.status(400).json({ error: 'orderId diperlukan.' });
+    }
+    if (!Number.isFinite(amount) || amount <= 0 || amount > MAX_AMOUNT_RM) {
+      return res.status(400).json({ error: 'amountRM mesti antara 0.01 dan ' + MAX_AMOUNT_RM + '.' });
+    }
 
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
-      customer_email: email,
+      customer_email: email || undefined,
       line_items: [
         {
           price_data: {
             currency: 'myr',
-            product_data: {
-              name: itemName || 'Pendaftaran Penang Ferry Run',
-            },
-            unit_amount: amountInSen,
+            product_data: { name: String(itemName || 'Penang Ferry Run').slice(0, 250) },
+            unit_amount: Math.round(amount * 100), // RM -> sen
           },
           quantity: 1,
         },
       ],
-      metadata: { orderId: String(orderId) },
-      success_url: `${process.env.FRONTEND_URL}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.FRONTEND_URL}/payment-cancel`,
+      metadata: { orderId: String(orderId).slice(0, 500), ...toStripeMetadata(metadata) },
+      success_url: FRONTEND_URL + '/payment-success?session_id={CHECKOUT_SESSION_ID}',
+      cancel_url: FRONTEND_URL + '/payment-cancel',
     });
 
-    res.json({ url: session.url, sessionId: session.id });
+    return res.json({ url: session.url, sessionId: session.id });
   } catch (err) {
-    console.error('Stripe error:', err.message);
-    res.status(500).json({ error: err.message });
+    console.error('[Stripe] Ralat mencipta session:', err.message);
+    return res.status(500).json({ error: err.message });
   }
 });
 
 app.listen(PORT, () => {
-  console.log(`Server Stripe berjalan di http://localhost:${PORT}`);
+  console.log('Stripe backend: http://localhost:' + PORT + ' (' + (isLiveMode ? 'LIVE' : 'TEST') + ' mode)');
+  console.log('Frontend dibenarkan:', ALLOWED_ORIGINS.join(', '));
+  console.log('Webhook secret:', WEBHOOK_CONFIGURED ? 'OK' : 'BELUM diset (stripe listen)');
 });

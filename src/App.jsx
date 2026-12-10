@@ -13,6 +13,7 @@ import SocialLinks from './components/SocialLinks';
 import PaymentResultPage from './components/PaymentResultPage';
 import OrderTrackingPage from './components/OrderTrackingPage';
 import BibCollectionPage from './components/BibCollectionPage';
+import { createCheckoutSession } from './lib/paymentApi';
 import {
   saveMerchOrderDB,
   fetchMerchOrdersDB,
@@ -504,23 +505,18 @@ export default function App() {
 
     // Prefer Stripe Checkout; fall back to the built-in FPX mockup if the backend is unavailable.
     try {
-      const res = await fetch('http://localhost:3000/api/create-checkout-session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          orderId: orderRef,
-          email: order.email,
-          amountRM: totalAmount,
-          itemName: `Penang Ferry International Run — ${category.distance} (${pkg.name})`,
-        }),
+      const session = await createCheckoutSession({
+        orderId: orderRef,
+        email: order.email,
+        amountRM: totalAmount,
+        itemName: `Penang Ferry International Run — ${category.distance} (${pkg.name})`,
+        metadata: { type: 'registration', distance: category.distance, package: pkg.id },
       });
-      const data = await res.json();
-      if (data.url) {
-        saveJSON(CHECKOUT_KEYS.runner, order);
-        window.location.assign(data.url);
-        return;
-      }
-    } catch {
+      saveJSON(CHECKOUT_KEYS.runner, order);
+      window.location.assign(session.url);
+      return;
+    } catch (err) {
+      console.warn('[Stripe] Checkout tidak tersedia, guna FPX mockup:', err.message);
       // Stripe backend unavailable → use FPX mockup fallback
     }
     navigateTo('fpx');

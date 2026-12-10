@@ -26,6 +26,23 @@ Rekod `localStorage` yang belum ada dalam Supabase akan di-**backfill** automati
 
 
 
+## Stripe Checkout (kad + FPX)
+
+Aliran: butang bayar → `POST /api/create-checkout-session` → redirect ke Stripe Checkout → kembali ke `/payment-success` (SPA) → rekod disimpan. Jika backend tiada / kunci bukan `sk_`, app fallback ke FPX mockup.
+
+1. **Kunci API (mode test)** — Stripe Dashboard → Developers → API keys → `sk_test_...` ke `STRIPE_SECRET_KEY` dalam `.env`. Jangan sekali-kali commit `.env`.
+2. **Jalankan backend** (terminal berasingan): `npm run server` → `http://localhost:3000`.
+3. **Frontend → backend**: `VITE_API_URL=http://localhost:3000` dalam `.env` (dev default sudah sama).
+4. **Webhook (dev)**: `stripe listen --forward-to localhost:3000/api/stripe-webhook`, salin `whsec_...` ke `STRIPE_WEBHOOK_SECRET`, restart server.
+5. **Aktifkan FPX**: Dashboard → Settings → Payment methods → enable **FPX** + **Card** (currency MYR).
+6. **Production**: host `server.js` (Render/Railway/Fly), set `FRONTEND_URL=https://site-anda`, `ALLOWED_ORIGINS=https://site-anda`, `VITE_API_URL=https://backend-anda`; daftar webhook `https://backend-anda/api/stripe-webhook` di Dashboard → Developers → Webhooks.
+7. **Uji**: `curl http://localhost:3000/api/health` → `{"ok":true,"mode":"test",...}`.
+
+Fail contoh konfigurasi: `.env.example`.
+
+## React Compiler
+
+
 The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
 
 ## Expanding the Oxlint configuration
