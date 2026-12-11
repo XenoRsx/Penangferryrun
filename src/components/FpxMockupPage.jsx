@@ -25,6 +25,7 @@ export default function FpxMockupPage({
   merchantName = 'Penang Ferry Museum',
   paymentFor = 'Penang Ferry International Run 2026',
   summaryRows = [],
+  notice = '',
   cancelLabel = 'Cancel & Return',
   doneLabel = 'Done',
   onCancel,
@@ -96,6 +97,23 @@ export default function FpxMockupPage({
 
         <div className="fpx-grid">
           <div className="fpx-main-card">
+            {notice && (
+              <div
+                role="status"
+                style={{
+                  background: '#fff7ed',
+                  border: '1px solid #fdba74',
+                  color: '#9a3412',
+                  borderRadius: '8px',
+                  padding: '10px 12px',
+                  fontSize: '0.8rem',
+                  lineHeight: 1.45,
+                  marginBottom: '14px',
+                }}
+              >
+                {notice}
+              </div>
+            )}
             {statusError && (
               <div className="fpx-error-box" role="alert">
                 {statusError}

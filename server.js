@@ -13,7 +13,7 @@ const STRIPE_WEBHOOK_SECRET = String(process.env.STRIPE_WEBHOOK_SECRET || '').tr
 const stripSlash = (value) => String(value || '').trim().replace(/\/+$/, '');
 const FRONTEND_URL = stripSlash(process.env.FRONTEND_URL || 'http://localhost:5173');
 
-// FRONTEND_URL + ALLOWED_ORIGINS (pisah dengan koma)
+// FRONTEND_URL + ALLOWED_ORIGINS (pisah dengan koma). Sokong wildcard, cth. https://*.pages.dev
 const ALLOWED_ORIGINS = [
   ...new Set(
     [FRONTEND_URL, ...String(process.env.ALLOWED_ORIGINS || '').split(',')]
@@ -21,6 +21,33 @@ const ALLOWED_ORIGINS = [
       .filter(Boolean)
   ),
 ];
+
+// Mod ketat (opt-in). Lalai: endpoint checkout ini awam (tiada cookie/sesi),
+// jadi origin lain dibenarkan supaya telefon/LAN/pratonton Pages tidak gagal.
+const CORS_STRICT = String(process.env.CORS_STRICT || '').toLowerCase() === 'true';
+
+const toOriginRegExp = (pattern) =>
+  new RegExp(
+    '^' +
+      pattern
+        .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+        .replace(/\*/g, '.*') +
+      '$'
+  );
+
+const ORIGIN_PATTERNS = ALLOWED_ORIGINS.filter((o) => o.includes('*')).map(toOriginRegExp);
+
+// localhost / IP LAN / mDNS — untuk ujian dari telefon dalam rangkaian yang sama
+const PRIVATE_ORIGIN_PATTERN =
+  /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$/;
+
+function isAllowedOrigin(origin) {
+  const clean = stripSlash(origin);
+  if (ALLOWED_ORIGINS.includes(clean)) return true;
+  if (ORIGIN_PATTERNS.some((re) => re.test(clean))) return true;
+  if (PRIVATE_ORIGIN_PATTERN.test(clean)) return true;
+  return !CORS_STRICT;
+}
 
 const isLiveMode = STRIPE_SECRET_KEY.startsWith('sk_live_');
 const STRIPE_CONFIGURED = /^sk_(test|live)_/.test(STRIPE_SECRET_KEY);
@@ -60,10 +87,10 @@ const app = express();
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || ALLOWED_ORIGINS.includes(stripSlash(origin))) {
+      if (!origin || isAllowedOrigin(origin)) {
         return callback(null, true);
       }
-      console.warn('[CORS] Origin ditolak:', origin);
+      console.warn('[CORS] Origin ditolak (CORS_STRICT=true):', origin);
       return callback(null, false);
     },
   })
@@ -133,6 +160,7 @@ app.get('/api/health', (req, res) => {
     stripeKeyCheckedAt: stripeKeyState.checkedAt,
     frontendUrl: FRONTEND_URL,
     allowedOrigins: ALLOWED_ORIGINS,
+    corsStrict: CORS_STRICT,
     webhookConfigured: WEBHOOK_CONFIGURED,
   });
 });
@@ -222,5 +250,11 @@ app.listen(PORT, () => {
 
   verifyStripeKey();
   console.log('Frontend dibenarkan:', ALLOWED_ORIGINS.join(', '));
+  console.log(
+    'CORS:',
+    CORS_STRICT
+      ? 'KETAT (hanya senarai di atas + LAN)'
+      : 'TERBUKA (origin lain dibenarkan; set CORS_STRICT=true untuk ketatkan)'
+  );
   console.log('Webhook secret:', WEBHOOK_CONFIGURED ? 'OK' : 'BELUM diset (stripe listen)');
 });

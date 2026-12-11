@@ -26,6 +26,19 @@ Rekod `localStorage` yang belum ada dalam Supabase akan di-**backfill** automati
 
 
 
+## Admin: urus merchandise (Coming Soon) dalam Site Editor
+
+Tab **Merchandise Catalog** dalam Admin telah dibuang. Semua suntingan katalog dibuat di
+**Admin → Site Editor → Merchandise**:
+
+- **Set Coming Soon** (butang pantas pada setiap item) — item dipaparkan sebagai “COMING SOON”
+  (harga `TBA`, tidak boleh dibeli) di halaman merchandise. Imej asal disimpan untuk dipulihkan.
+- **Make Available** — tukar kembali boleh dijual. Stok ditetapkan **50** jika sebelum ini 0
+  (ubah nilai sebenar di borang **Edit**).
+- **Status** dalam borang Add/Edit — pilih `Available for sale` atau `Coming Soon (TBA)`.
+- Produk yang `comingSoon` eksplisit tidak lagi dianggap TBA hanya kerana nama fail imej lama
+  (cth. `/merch-cap.png`), jadi imej lama boleh digunakan semula.
+
 ## Stripe Checkout (kad + FPX)
 
 Aliran: butang bayar → `POST /api/create-checkout-session` → redirect ke Stripe Checkout → kembali ke `/payment-success` (SPA) → rekod disimpan. Jika backend tiada / kunci bukan `sk_`, app fallback ke FPX mockup.
@@ -42,6 +55,25 @@ Aliran: butang bayar → `POST /api/create-checkout-session` → redirect ke Str
    Selepas deploy, `stripeKeyValid` dalam `/api/health` mengesahkan kunci benar-benar **diterima Stripe** (read-only `balance.retrieve`), bukan sekadar format betul.
 
 Fail contoh konfigurasi: `.env.example`.
+
+### Ujian dari telefon (LAN) & CORS
+
+Untuk telefon tidak "terus ke Stripe", semak tiga perkara ini:
+
+1. **URL backend auto** — `src/lib/paymentApi.js` memilih backend begini:
+   `VITE_API_URL` → jika nilai itu `localhost`, host ditukar kepada host halaman (cth. telefon buka
+   `http://192.168.1.5:5173` → request ke `http://192.168.1.5:3000`) → jika tiada/domain awam,
+   guna `https://penangferryrun.onrender.com`.
+   Jadi pastikan `server.js` berjalan di mesin dev (`npm run server`) dan firewall Windows benarkan port 3000.
+2. **CORS** — `server.js` membenarkan `FRONTEND_URL`, `ALLOWED_ORIGINS` (sokong wildcard `https://*.pages.dev`),
+   semua IP LAN (`192.168.*`, `10.*`, `172.16-31.*`), dan secara lalai origin lain juga dibenarkan
+   (endpoint ini awam, tiada cookie). Set `CORS_STRICT=true` di Render jika mahu senarai ketat sahaja.
+   Semak `GET /api/health` → `"corsStrict": false` dan `"allowedOrigins": [...]`.
+3. **Mixed content** — jika site di-host `https://` tetapi `VITE_API_URL` ialah `http://...`, pelayar
+   mudah alih akan menyekat permintaan. Guna URL `https` (contoh Render).
+
+Jika Stripe masih tidak dapat dihubungi, halaman FPX demo akan memaparkan notis kuning dengan punca
+ralat (timeout, 503, dll.) supaya tidak tersembunyi. Butiran lanjut ada di konsol pelayar (`[Stripe] ...`).
 
 ### Deploy backend ke Render (percuma)
 

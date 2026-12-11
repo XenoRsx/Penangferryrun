@@ -4,6 +4,45 @@ import { MERCH_CATEGORIES } from '../data/merchData';
 const slug = (s) =>
   String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
+const COMING_SOON_IMAGE = 'COMING_SOON';
+const FALLBACK_IMAGE = '/merch-cap.png';
+
+const isPlaceholderImage = (src) => {
+  const value = String(src || '').trim().toUpperCase();
+  return !value || value === COMING_SOON_IMAGE || value === 'COMING SOON';
+};
+
+const isComingSoonProduct = (product) =>
+  Boolean(product?.comingSoon) || isPlaceholderImage(product?.images?.[0]);
+
+/** Set status Coming Soon (imej asal disimpan sebagai imej kedua untuk dipulihkan). */
+const withComingSoon = (product, comingSoon) => {
+  const rest = (product.images || []).slice(1).filter(Boolean);
+  const currentImage = String(product.images?.[0] || '').trim();
+
+  if (comingSoon) {
+    const keepImage = isPlaceholderImage(currentImage) ? rest : [currentImage, ...rest];
+    return {
+      ...product,
+      comingSoon: true,
+      badge: 'COMING SOON',
+      stock: 0,
+      images: [COMING_SOON_IMAGE, ...keepImage],
+    };
+  }
+
+  const restored =
+    [currentImage, ...rest].find((src) => !isPlaceholderImage(src)) || FALLBACK_IMAGE;
+
+  return {
+    ...product,
+    comingSoon: false,
+    badge: product.badge === 'COMING SOON' ? 'NEW' : product.badge,
+    stock: Number(product.stock) > 0 ? Number(product.stock) : 50,
+    images: [restored],
+  };
+};
+
 export default function SiteEditor({
   currentEvent,
   setCurrentEvent,
@@ -24,6 +63,7 @@ export default function SiteEditor({
     sizes: 'S,M,L,XL',
     colors: 'Black',
     stock: '100',
+    comingSoon: false,
   });
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState(null);
@@ -69,20 +109,44 @@ export default function SiteEditor({
   const addProduct = (e) => {
     e.preventDefault();
     if (!newProduct.name || !newProduct.price) return;
-    const product = {
+    const baseProduct = {
       id: `${slug(newProduct.name) || 'item'}-${Date.now().toString().slice(-5)}`,
       name: newProduct.name.toUpperCase(),
       category: newProduct.category,
       price: Number(newProduct.price),
       badge: newProduct.badge || 'NEW',
-      images: [newProduct.image || '/merch-cap.png'],
+      images: [newProduct.image.trim() || FALLBACK_IMAGE],
       desc: newProduct.desc || '',
       sizes: newProduct.sizes.split(',').map((s) => s.trim()).filter(Boolean),
       colors: newProduct.colors.split(',').map((s) => s.trim()).filter(Boolean),
       stock: Number(newProduct.stock) || 0,
+      comingSoon: false,
     };
+    const product = newProduct.comingSoon
+      ? withComingSoon(baseProduct, true)
+      : baseProduct;
     setProducts((prev) => [...prev, product]);
-    setNewProduct({ name: '', category: MERCH_CATEGORIES[0], price: '', badge: '', image: '', desc: '', sizes: 'S,M,L,XL', colors: 'Black', stock: '100' });
+    setNewProduct({
+      name: '',
+      category: MERCH_CATEGORIES[0],
+      price: '',
+      badge: '',
+      image: '',
+      desc: '',
+      sizes: 'S,M,L,XL',
+      colors: 'Black',
+      stock: '100',
+      comingSoon: false,
+    });
+  };
+
+  /** Butang pantas: tanda Coming Soon atau kembalikan boleh dijual. */
+  const toggleComingSoon = (product) => {
+    setProducts((prev) =>
+      prev.map((item) =>
+        item.id === product.id ? withComingSoon(item, !isComingSoonProduct(item)) : item
+      )
+    );
   };
 
   const removeProduct = (id) => {
@@ -101,10 +165,11 @@ export default function SiteEditor({
       price: String(p.price),
       stock: String(p.stock ?? 0),
       badge: p.badge || '',
-      image: p.images?.[0] || '',
+      image: isPlaceholderImage(p.images?.[0]) ? '' : p.images?.[0] || '',
       desc: p.desc || '',
       sizes: (p.sizes || []).join(', '),
       colors: (p.colors || []).join(', '),
+      comingSoon: isComingSoonProduct(p),
     });
   };
 
@@ -116,22 +181,25 @@ export default function SiteEditor({
   const saveEdit = (id) => {
     if (!editForm) return;
     setProducts((prev) =>
-      prev.map((p) =>
-        p.id === id
-          ? {
-              ...p,
-              name: editForm.name.toUpperCase(),
-              category: editForm.category,
-              price: Number(editForm.price) || 0,
-              stock: Number(editForm.stock) || 0,
-              badge: editForm.badge,
-              images: [editForm.image || p.images?.[0] || '/merch-cap.png'],
-              desc: editForm.desc,
-              sizes: editForm.sizes.split(',').map((s) => s.trim()).filter(Boolean),
-              colors: editForm.colors.split(',').map((s) => s.trim()).filter(Boolean),
-            }
-          : p
-      )
+      prev.map((p) => {
+        if (p.id !== id) return p;
+
+        const updated = {
+          ...p,
+          name: editForm.name.toUpperCase(),
+          category: editForm.category,
+          price: Number(editForm.price) || 0,
+          badge: editForm.badge,
+          images: [editForm.image.trim() || p.images?.[1] || p.images?.[0] || FALLBACK_IMAGE],
+          desc: editForm.desc,
+          sizes: editForm.sizes.split(',').map((s) => s.trim()).filter(Boolean),
+          colors: editForm.colors.split(',').map((s) => s.trim()).filter(Boolean),
+          stock: Number(editForm.stock) || 0,
+          comingSoon: false,
+        };
+
+        return editForm.comingSoon ? withComingSoon(updated, true) : updated;
+      })
     );
     cancelEdit();
   };
@@ -223,6 +291,11 @@ export default function SiteEditor({
       {tab === 'merch' && (
         <div className="se-panel">
           <h3>Add Merchandise</h3>
+          <p className="se-hint">
+            Coming Soon: item dipaparkan sebagai “COMING SOON” (tiada harga) di laman merchandise dan
+            tidak boleh dibeli. Bila ditukar kembali “Available for sale”, stok ditetapkan 50 jika
+            sebelum ini 0 — ubah nilai stok di borang Edit.
+          </p>
           <form className="se-grid" onSubmit={addProduct}>
             <label className="se-field">
               <span>Name</span>
@@ -264,6 +337,18 @@ export default function SiteEditor({
               <span>Description</span>
               <input type="text" value={newProduct.desc} onChange={(e) => setNewProduct((p) => ({ ...p, desc: e.target.value }))} />
             </label>
+            <label className="se-field">
+              <span>Status</span>
+              <select
+                value={newProduct.comingSoon ? 'COMING_SOON' : 'AVAILABLE'}
+                onChange={(e) =>
+                  setNewProduct((p) => ({ ...p, comingSoon: e.target.value === 'COMING_SOON' }))
+                }
+              >
+                <option value="AVAILABLE">Available for sale</option>
+                <option value="COMING_SOON">Coming Soon (TBA)</option>
+              </select>
+            </label>
             <div className="se-actions">
               <button type="submit" className="btn btn-primary btn-sm">Add Product</button>
             </div>
@@ -279,8 +364,20 @@ export default function SiteEditor({
                     <span className="se-prod-cat">{p.category}</span>
                     <span className="se-prod-cat">RM {Number(p.price).toFixed(2)}</span>
                     <span className="se-prod-cat">Stock: {p.stock ?? 0}</span>
+                    {isComingSoonProduct(p) && (
+                      <span className="se-prod-cat" style={{ color: '#b45309', fontWeight: 700 }}>
+                        COMING SOON
+                      </span>
+                    )}
                   </div>
                   <div className="se-list-actions">
+                    <button
+                      type="button"
+                      className="btn btn-outline-dark btn-sm"
+                      onClick={() => toggleComingSoon(p)}
+                    >
+                      {isComingSoonProduct(p) ? 'Make Available' : 'Set Coming Soon'}
+                    </button>
                     <button
                       type="button"
                       className="btn btn-primary btn-sm"
@@ -319,15 +416,46 @@ export default function SiteEditor({
                     </label>
                     <label className="se-field">
                       <span>Stock Available</span>
-                      <input type="number" value={editForm.stock} onChange={(e) => setEditForm((f) => ({ ...f, stock: e.target.value }))} />
+                      <input
+                        type="number"
+                        value={editForm.stock}
+                        disabled={editForm.comingSoon}
+                        onChange={(e) => setEditForm((f) => ({ ...f, stock: e.target.value }))}
+                      />
                     </label>
                     <label className="se-field">
                       <span>Badge</span>
-                      <input type="text" value={editForm.badge} onChange={(e) => setEditForm((f) => ({ ...f, badge: e.target.value }))} />
+                      <input
+                        type="text"
+                        value={editForm.comingSoon ? 'COMING SOON' : editForm.badge}
+                        disabled={editForm.comingSoon}
+                        onChange={(e) => setEditForm((f) => ({ ...f, badge: e.target.value }))}
+                      />
                     </label>
                     <label className="se-field">
                       <span>Image URL</span>
-                      <input type="text" value={editForm.image} onChange={(e) => setEditForm((f) => ({ ...f, image: e.target.value }))} />
+                      <input
+                        type="text"
+                        value={editForm.comingSoon ? COMING_SOON_IMAGE : editForm.image}
+                        disabled={editForm.comingSoon}
+                        placeholder="/tshirt5km.jpeg"
+                        onChange={(e) => setEditForm((f) => ({ ...f, image: e.target.value }))}
+                      />
+                    </label>
+                    <label className="se-field">
+                      <span>Status</span>
+                      <select
+                        value={editForm.comingSoon ? 'COMING_SOON' : 'AVAILABLE'}
+                        onChange={(e) =>
+                          setEditForm((f) => ({
+                            ...f,
+                            comingSoon: e.target.value === 'COMING_SOON',
+                          }))
+                        }
+                      >
+                        <option value="AVAILABLE">Available for sale</option>
+                        <option value="COMING_SOON">Coming Soon (TBA)</option>
+                      </select>
                     </label>
                     <label className="se-field">
                       <span>Sizes (comma separated)</span>

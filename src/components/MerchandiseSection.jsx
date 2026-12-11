@@ -3,6 +3,7 @@ import FpxMockupPage from './FpxMockupPage';
 import { DEFAULT_MERCH_PRODUCTS } from '../data/merchData';
 import { saveJSON, CHECKOUT_KEYS } from '../data/siteStore';
 import { isComingSoonImage } from '../lib/merchUtils';
+import { createCheckoutSession, describeCheckoutError } from '../lib/paymentApi';
 
 const SST_RATE = 0.06;
 const SHIPPING_FEE = 10;
@@ -428,6 +429,7 @@ export default function MerchandiseSection({
   const [zoomImage, setZoomImage] = useState(null);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [isPaying, setIsPaying] = useState(false);
+  const [checkoutNotice, setCheckoutNotice] = useState('');
 
   // State untuk Shopping Cart
   const [cart, setCart] = useState([]);
@@ -623,6 +625,7 @@ export default function MerchandiseSection({
             color: itemState.color,
             qty: itemQty,
             category: prod.category,
+            comingSoon: false,
           },
         ];
       }
@@ -697,28 +700,26 @@ export default function MerchandiseSection({
     };
 
     setIsPaying(true);
+    setCheckoutNotice('');
     try {
-      const res = await fetch(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/api/create-checkout-session`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            orderId: orderRef,
-            email: billingDetails.email,
-            amountRM: total,
-            itemName: `Merchandise (${orderRef})`,
-          }),
-        }
+      const session = await createCheckoutSession({
+        orderId: orderRef,
+        email: billingDetails.email,
+        amountRM: total,
+        itemName: `Merchandise (${orderRef})`,
+        metadata: { type: 'merchandise', orderRef },
+      });
+      saveJSON(CHECKOUT_KEYS.merch, orderDraft);
+      window.location.assign(session.url);
+      return;
+    } catch (err) {
+      // Stripe tidak dapat dihubungi → beritahu pengguna & teruskan FPX mockup
+      console.warn('[Stripe] Merchandise checkout gagal:', err?.message);
+      setCheckoutNotice(
+        `Stripe tidak dapat dihubungi (${describeCheckoutError(
+          err
+        )}). Buat masa ini bayaran diteruskan melalui FPX demo di bawah.`
       );
-      const data = await res.json();
-      if (data.url) {
-        saveJSON(CHECKOUT_KEYS.merch, orderDraft);
-        window.location.assign(data.url);
-        return;
-      }
-    } catch {
-      // Stripe backend unavailable → FPX mockup fallback
     }
     setIsPaying(false);
     setOrder(orderDraft);
@@ -837,6 +838,7 @@ export default function MerchandiseSection({
         ]}
         cancelLabel="Cancel & Back to Billing"
         doneLabel="View Order Receipt"
+        notice={checkoutNotice}
         onCancel={() => setCheckoutStep('billing')}
         onCompletePayment={handleCompletePayment}
         onDone={() => setCheckoutStep('success')}

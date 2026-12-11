@@ -13,7 +13,7 @@ import SocialLinks from './components/SocialLinks';
 import PaymentResultPage from './components/PaymentResultPage';
 import OrderTrackingPage from './components/OrderTrackingPage';
 import BibCollectionPage from './components/BibCollectionPage';
-import { createCheckoutSession } from './lib/paymentApi';
+import { createCheckoutSession, describeCheckoutError } from './lib/paymentApi';
 import {
   saveMerchOrderDB,
   fetchMerchOrdersDB,
@@ -173,6 +173,7 @@ export default function App() {
   });
 
   const [checkoutOrder, setCheckoutOrder] = useState(null);
+  const [fpxNotice, setFpxNotice] = useState('');
   const [paymentOutcome, setPaymentOutcome] = useState(null);
   const didHandlePaymentReturn = useRef(false);
   const [lastReceipt, setLastReceipt] = useState(null);
@@ -513,6 +514,7 @@ export default function App() {
 
     // Prefer Stripe Checkout; fall back to the built-in FPX mockup if the backend is unavailable.
     try {
+      setFpxNotice('');
       const session = await createCheckoutSession({
         orderId: orderRef,
         email: order.email,
@@ -525,7 +527,11 @@ export default function App() {
       return;
     } catch (err) {
       console.warn('[Stripe] Checkout tidak tersedia, guna FPX mockup:', err.message);
-      // Stripe backend unavailable → use FPX mockup fallback
+      setFpxNotice(
+        `Stripe tidak dapat dihubungi (${describeCheckoutError(
+          err
+        )}). Buat masa ini pendaftaran diteruskan melalui FPX demo di bawah.`
+      );
     }
     navigateTo('fpx');
   };
@@ -677,6 +683,7 @@ export default function App() {
         ]}
         cancelLabel="Cancel & Return to Registration"
         doneLabel="Return to Registration"
+        notice={fpxNotice}
         onCancel={() => navigateTo('register')}
         onDone={() => navigateTo('register')}
         onCompletePayment={(bank) => {
