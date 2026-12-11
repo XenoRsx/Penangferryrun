@@ -291,11 +291,6 @@ export default function SiteEditor({
       {tab === 'merch' && (
         <div className="se-panel">
           <h3>Add Merchandise</h3>
-          <p className="se-hint">
-            Coming Soon: item dipaparkan sebagai “COMING SOON” (tiada harga) di laman merchandise dan
-            tidak boleh dibeli. Bila ditukar kembali “Available for sale”, stok ditetapkan 50 jika
-            sebelum ini 0 — ubah nilai stok di borang Edit.
-          </p>
           <form className="se-grid" onSubmit={addProduct}>
             <label className="se-field">
               <span>Name</span>
