@@ -197,3 +197,49 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`🚀 Server Stripe & Bib Pusat berjalan di http://localhost:${PORT}`);
 });
+// ============================================================================
+// PENGUNCI NOMBOR BIB ATOMIK (ELAK 2 ORANG DAPAT BIB SAMA BILA KLIK SERENTAK)
+// ============================================================================
+app.post('/api/claim-bib', (req, res) => {
+  try {
+    const { candidateBib, lockKey } = req.body;
+    const db = loadDB();
+
+    if (!db.bibCounters) db.bibCounters = {};
+    if (!db.claimedLocks) db.claimedLocks = {};
+
+    // Jika sesi/order yang sama refresh halaman, pulangkan Bib asal (jangan lompat nombor)
+    if (lockKey && db.claimedLocks[lockKey]) {
+      return res.json({ bib: db.claimedLocks[lockKey] });
+    }
+
+    // Pisahkan prefix kategori dan nombor (contoh: "M-1001" -> prefix "M-", nombor "1001")
+    const rawBib = String(candidateBib || 'PFR-1001').trim();
+    const match = rawBib.match(/^(.*?)(\d+)$/);
+
+    let finalBib = rawBib;
+    if (match) {
+      const prefix = match[1];
+      const numStr = match[2];
+      const candidateNum = parseInt(numStr, 10);
+
+      // Kunci nombor seterusnya secara atomik di memori server
+      const currentMax = db.bibCounters[prefix] ?? (candidateNum - 1);
+      const assignedNum = Math.max(candidateNum, currentMax + 1);
+      db.bibCounters[prefix] = assignedNum;
+
+      finalBib = `${prefix}${String(assignedNum).padStart(numStr.length, '0')}`;
+    }
+
+    if (lockKey) {
+      db.claimedLocks[lockKey] = finalBib;
+    }
+
+    saveDB(db);
+    console.log(`🔒 Bib Dikunci: ${finalBib} (Key: ${lockKey || 'tiada'})`);
+    res.json({ bib: finalBib });
+  } catch (error) {
+    console.error('Ralat claim-bib:', error.message);
+    res.status(500).json({ error: error.message });
+  }
+});
