@@ -179,7 +179,9 @@ export default function App() {
   const [lastReceipt, setLastReceipt] = useState(null);
   const [registeredRunners, setRegisteredRunners] = useState(loadInitialRunners);
 
-  const [currentEvent, setCurrentEvent] = useState(() => loadJSON(STORAGE_KEYS.event, DEFAULT_CURRENT_EVENT));
+  const [currentEvent, setCurrentEvent] = useState(() =>
+    loadJSON(STORAGE_KEYS.event, DEFAULT_CURRENT_EVENT)
+  );
   const [results, setResults] = useState(() => loadJSON(STORAGE_KEYS.results, DEFAULT_RESULTS));
   const [products, setProducts] = useState(() => loadJSON(STORAGE_KEYS.products, DEFAULT_PRODUCTS));
 
@@ -197,10 +199,7 @@ export default function App() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(
-        STORAGE_KEY_RUNNERS,
-        JSON.stringify(registeredRunners)
-      );
+      window.localStorage.setItem(STORAGE_KEY_RUNNERS, JSON.stringify(registeredRunners));
     } catch {
       // ignore storage quota errors
     }
@@ -217,12 +216,11 @@ export default function App() {
     }
   }, [merchOrders]);
 
-  // Segerakkan Supabase <-> localStorage semasa aplikasi dimuatkan
+  // Segerakkan Supabase <-> localStorage semasa aplikasi dimuatkan & apabila buka halaman Register/Admin
   useEffect(() => {
     let isCancelled = false;
 
     async function syncFromDatabase() {
-      // Rekod tempatan yang tersimpan (localStorage) untuk backfill
       const localRunners = loadInitialRunners();
       const localOrders = loadInitialMerchOrders();
 
@@ -232,7 +230,6 @@ export default function App() {
       ]);
       if (isCancelled) return;
 
-      // Supabase tidak dikonfigurasi / tiada akses → kekalkan data tempatan sahaja
       if (!dbOrders && !dbRunners) return;
 
       if (dbOrders && dbOrders.length > 0) {
@@ -267,9 +264,9 @@ export default function App() {
     return () => {
       isCancelled = true;
     };
-  }, []);
+  }, [page]);
 
-  // Handle Stripe return URLs (/payment-success or /payment-cancel)
+  // Handle Stripe return URLs (/payment-success or /payment-cancel) dengan Jana Bib Pusat (Supabase)
   useEffect(() => {
     if (didHandlePaymentReturn.current) return;
     const path = window.location.pathname;
@@ -280,72 +277,106 @@ export default function App() {
 
     const sessionId = new URLSearchParams(window.location.search).get('session_id') || '';
     const now = new Date();
-    const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+      now.getDate()
+    ).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(
+      now.getMinutes()
+    ).padStart(2, '0')}`;
 
-    if (isSuccess) {
-      const pendingRunner = takeJSON(CHECKOUT_KEYS.runner);
-      const pendingMerch = takeJSON(CHECKOUT_KEYS.merch);
-      let runnerInfo = null;
-      let orderInfo = null;
+    async function processStripeReturn() {
+      if (isSuccess) {
+        const pendingRunner = takeJSON(CHECKOUT_KEYS.runner);
+        const pendingMerch = takeJSON(CHECKOUT_KEYS.merch);
+        let runnerInfo = null;
+        let orderInfo = null;
 
-      if (pendingRunner) {
-        const bibCategory = resolveBibCategory(pendingRunner.icNumber);
-        const bib = generateBibNumber(registeredRunners, bibCategory);
-        const runner = {
-          bib,
-          bibCategory: bibCategory.label,
-          bibColor: bibCategory.color,
-          fullName: pendingRunner.fullName,
-          icNumber: pendingRunner.icNumber,
-          email: pendingRunner.email,
-          phone: pendingRunner.phone,
-          emergency: pendingRunner.emergency,
-          category: pendingRunner.category?.distance || '',
-          pkg: pendingRunner.pkg?.adminLabel || pendingRunner.pkg?.name || '',
-          size: pendingRunner.size,
-          amount: pendingRunner.totalAmount,
-          payment: 'Stripe Checkout',
-          fpxTxnId: sessionId || bib,
-          registeredAt: stamp,
-          kitCollected: false,
-          addOns: pendingRunner.addOns || [],
-        };
-        // eslint-disable-next-line react/set-state-in-effect
-        setRegisteredRunners((prev) => [runner, ...prev]);
-        // Automatik simpan pendaftaran ke Supabase
-        saveRegistrationDB(toRegistrationRecord(runner, 'Stripe Checkout'));
-        runnerInfo = runner;
+        if (pendingRunner) {
+          // 1. Tarik senarai peserta paling terkini terus daripada Supabase sebelum jana Bib
+          //    supaya 2 telefon berbeza tidak akan dapat nombor Bib yang sama!
+          let latestRunners = registeredRunners;
+          try {
+            const dbRunners = await fetchRegistrationsDB();
+            if (dbRunners && dbRunners.length > 0) {
+              latestRunners = mergeRecords(
+                dbRunners.map(normalizeDbRunner),
+                registeredRunners,
+                (r) => r.bib
+              );
+            }
+          } catch {
+            // fallback ke senarai sedia ada jika offline
+          }
+
+          // 2. Elak jana 2 Bib jika peserta refresh halaman /payment-success yang sama
+          const existingBySession = sessionId
+            ? latestRunners.find((r) => r.fpxTxnId === sessionId)
+            : null;
+
+          if (existingBySession) {
+            runnerInfo = existingBySession;
+          } else {
+            const bibCategory = resolveBibCategory(pendingRunner.icNumber, currentEvent.year);
+            const bib = generateBibNumber(latestRunners, bibCategory);
+
+            const runner = {
+              bib,
+              bibCategory: bibCategory.label,
+              bibColor: bibCategory.color,
+              fullName: pendingRunner.fullName,
+              icNumber: pendingRunner.icNumber,
+              email: pendingRunner.email,
+              phone: pendingRunner.phone,
+              emergency: pendingRunner.emergency,
+              category: pendingRunner.category?.distance || '',
+              pkg: pendingRunner.pkg?.adminLabel || pendingRunner.pkg?.name || '',
+              size: pendingRunner.size,
+              amount: pendingRunner.totalAmount,
+              payment: 'Stripe Checkout',
+              fpxTxnId: sessionId || bib,
+              registeredAt: stamp,
+              kitCollected: false,
+              addOns: pendingRunner.addOns || [],
+            };
+
+            setRegisteredRunners([runner, ...latestRunners]);
+            // Simpan terus ke Supabase supaya telefon lain terus nampak nombor Bib ini sudah diambil
+            await saveRegistrationDB(toRegistrationRecord(runner, 'Stripe Checkout'));
+            runnerInfo = runner;
+          }
+        }
+
+        if (pendingMerch) {
+          const order = {
+            orderRef: pendingMerch.orderRef,
+            receiptNo: `TXN-${(sessionId || String(Date.now())).slice(-6)}`,
+            fpxTxnId: sessionId || `CHK${Date.now().toString().slice(-8)}`,
+            paidAt: stamp,
+            bank: 'Stripe Checkout',
+            items: pendingMerch.items || [],
+            subtotal: pendingMerch.subtotal,
+            tax: pendingMerch.tax,
+            shipping: pendingMerch.shipping,
+            total: pendingMerch.total,
+            billing: pendingMerch.billing || {},
+            shipped: false,
+          };
+          setMerchOrders((prev) => [order, ...prev]);
+          await saveMerchOrderDB(order);
+          orderInfo = order;
+        }
+
+        setPaymentOutcome({ status: 'success', sessionId, runner: runnerInfo, order: orderInfo });
+      } else {
+        takeJSON(CHECKOUT_KEYS.runner);
+        takeJSON(CHECKOUT_KEYS.merch);
+        setPaymentOutcome({ status: 'cancel' });
       }
 
-      if (pendingMerch) {
-        const order = {
-          orderRef: pendingMerch.orderRef,
-          receiptNo: `TXN-${(sessionId || String(Date.now())).slice(-6)}`,
-          fpxTxnId: sessionId || `CHK${Date.now().toString().slice(-8)}`,
-          paidAt: stamp,
-          bank: 'Stripe Checkout',
-          items: pendingMerch.items || [],
-          subtotal: pendingMerch.subtotal,
-          tax: pendingMerch.tax,
-          shipping: pendingMerch.shipping,
-          total: pendingMerch.total,
-          billing: pendingMerch.billing || {},
-          shipped: false,
-        };
-        setMerchOrders((prev) => [order, ...prev]);
-        saveMerchOrderDB(order); // Automatik simpan ke Supabase
-        orderInfo = order;
-      }
-
-      setPaymentOutcome({ status: 'success', sessionId, runner: runnerInfo, order: orderInfo });
-    } else {
-      takeJSON(CHECKOUT_KEYS.runner);
-      takeJSON(CHECKOUT_KEYS.merch);
-      setPaymentOutcome({ status: 'cancel' });
+      window.history.replaceState({}, '', '/');
     }
 
-    window.history.replaceState({}, '', '/');
-  }, [registeredRunners]);
+    processStripeReturn();
+  }, [registeredRunners, currentEvent.year]);
 
   // Order merchandise dibayar: kemas kini state + simpan ke Supabase
   const handleMerchOrderPaid = (order) => {
@@ -695,7 +726,10 @@ export default function App() {
             rows: [
               { label: 'Assigned Race Bib', value: r.bib, highlight: true },
               { label: 'Runner Name', value: r.fullName },
-              { label: 'Category & Package', value: `${r.category} · ${r.pkg} Package (Size ${r.size})` },
+              {
+                label: 'Category & Package',
+                value: `${r.category} · ${r.pkg} Package (Size ${r.size})`,
+              },
             ],
           };
         }}
@@ -718,11 +752,22 @@ export default function App() {
           <span className="hamburger-bar" />
           <span className="hamburger-bar" />
         </button>
-        <a href="#top" className="mobile-brand" onClick={(e) => { e.preventDefault(); navigateTo('home'); }}>
+        <a
+          href="#top"
+          className="mobile-brand"
+          onClick={(e) => {
+            e.preventDefault();
+            navigateTo('home');
+          }}
+        >
           <img src="/logoferry.png" alt="Penang Ferry Logo" />
           <span>Penang Ferry International Run</span>
         </a>
-        <button type="button" className="btn btn-gold btn-sm" onClick={() => handleOpenRegistration()}>
+        <button
+          type="button"
+          className="btn btn-gold btn-sm"
+          onClick={() => handleOpenRegistration()}
+        >
           Register
         </button>
       </header>
@@ -736,11 +781,27 @@ export default function App() {
       {/* Side navigation */}
       <aside className={`side-nav ${menuOpen ? 'open' : ''}`} aria-label="Primary Navigation">
         <div className="side-nav-head">
-          <a href="#top" className="side-brand" onClick={(e) => { e.preventDefault(); navigateTo('home'); }}>
+          <a
+            href="#top"
+            className="side-brand"
+            onClick={(e) => {
+              e.preventDefault();
+              navigateTo('home');
+            }}
+          >
             <img src="/logoferry.png" alt="Penang Ferry Logo" />
-            <span>Penang Ferry<br />International Run</span>
+            <span>
+              Penang Ferry
+              <br />
+              International Run
+            </span>
           </a>
-          <button type="button" className="side-close" onClick={() => setMenuOpen(false)} aria-label="Close menu">
+          <button
+            type="button"
+            className="side-close"
+            onClick={() => setMenuOpen(false)}
+            aria-label="Close menu"
+          >
             ×
           </button>
         </div>
@@ -748,9 +809,23 @@ export default function App() {
         <nav className="side-nav-body">
           <ul className="side-links">
             <li>
-              <button type="button" className={`side-link ${page === 'home' ? 'active' : ''}`} onClick={() => navigateTo('home')}>Home</button>
+              <button
+                type="button"
+                className={`side-link ${page === 'home' ? 'active' : ''}`}
+                onClick={() => navigateTo('home')}
+              >
+                Home
+              </button>
             </li>
-            <li><button type="button" className={`side-link ${page === 'about' ? 'active' : ''}`} onClick={() => navigateTo('about')}>About</button></li>
+            <li>
+              <button
+                type="button"
+                className={`side-link ${page === 'about' ? 'active' : ''}`}
+                onClick={() => navigateTo('about')}
+              >
+                About
+              </button>
+            </li>
             <li className="side-group">
               <button
                 type="button"
@@ -761,16 +836,56 @@ export default function App() {
                 Run 2027 <span className="chev">▾</span>
               </button>
               <ul className={`side-sub ${runMenuOpen ? 'open' : ''}`}>
-                <li><button type="button" onClick={() => navigateTo('home', 'routes')}>Routes</button></li>
-                <li><button type="button" onClick={() => navigateTo('home', 'kit')}>Medals, Jerseys &amp; Sizing</button></li>
-                <li><button type="button" onClick={() => navigateTo('home', 'packages')}>Packages</button></li>
-                <li><button type="button" onClick={() => navigateTo('home', 'prizes')}>Prizes</button></li>
-                <li><button type="button" onClick={() => navigateTo('bib')}>Bib Collection</button></li>
-                <li><button type="button" onClick={() => navigateTo('visit')}>Parking &amp; Hotels</button></li>
+                <li>
+                  <button type="button" onClick={() => navigateTo('home', 'routes')}>
+                    Routes
+                  </button>
+                </li>
+                <li>
+                  <button type="button" onClick={() => navigateTo('home', 'kit')}>
+                    Medals, Jerseys &amp; Sizing
+                  </button>
+                </li>
+                <li>
+                  <button type="button" onClick={() => navigateTo('home', 'packages')}>
+                    Packages
+                  </button>
+                </li>
+                <li>
+                  <button type="button" onClick={() => navigateTo('home', 'prizes')}>
+                    Prizes
+                  </button>
+                </li>
+                <li>
+                  <button type="button" onClick={() => navigateTo('bib')}>
+                    Bib Collection
+                  </button>
+                </li>
+                <li>
+                  <button type="button" onClick={() => navigateTo('visit')}>
+                    Parking &amp; Hotels
+                  </button>
+                </li>
               </ul>
             </li>
-            <li><button type="button" className={`side-link ${page === 'merchandise' ? 'active' : ''}`} onClick={() => navigateTo('merchandise')}>Merchandise</button></li>
-            <li><button type="button" className={`side-link ${page === 'trackorder' ? 'active' : ''}`} onClick={() => navigateTo('trackorder')}>Track Order</button></li>
+            <li>
+              <button
+                type="button"
+                className={`side-link ${page === 'merchandise' ? 'active' : ''}`}
+                onClick={() => navigateTo('merchandise')}
+              >
+                Merchandise
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                className={`side-link ${page === 'trackorder' ? 'active' : ''}`}
+                onClick={() => navigateTo('trackorder')}
+              >
+                Track Order
+              </button>
+            </li>
             <li className="side-group">
               <button
                 type="button"
@@ -781,15 +896,31 @@ export default function App() {
                 Results <span className="chev">▾</span>
               </button>
               <ul className={`side-sub ${resultsMenuOpen ? 'open' : ''}`}>
-                <li><button type="button" onClick={() => navigateTo('results')}>2026</button></li>
+                <li>
+                  <button type="button" onClick={() => navigateTo('results')}>
+                    2026
+                  </button>
+                </li>
               </ul>
             </li>
-            <li><button type="button" className={`side-link ${page === 'admin' ? 'active' : ''}`} onClick={() => navigateTo('admin')}>Admin</button></li>
+            <li>
+              <button
+                type="button"
+                className={`side-link ${page === 'admin' ? 'active' : ''}`}
+                onClick={() => navigateTo('admin')}
+              >
+                Admin
+              </button>
+            </li>
           </ul>
         </nav>
 
         <div className="side-nav-foot">
-          <button type="button" className="btn btn-gold btn-full" onClick={() => handleOpenRegistration()}>
+          <button
+            type="button"
+            className="btn btn-gold btn-full"
+            onClick={() => handleOpenRegistration()}
+          >
             Register Now
           </button>
           <div className="side-social">
@@ -854,9 +985,7 @@ export default function App() {
         />
       )}
 
-      {page === 'visit' && (
-        <VisitPage onBackHome={() => navigateTo('home')} />
-      )}
+      {page === 'visit' && <VisitPage onBackHome={() => navigateTo('home')} />}
 
       {page === 'bib' && (
         <BibCollectionPage
@@ -892,11 +1021,17 @@ export default function App() {
                   <span>Run for Our Heritage.</span>
                 </h1>
                 <p className="hero-lead">
-                  Run the waterfront. Chase the sunrise. Take on 6 KM or 12 KM through George Town&apos;s living heritage — finish to a sculpted 3D Penang Ferry medal and a shot at RM 20,000+ in lucky draw prizes.
+                  Run the waterfront. Chase the sunrise. Take on 6 KM or 12 KM through George
+                  Town&apos;s living heritage — finish to a sculpted 3D Penang Ferry medal and a
+                  shot at RM 20,000+ in lucky draw prizes.
                 </p>
                 <CountdownTimer key={currentEvent.targetIso} event={currentEvent} />
                 <div className="hero-actions">
-                  <button type="button" className="btn btn-gold btn-lg" onClick={() => handleOpenRegistration()}>
+                  <button
+                    type="button"
+                    className="btn btn-gold btn-lg"
+                    onClick={() => handleOpenRegistration()}
+                  >
                     Register for {currentEvent.year}
                   </button>
                   <a href="#routes" className="btn btn-outline-light btn-lg">
@@ -908,7 +1043,9 @@ export default function App() {
               <div className="hero-merch-panel">
                 <div className="hero-merch-panel-head">
                   <span className="eyebrow-tag">Official Merchandise</span>
-                  <button type="button" onClick={() => navigateTo('merchandise')}>Explore All →</button>
+                  <button type="button" onClick={() => navigateTo('merchandise')}>
+                    Explore All →
+                  </button>
                 </div>
                 <button
                   type="button"
@@ -916,25 +1053,36 @@ export default function App() {
                   onClick={() => navigateTo('merchandise')}
                   aria-label="Featured Heritage Tee"
                 >
-                  <img src={featuredTee.images?.[0]} alt={featuredTee.name || 'Heritage Tee'} loading="lazy" />
+                  <img
+                    src={featuredTee.images?.[0]}
+                    alt={featuredTee.name || 'Heritage Tee'}
+                    loading="lazy"
+                  />
                 </button>
                 <div className="hero-merch-panel-info">
                   <strong>{featuredTee.name}</strong>
                   <span>RM {Number(featuredTee.price || 0).toFixed(2)}</span>
                 </div>
                 <div className="hero-merch-panel-thumbs">
-                  {products.filter((p) => p.id !== 'tee').slice(0, 3).map((product) => (
-                    <button
-                      type="button"
-                      key={product.id}
-                      onClick={() => navigateTo('merchandise')}
-                      title={product.name}
-                    >
-                      <img src={product.images?.[0]} alt={product.name} loading="lazy" />
-                    </button>
-                  ))}
+                  {products
+                    .filter((p) => p.id !== 'tee')
+                    .slice(0, 3)
+                    .map((product) => (
+                      <button
+                        type="button"
+                        key={product.id}
+                        onClick={() => navigateTo('merchandise')}
+                        title={product.name}
+                      >
+                        <img src={product.images?.[0]} alt={product.name} loading="lazy" />
+                      </button>
+                    ))}
                 </div>
-                <button type="button" className="btn btn-gold btn-full" onClick={() => navigateTo('merchandise')}>
+                <button
+                  type="button"
+                  className="btn btn-gold btn-full"
+                  onClick={() => navigateTo('merchandise')}
+                >
                   Shop Now
                 </button>
               </div>
@@ -943,10 +1091,22 @@ export default function App() {
 
           <section className="facts-strip">
             <div className="container facts-grid">
-              <div className="fact-item"><small>Race Day</small><strong>{currentEvent.dateLabel}</strong></div>
-              <div className="fact-item"><small>Start / Finish</small><strong>Penang Ferry Museum, Pengkalan Weld, George Town</strong></div>
-              <div className="fact-item"><small>Categories</small><strong>6 KM &amp; 12 KM</strong></div>
-              <div className="fact-item"><small>Kit Collection</small><strong>20–21 Aug 2027 · Ferry Museum</strong></div>
+              <div className="fact-item">
+                <small>Race Day</small>
+                <strong>{currentEvent.dateLabel}</strong>
+              </div>
+              <div className="fact-item">
+                <small>Start / Finish</small>
+                <strong>Penang Ferry Museum, Pengkalan Weld, George Town</strong>
+              </div>
+              <div className="fact-item">
+                <small>Categories</small>
+                <strong>6 KM &amp; 12 KM</strong>
+              </div>
+              <div className="fact-item">
+                <small>Kit Collection</small>
+                <strong>20–21 Aug 2027 · Ferry Museum</strong>
+              </div>
             </div>
           </section>
 
@@ -954,21 +1114,40 @@ export default function App() {
             <div className="container merch-sneak-grid">
               <div className="merch-sneak-copy">
                 <span className="eyebrow-tag">Official Merchandise</span>
-                <h2>Wear the <span>heritage</span>.</h2>
+                <h2>
+                  Wear the <span>heritage</span>.
+                </h2>
                 <p>Limited-edition tees, caps and collectibles — made for the run.</p>
-                <button type="button" className="btn btn-gold" onClick={() => navigateTo('merchandise')}>
+                <button
+                  type="button"
+                  className="btn btn-gold"
+                  onClick={() => navigateTo('merchandise')}
+                >
                   Explore Our Merchandise →
                 </button>
               </div>
               <div className="merch-sneak-media">
-                <button type="button" className="sneak-hero" onClick={() => navigateTo('merchandise')} aria-label="Explore merchandise">
+                <button
+                  type="button"
+                  className="sneak-hero"
+                  onClick={() => navigateTo('merchandise')}
+                  aria-label="Explore merchandise"
+                >
                   <img src="/tshirt5km.jpeg" alt="Official event tee" />
                 </button>
                 <div className="sneak-thumbs">
-                  <button type="button" onClick={() => navigateTo('merchandise')} aria-label="Explore merchandise">
+                  <button
+                    type="button"
+                    onClick={() => navigateTo('merchandise')}
+                    aria-label="Explore merchandise"
+                  >
                     <img src="/merch-cap.png" alt="Merchandise cap" />
                   </button>
-                  <button type="button" onClick={() => navigateTo('merchandise')} aria-label="Explore merchandise">
+                  <button
+                    type="button"
+                    onClick={() => navigateTo('merchandise')}
+                    aria-label="Explore merchandise"
+                  >
                     <img src="/merch-hoodie.png" alt="Merchandise hoodie" />
                   </button>
                 </div>
@@ -984,25 +1163,60 @@ export default function App() {
                   <h2>6 KM &amp; 12 KM Waterfront Routes</h2>
                 </div>
                 <div className="distance-switch">
-                  <button type="button" className="distance-arrow" aria-label="Previous distance" onClick={() => cycleDistance(-1)}>
+                  <button
+                    type="button"
+                    className="distance-arrow"
+                    aria-label="Previous distance"
+                    onClick={() => cycleDistance(-1)}
+                  >
                     ‹
                   </button>
                   <div className="tab-switch" role="tablist" aria-label="Select route distance">
                     {RACE_CATEGORIES.map((cat) => (
-                      <button key={cat.id} type="button" role="tab" aria-selected={activeDistanceTab === cat.id} className={`tab-btn ${activeDistanceTab === cat.id ? 'active' : ''}`} onClick={() => setActiveDistanceTab(cat.id)}>
+                      <button
+                        key={cat.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeDistanceTab === cat.id}
+                        className={`tab-btn ${activeDistanceTab === cat.id ? 'active' : ''}`}
+                        onClick={() => setActiveDistanceTab(cat.id)}
+                      >
                         {cat.distance} Route
                       </button>
                     ))}
                   </div>
-                  <button type="button" className="distance-arrow" aria-label="Next distance" onClick={() => cycleDistance(1)}>
+                  <button
+                    type="button"
+                    className="distance-arrow"
+                    aria-label="Next distance"
+                    onClick={() => cycleDistance(1)}
+                  >
                     ›
                   </button>
                 </div>
               </div>
               <div className="route-feature-grid">
                 <div className="route-image-frame" key={`img-${activeCategory.id}`}>
-                  <img src={activeCategory.routeImage} alt={`${activeCategory.distance} Official Route Map`} onClick={() => setLightbox({ src: activeCategory.routeImage, title: `${activeCategory.distance} Official Route Map — Penang Ferry International Run 2027` })}/>
-                  <button type="button" className="zoom-hint" onClick={() => setLightbox({ src: activeCategory.routeImage, title: `${activeCategory.distance} Official Route Map — Penang Ferry International Run 2027` })}>
+                  <img
+                    src={activeCategory.routeImage}
+                    alt={`${activeCategory.distance} Official Route Map`}
+                    onClick={() =>
+                      setLightbox({
+                        src: activeCategory.routeImage,
+                        title: `${activeCategory.distance} Official Route Map — Penang Ferry International Run 2027`,
+                      })
+                    }
+                  />
+                  <button
+                    type="button"
+                    className="zoom-hint"
+                    onClick={() =>
+                      setLightbox({
+                        src: activeCategory.routeImage,
+                        title: `${activeCategory.distance} Official Route Map — Penang Ferry International Run 2027`,
+                      })
+                    }
+                  >
                     Click map to enlarge
                   </button>
                 </div>
@@ -1014,23 +1228,44 @@ export default function App() {
                   <h3>{activeCategory.title}</h3>
                   <p className="route-summary">{activeCategory.routeSummary}</p>
                   <div className="route-meta-grid">
-                    <div><small>Flag-Off</small><strong>{activeCategory.flagOff}</strong></div>
-                    <div><small>Cut-Off Time</small><strong>{activeCategory.cutoff}</strong></div>
-                    <div><small>Eligibility</small><strong>{activeCategory.minAge}</strong></div>
+                    <div>
+                      <small>Flag-Off</small>
+                      <strong>{activeCategory.flagOff}</strong>
+                    </div>
+                    <div>
+                      <small>Cut-Off Time</small>
+                      <strong>{activeCategory.cutoff}</strong>
+                    </div>
+                    <div>
+                      <small>Eligibility</small>
+                      <strong>{activeCategory.minAge}</strong>
+                    </div>
                   </div>
                   <div className="landmarks-box">
                     <h4>Key Course Checkpoints</h4>
-                    <ol>{activeCategory.landmarks.map((lm) => (<li key={lm}>{lm}</li>))}</ol>
+                    <ol>
+                      {activeCategory.landmarks.map((lm) => (
+                        <li key={lm}>{lm}</li>
+                      ))}
+                    </ol>
                   </div>
-                  <ul className="check-list">{activeCategory.perks.map((perk) => (<li key={perk}>{perk}</li>))}</ul>
-                  <button type="button" className="btn btn-primary btn-full" onClick={() => handleOpenRegistration({ categoryId: activeCategory.id })}>
+                  <ul className="check-list">
+                    {activeCategory.perks.map((perk) => (
+                      <li key={perk}>{perk}</li>
+                    ))}
+                  </ul>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-full"
+                    onClick={() => handleOpenRegistration({ categoryId: activeCategory.id })}
+                  >
                     Register for {activeCategory.distance} ({activeCategory.title})
                   </button>
                 </div>
               </div>
             </div>
           </section>
-          
+
           <section id="kit" className="section section-tinted">
             <div className="container">
               <div className="section-head">
@@ -1038,7 +1273,9 @@ export default function App() {
                   <span className="eyebrow-tag">Runner Entitlements</span>
                   <h2>Finisher Medals, Event Jerseys &amp; Sizing</h2>
                 </div>
-                <p className="section-sub">Every runner gets a micro-dry jersey and a 3D ferry finisher medal.</p>
+                <p className="section-sub">
+                  Every runner gets a micro-dry jersey and a 3D ferry finisher medal.
+                </p>
               </div>
               <div className="kit-subsection">
                 <div className="subsection-title">
@@ -1047,12 +1284,43 @@ export default function App() {
                 </div>
                 <div className="media-two-col">
                   <article className="media-card">
-                    <div className="media-thumb" onClick={() => setLightbox({ src: '/medal5km.jpeg', title: '5 KM Silver-Tone Finisher Medal' })}><img src="/medal5km.jpeg" alt="5 KM Finisher Medal" /></div>
-                    <div className="media-card-body"><span className="pill-label">5 KM Medal</span><h4>Brushed Silver Penang Ferry Edition</h4><p>Classic ferry silhouette in raised silver, with the museum crest on the reverse.</p></div>
+                    <div
+                      className="media-thumb"
+                      onClick={() =>
+                        setLightbox({
+                          src: '/medal5km.jpeg',
+                          title: '5 KM Silver-Tone Finisher Medal',
+                        })
+                      }
+                    >
+                      <img src="/medal5km.jpeg" alt="5 KM Finisher Medal" />
+                    </div>
+                    <div className="media-card-body">
+                      <span className="pill-label">5 KM Medal</span>
+                      <h4>Brushed Silver Penang Ferry Edition</h4>
+                      <p>
+                        Classic ferry silhouette in raised silver, with the museum crest on the
+                        reverse.
+                      </p>
+                    </div>
                   </article>
                   <article className="media-card">
-                    <div className="media-thumb" onClick={() => setLightbox({ src: '/medal10km.jpeg', title: '10 KM Gold-Tone Finisher Medal' })}><img src="/medal10km.jpeg" alt="10 KM Finisher Medal" /></div>
-                    <div className="media-card-body"><span className="pill-label gold">10 KM Medal</span><h4>Antique Gold Penang Ferry Edition</h4><p>Antique-gold plating over navy waves for the 10 KM course.</p></div>
+                    <div
+                      className="media-thumb"
+                      onClick={() =>
+                        setLightbox({
+                          src: '/medal10km.jpeg',
+                          title: '10 KM Gold-Tone Finisher Medal',
+                        })
+                      }
+                    >
+                      <img src="/medal10km.jpeg" alt="10 KM Finisher Medal" />
+                    </div>
+                    <div className="media-card-body">
+                      <span className="pill-label gold">10 KM Medal</span>
+                      <h4>Antique Gold Penang Ferry Edition</h4>
+                      <p>Antique-gold plating over navy waves for the 10 KM course.</p>
+                    </div>
                   </article>
                 </div>
               </div>
@@ -1063,12 +1331,40 @@ export default function App() {
                 </div>
                 <div className="media-two-col">
                   <article className="media-card">
-                    <div className="media-thumb" onClick={() => setLightbox({ src: '/tshirt5km.jpeg', title: '5 KM Event Jersey — Yellow & Crimson Edition' })}><img src="/tshirt5km.jpeg" alt="5 KM Event Jersey" /></div>
-                    <div className="media-card-body"><span className="pill-label">5 KM Jersey</span><h4>Ferry Signal Yellow Micro-Dry Tee</h4><p>Vibrant yellow with navy accents and a ferry chest emblem.</p></div>
+                    <div
+                      className="media-thumb"
+                      onClick={() =>
+                        setLightbox({
+                          src: '/tshirt5km.jpeg',
+                          title: '5 KM Event Jersey — Yellow & Crimson Edition',
+                        })
+                      }
+                    >
+                      <img src="/tshirt5km.jpeg" alt="5 KM Event Jersey" />
+                    </div>
+                    <div className="media-card-body">
+                      <span className="pill-label">5 KM Jersey</span>
+                      <h4>Ferry Signal Yellow Micro-Dry Tee</h4>
+                      <p>Vibrant yellow with navy accents and a ferry chest emblem.</p>
+                    </div>
                   </article>
                   <article className="media-card">
-                    <div className="media-thumb" onClick={() => setLightbox({ src: '/tshirt10km.jpeg', title: '10 KM Event Jersey — Charcoal & Gold Edition' })}><img src="/tshirt10km.jpeg" alt="10 KM Event Jersey" /></div>
-                    <div className="media-card-body"><span className="pill-label gold">10 KM Jersey</span><h4>Harbour Charcoal Performance Tee</h4><p>Charcoal jersey with gold accents for high-tempo 10 KM pacing.</p></div>
+                    <div
+                      className="media-thumb"
+                      onClick={() =>
+                        setLightbox({
+                          src: '/tshirt10km.jpeg',
+                          title: '10 KM Event Jersey — Charcoal & Gold Edition',
+                        })
+                      }
+                    >
+                      <img src="/tshirt10km.jpeg" alt="10 KM Event Jersey" />
+                    </div>
+                    <div className="media-card-body">
+                      <span className="pill-label gold">10 KM Jersey</span>
+                      <h4>Harbour Charcoal Performance Tee</h4>
+                      <p>Charcoal jersey with gold accents for high-tempo 10 KM pacing.</p>
+                    </div>
                   </article>
                 </div>
               </div>
@@ -1078,13 +1374,70 @@ export default function App() {
                     <h3>Jersey Size Measurement Guide (3XS – 7XL)</h3>
                     <p>13 unisex sizes, 3XS–7XL. Sizes cannot be changed after registration.</p>
                   </div>
-                  <div className="size-guide-actions"><button type="button" className="btn btn-outline-dark btn-sm" onClick={() => setShowSizeTable((prev) => !prev)}>{showSizeTable ? 'Hide Measurement Table' : 'View Measurement Table'}</button></div>
+                  <div className="size-guide-actions">
+                    <button
+                      type="button"
+                      className="btn btn-outline-dark btn-sm"
+                      onClick={() => setShowSizeTable((prev) => !prev)}
+                    >
+                      {showSizeTable ? 'Hide Measurement Table' : 'View Measurement Table'}
+                    </button>
+                  </div>
                 </div>
                 <div className="size-posters-row">
-                  <figure className="size-poster-item" onClick={() => setLightbox({ src: '/size5km.png', title: '5 KM Event Jersey & Official Size Chart' })}><img src="/size5km.png" alt="5 KM Jersey Size Chart" /><figcaption>5 KM Jersey &amp; Size Chart (Click to enlarge)</figcaption></figure>
-                  <figure className="size-poster-item" onClick={() => setLightbox({ src: '/size10km.png', title: '10 KM Event Jersey & Official Size Chart' })}><img src="/size10km.png" alt="10 KM Jersey Size Chart" /><figcaption>10 KM Jersey &amp; Size Chart (Click to enlarge)</figcaption></figure>
+                  <figure
+                    className="size-poster-item"
+                    onClick={() =>
+                      setLightbox({
+                        src: '/size5km.png',
+                        title: '5 KM Event Jersey & Official Size Chart',
+                      })
+                    }
+                  >
+                    <img src="/size5km.png" alt="5 KM Jersey Size Chart" />
+                    <figcaption>5 KM Jersey &amp; Size Chart (Click to enlarge)</figcaption>
+                  </figure>
+                  <figure
+                    className="size-poster-item"
+                    onClick={() =>
+                      setLightbox({
+                        src: '/size10km.png',
+                        title: '10 KM Event Jersey & Official Size Chart',
+                      })
+                    }
+                  >
+                    <img src="/size10km.png" alt="10 KM Jersey Size Chart" />
+                    <figcaption>10 KM Jersey &amp; Size Chart (Click to enlarge)</figcaption>
+                  </figure>
                 </div>
-                {showSizeTable && <div className="size-table-wrap"><table className="size-table"><thead><tr><th>Size</th><th>Chest</th><th>Length</th><th>Shoulder</th><th>Sleeve</th></tr></thead><tbody>{JERSEY_SIZES.map((row) => (<tr key={row.size}><td><strong>{row.size}</strong></td><td>{row.chest}</td><td>{row.length}</td><td>{row.shoulder}</td><td>{row.sleeve}</td></tr>))}</tbody></table></div>}
+                {showSizeTable && (
+                  <div className="size-table-wrap">
+                    <table className="size-table">
+                      <thead>
+                        <tr>
+                          <th>Size</th>
+                          <th>Chest</th>
+                          <th>Length</th>
+                          <th>Shoulder</th>
+                          <th>Sleeve</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {JERSEY_SIZES.map((row) => (
+                          <tr key={row.size}>
+                            <td>
+                              <strong>{row.size}</strong>
+                            </td>
+                            <td>{row.chest}</td>
+                            <td>{row.length}</td>
+                            <td>{row.shoulder}</td>
+                            <td>{row.sleeve}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
             </div>
           </section>
@@ -1126,15 +1479,31 @@ export default function App() {
                           </div>
                         </div>
                       )}
-                      <ul className="check-list">{pkg.inclusions.map((item) => (<li key={item}>{item}</li>))}</ul>
+                      <ul className="check-list">
+                        {pkg.inclusions.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
                     </div>
-                    <button type="button" className={pkg.id === 'vip' ? 'btn btn-gold btn-full' : pkg.id === 'elite' ? 'btn btn-primary btn-full' : 'btn btn-outline-dark btn-full'} onClick={() => handleOpenRegistration({ packageId: pkg.id })}>
+                    <button
+                      type="button"
+                      className={
+                        pkg.id === 'vip'
+                          ? 'btn btn-gold btn-full'
+                          : pkg.id === 'elite'
+                          ? 'btn btn-primary btn-full'
+                          : 'btn btn-outline-dark btn-full'
+                      }
+                      onClick={() => handleOpenRegistration({ packageId: pkg.id })}
+                    >
                       Choose {pkg.name} Package
                     </button>
                   </article>
                 ))}
               </div>
-              <PackageComparison onSelectPackage={(packageId) => handleOpenRegistration({ packageId })} />
+              <PackageComparison
+                onSelectPackage={(packageId) => handleOpenRegistration({ packageId })}
+              />
             </div>
           </section>
 
@@ -1145,23 +1514,61 @@ export default function App() {
                   <span className="eyebrow-tag">Rewards &amp; Giveaways</span>
                   <h2>Podium Cash Prizes &amp; Lucky Draw</h2>
                 </div>
-                <p className="section-sub">Cash &amp; trophies across 8 divisions, plus a RM 20,000+ lucky draw.</p>
+                <p className="section-sub">
+                  Cash &amp; trophies across 8 divisions, plus a RM 20,000+ lucky draw.
+                </p>
               </div>
               <div className="prizes-split">
                 <article className="poster-info-card">
-                  <div className="poster-frame" onClick={() => setLightbox({ src: '/prize.jpeg', title: 'Official Podium Prize Chart (5 KM & 10 KM)' })}><img src="/prize.jpeg" alt="Podium Prize Poster" /></div>
+                  <div
+                    className="poster-frame"
+                    onClick={() =>
+                      setLightbox({
+                        src: '/prize.jpeg',
+                        title: 'Official Podium Prize Chart (5 KM & 10 KM)',
+                      })
+                    }
+                  >
+                    <img src="/prize.jpeg" alt="Podium Prize Poster" />
+                  </div>
                   <div className="poster-info-body">
                     <h3>Podium Cash &amp; Trophy Categories</h3>
                     <p>Top 5 win trophies; the top 3 also win cash in every division.</p>
-                    {PODIUM_PRIZES.map((p) => (<div key={p.group} className="prize-group-box"><strong>{p.group}</strong><small>{p.detail}</small><div className="prize-payout">{p.payout}</div></div>))}
+                    {PODIUM_PRIZES.map((p) => (
+                      <div key={p.group} className="prize-group-box">
+                        <strong>{p.group}</strong>
+                        <small>{p.detail}</small>
+                        <div className="prize-payout">{p.payout}</div>
+                      </div>
+                    ))}
                   </div>
                 </article>
                 <article className="poster-info-card">
-                  <div className="poster-frame" onClick={() => setLightbox({ src: '/luckydraw.jpeg', title: 'Lucky Draw Gifts — Worth More Than RM 20,000' })}><img src="/luckydraw.jpeg" alt="Lucky Draw Gifts Poster" /></div>
+                  <div
+                    className="poster-frame"
+                    onClick={() =>
+                      setLightbox({
+                        src: '/luckydraw.jpeg',
+                        title: 'Lucky Draw Gifts — Worth More Than RM 20,000',
+                      })
+                    }
+                  >
+                    <img src="/luckydraw.jpeg" alt="Lucky Draw Gifts Poster" />
+                  </div>
                   <div className="poster-info-body">
-                    <div className="lucky-title-row"><h3>Grand Lucky Draw Gifts</h3><span className="pill-label gold">Worth &gt; RM 20K</span></div>
+                    <div className="lucky-title-row">
+                      <h3>Grand Lucky Draw Gifts</h3>
+                      <span className="pill-label gold">Worth &gt; RM 20K</span>
+                    </div>
                     <p>Every bib enters the lucky draw at the finish.</p>
-                    <ol className="lucky-list">{LUCKY_DRAW_PRIZES.map((prize) => (<li key={prize.rank}><span className="lucky-rank">{prize.rank}</span><strong>{prize.item}</strong></li>))}</ol>
+                    <ol className="lucky-list">
+                      {LUCKY_DRAW_PRIZES.map((prize) => (
+                        <li key={prize.rank}>
+                          <span className="lucky-rank">{prize.rank}</span>
+                          <strong>{prize.item}</strong>
+                        </li>
+                      ))}
+                    </ol>
                   </div>
                 </article>
               </div>
@@ -1171,25 +1578,60 @@ export default function App() {
           <section id="collection" className="section section-light">
             <div className="container">
               <div className="collection-grid">
-                <div className="collection-poster-wrap" onClick={() => setLightbox({ src: KIT_COLLECTION_INFO.image, title: 'Race Kit Collection Schedule & Policies' })}>
+                <div
+                  className="collection-poster-wrap"
+                  onClick={() =>
+                    setLightbox({
+                      src: KIT_COLLECTION_INFO.image,
+                      title: 'Race Kit Collection Schedule & Policies',
+                    })
+                  }
+                >
                   <img src={KIT_COLLECTION_INFO.image} alt="Race Kit Collection Details" />
                 </div>
                 <div className="collection-details">
                   <span className="eyebrow-tag">Pre-Race Briefing</span>
                   <h2>Race Kit Collection</h2>
-                  <p className="collection-lead">Collect your jersey, bib and kit one day before race day at the Ferry Museum.</p>
+                  <p className="collection-lead">
+                    Collect your jersey, bib and kit one day before race day at the Ferry Museum.
+                  </p>
                   <div className="collection-facts">
-                    <div><small>Venue</small><strong>{KIT_COLLECTION_INFO.venue}</strong></div>
-                    <div><small>Date</small><strong>{KIT_COLLECTION_INFO.date}</strong></div>
-                    <div><small>Time</small><strong>{KIT_COLLECTION_INFO.time}</strong></div>
+                    <div>
+                      <small>Venue</small>
+                      <strong>{KIT_COLLECTION_INFO.venue}</strong>
+                    </div>
+                    <div>
+                      <small>Date</small>
+                      <strong>{KIT_COLLECTION_INFO.date}</strong>
+                    </div>
+                    <div>
+                      <small>Time</small>
+                      <strong>{KIT_COLLECTION_INFO.time}</strong>
+                    </div>
                   </div>
                   <div className="policies-box">
                     <h4>Collection Policies</h4>
-                    <ol>{KIT_COLLECTION_INFO.policies.map((rule) => (<li key={rule}>{rule}</li>))}</ol>
+                    <ol>
+                      {KIT_COLLECTION_INFO.policies.map((rule) => (
+                        <li key={rule}>{rule}</li>
+                      ))}
+                    </ol>
                   </div>
                   <div className="collection-cta-row">
-                    <button type="button" className="btn btn-primary" onClick={() => handleOpenRegistration()}>Register &amp; Reserve Kit</button>
-                    <button type="button" className="btn btn-outline-dark" onClick={() => navigateTo('admin')}>Admin Kit Check-In Portal</button>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => handleOpenRegistration()}
+                    >
+                      Register &amp; Reserve Kit
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline-dark"
+                      onClick={() => navigateTo('admin')}
+                    >
+                      Admin Kit Check-In Portal
+                    </button>
                   </div>
                 </div>
               </div>
@@ -1220,38 +1662,87 @@ export default function App() {
           <div className="footer-col">
             <h4>Explore</h4>
             <ul className="footer-nav">
-              <li><button type="button" onClick={() => navigateTo('home', 'routes')}>Routes</button></li>
-              <li><button type="button" onClick={() => navigateTo('home', 'packages')}>Packages</button></li>
-              <li><button type="button" onClick={() => navigateTo('merchandise')}>Merchandise</button></li>
-              <li><button type="button" onClick={() => navigateTo('trackorder')}>Track Order</button></li>
-              <li><button type="button" onClick={() => navigateTo('results')}>Results</button></li>
-              <li><button type="button" onClick={() => navigateTo('about')}>About</button></li>
-              <li><button type="button" onClick={() => navigateTo('visit')}>Parking &amp; Hotels</button></li>
+              <li>
+                <button type="button" onClick={() => navigateTo('home', 'routes')}>
+                  Routes
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => navigateTo('home', 'packages')}>
+                  Packages
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => navigateTo('merchandise')}>
+                  Merchandise
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => navigateTo('trackorder')}>
+                  Track Order
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => navigateTo('results')}>
+                  Results
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => navigateTo('about')}>
+                  About
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => navigateTo('visit')}>
+                  Parking &amp; Hotels
+                </button>
+              </li>
             </ul>
           </div>
 
           <div className="footer-col">
             <h4>Contact</h4>
             <address className="footer-address">{CONTACT_INFO.address}</address>
-            <p><a href={`mailto:${CONTACT_INFO.email}`}>{CONTACT_INFO.email}</a></p>
-            <p><a href={`tel:${CONTACT_INFO.phone.replace(/\s/g, '')}`}>{CONTACT_INFO.phone}</a></p>
+            <p>
+              <a href={`mailto:${CONTACT_INFO.email}`}>{CONTACT_INFO.email}</a>
+            </p>
+            <p>
+              <a href={`tel:${CONTACT_INFO.phone.replace(/\s/g, '')}`}>{CONTACT_INFO.phone}</a>
+            </p>
           </div>
         </div>
         <div className="footer-bottom">
           <div className="container footer-bottom-inner">
-            <span>© {currentEvent.year} {currentEvent.organizer}. All rights reserved.</span>
-            <button type="button" onClick={() => navigateTo('admin')}>Organizer Admin</button>
+            <span>
+              © {currentEvent.year} {currentEvent.organizer}. All rights reserved.
+            </span>
+            <button type="button" onClick={() => navigateTo('admin')}>
+              Organizer Admin
+            </button>
           </div>
         </div>
       </footer>
 
       {/* Image Lightbox Modal */}
       {lightbox && (
-        <div className="lightbox-backdrop" role="dialog" aria-modal="true" aria-label={lightbox.title} onClick={() => setLightbox(null)}>
+        <div
+          className="lightbox-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightbox.title}
+          onClick={() => setLightbox(null)}
+        >
           <div className="lightbox-dialog" onClick={(e) => e.stopPropagation()}>
             <div className="lightbox-head">
               <strong>{lightbox.title}</strong>
-              <button type="button" className="modal-close" onClick={() => setLightbox(null)} aria-label="Close image preview">×</button>
+              <button
+                type="button"
+                className="modal-close"
+                onClick={() => setLightbox(null)}
+                aria-label="Close image preview"
+              >
+                ×
+              </button>
             </div>
             <img src={lightbox.src} alt={lightbox.title} />
           </div>
