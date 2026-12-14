@@ -10,32 +10,26 @@ const VIP_TABS = [
 
 const HIGHLIGHTS = [
   {
-    icon: '🚢',
     title: 'Run Both Routes',
     text: 'Both the 6 KM and 12 KM entries are included — one weekend, two medals, zero compromises.',
   },
   {
-    icon: '🧳',
     title: 'Everything From Elite',
     text: 'All exclusive merchandise items, the Elite running tee, premium trolley bag and 10+ sponsor goodies.',
   },
   {
-    icon: '👕',
     title: 'VIP Special Design Tee',
     text: 'A limited-edition VIP tee design that is never sold publicly — only 50 made for the 2027 edition.',
   },
   {
-    icon: '🍳',
     title: 'Private Breakfast Lounge',
     text: 'Relax before flag-off at the ferry rooftop or the VIP tent with a private breakfast spread.',
   },
   {
-    icon: '🏛️',
     title: 'Name at the Museum',
     text: 'Your name is elegantly engraved on a display plate at the Penang Ferry Museum — permanently.',
   },
   {
-    icon: '⚡',
     title: 'Priority Treatment',
     text: 'Priority race kit collection and a dedicated VIP runner support line throughout the weekend.',
   },
@@ -72,61 +66,67 @@ export default function VipPage({ currentEvent, onBackHome, onRegister }) {
   const plateName = engraveName.trim() || 'YOUR NAME';
   const eventYear = currentEvent?.year || '2027';
 
+  // Kesan cahaya mengikut kursor pada kad
+  const handleGlow = (e) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--x', `${e.clientX - box.left}px`);
+    e.currentTarget.style.setProperty('--y', `${e.clientY - box.top}px`);
+  };
+
+  const stats = [
+    { value: '50', label: 'VIP slots' },
+    { value: '2', label: 'Routes, 6 + 12 KM' },
+    { value: `${vip.inclusions.length}+`, label: 'Inclusions' },
+    { value: '1', label: 'Museum name plate' },
+  ];
+
   return (
-    <div className="vip-page">
-      <div className="page-header-strip vip-header">
-        <div className="container page-header-inner">
+    <div className="vp">
+      <div className="container vp-wrap">
+        <button type="button" className="vp-back" onClick={onBackHome}>
+          ← Back to Event Overview
+        </button>
+
+        <header className="vp-hero">
           <div>
-            <button type="button" className="back-pill" onClick={onBackHome}>
-              ← Back to Event Overview
-            </button>
-            <span className="pill-label gold">VIP Runner · Limited to 50 pax</span>
-            <h1>VIP Runner Experience</h1>
+            <span className="vp-tag">VIP Runner · Limited to 50 pax</span>
+            <h1>
+              VIP Runner <em>Experience</em>
+            </h1>
             <p>
               The ultimate Penang Ferry heritage experience — both routes, every exclusive merch item,
               a private breakfast lounge, and your name permanently engraved at the museum.
             </p>
           </div>
-          <div className="total-summary-chip">
+          <div className="vp-price">
             <small>VIP Entry · Both Distances</small>
-            <strong>RM {vip.fixedPrice}</strong>
-            <span>6 KM + 12 KM · All-inclusive</span>
+            <strong>
+              <span>RM</span>
+              {vip.fixedPrice}
+            </strong>
+            <button type="button" className="vp-btn" onClick={onRegister}>
+              Register VIP
+            </button>
           </div>
-        </div>
-      </div>
+        </header>
 
-      <div className="container vip-body">
-        <div className="vip-stats">
-          <div className="stat-card">
-            <small>VIP Slots</small>
-            <strong>50</strong>
-            <span>Strictly limited edition</span>
-          </div>
-          <div className="stat-card">
-            <small>Routes Included</small>
-            <strong>2</strong>
-            <span>6 KM + 12 KM entries</span>
-          </div>
-          <div className="stat-card">
-            <small>Inclusions</small>
-            <strong>{vip.inclusions.length}+</strong>
-            <span>Merch, lounge &amp; legacy</span>
-          </div>
-          <div className="stat-card">
-            <small>Museum Plate</small>
-            <strong>1</strong>
-            <span>Your name, permanently</span>
-          </div>
-        </div>
+        <dl className="vp-stats">
+          {stats.map((stat) => (
+            <div key={stat.label}>
+              <dt>{stat.label}</dt>
+              <dd>{stat.value}</dd>
+            </div>
+          ))}
+        </dl>
 
-        <div className="vip-tabs" role="tablist" aria-label="VIP experience sections">
+        <div className="vp-tabs" role="tablist" aria-label="VIP experience sections">
           {VIP_TABS.map((tabItem) => (
             <button
               key={tabItem.id}
               type="button"
               role="tab"
               aria-selected={activeTab === tabItem.id}
-              className={`vip-tab ${activeTab === tabItem.id ? 'active' : ''}`}
+              className={activeTab === tabItem.id ? 'active' : ''}
               onClick={() => setActiveTab(tabItem.id)}
             >
               {tabItem.label}
@@ -134,95 +134,87 @@ export default function VipPage({ currentEvent, onBackHome, onRegister }) {
           ))}
         </div>
 
-        {activeTab === 'experience' && (
-          <div className="vip-panel">
-            <div className="vip-highlight-grid">
-              {HIGHLIGHTS.map((item) => (
-                <article className="vip-highlight" key={item.title}>
-                  <span className="vip-highlight-icon" aria-hidden="true">
-                    {item.icon}
+        <div className="vp-panel" key={activeTab}>
+          {activeTab === 'experience' && (
+            <div className="vp-grid">
+              {HIGHLIGHTS.map((item, index) => (
+                <article className="vp-card" key={item.title} onMouseMove={handleGlow}>
+                  <span className="vp-num" aria-hidden="true">
+                    {String(index + 1).padStart(2, '0')}
                   </span>
                   <h3>{item.title}</h3>
                   <p>{item.text}</p>
                 </article>
               ))}
             </div>
-          </div>
-        )}
-        {activeTab === 'inclusions' && (
-          <div className="vip-panel">
-            <h3 className="vip-panel-title">Everything Included in the VIP Package</h3>
-            <ul className="vip-inclusions">
-              {vip.inclusions.map((item) => (
-                <li key={item}>
-                  <span className="vip-check" aria-hidden="true">
-                    ✓
-                  </span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+          )}
 
-        {activeTab === 'legacy' && (
-          <div className="vip-panel vip-legacy">
-            <h3 className="vip-panel-title">Leave Your Name at the Penang Ferry Museum</h3>
-            <p>
-              Every VIP Runner becomes part of the museum collection. Your name is engraved on a display
-              plate that stays at the Penang Ferry Museum — a lasting contribution to preserving the
-              heritage of the ferry that carried Penang for generations.
-            </p>
-            <div className="vip-engrave">
-              <label htmlFor="vipEngraveName">Preview your engraved name plate</label>
-              <input
-                id="vipEngraveName"
-                type="text"
-                maxLength={28}
-                value={engraveName}
-                onChange={(e) => setEngraveName(e.target.value)}
-                placeholder="Type your full name"
-              />
-              <div className="vip-plate">
-                <span className="vip-plate-label">Penang Ferry Museum · VIP Wall</span>
+          {activeTab === 'inclusions' && (
+            <>
+              <h2>Everything Included in the VIP Package</h2>
+              <ul className="vp-list">
+                {vip.inclusions.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </>
+          )}
+
+          {activeTab === 'legacy' && (
+            <div className="vp-legacy">
+              <div>
+                <h2>Leave Your Name at the Penang Ferry Museum</h2>
+                <p>
+                  Every VIP Runner becomes part of the museum collection. Your name is engraved on a
+                  display plate that stays at the Penang Ferry Museum — a lasting contribution to
+                  preserving the heritage of the ferry that carried Penang for generations.
+                </p>
+                <label htmlFor="vipEngraveName">Preview your engraved name plate</label>
+                <input
+                  id="vipEngraveName"
+                  type="text"
+                  maxLength={28}
+                  value={engraveName}
+                  onChange={(e) => setEngraveName(e.target.value)}
+                  placeholder="Type your full name"
+                />
+              </div>
+              <div className="vp-plate">
+                <span>Penang Ferry Museum · VIP Wall</span>
                 <strong>{plateName}</strong>
-                <span className="vip-plate-year">
-                  {eventYear} · VIP Runner · Limited Edition
-                </span>
+                <span>{eventYear} · VIP Runner · Limited Edition</span>
               </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {activeTab === 'faq' && (
-          <div className="vip-panel vip-faq">
-            {FAQ_ITEMS.map((item, index) => {
-              const isOpen = openFaq === index;
-              return (
-                <div className={`vip-faq-item ${isOpen ? 'open' : ''}`} key={item.q}>
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenFaq(isOpen ? -1 : index)}
-                  >
-                    <span>{item.q}</span>
-                    <span className="vip-faq-plus" aria-hidden="true">
-                      {isOpen ? '−' : '+'}
-                    </span>
-                  </button>
-                  {isOpen && <p>{item.a}</p>}
-                </div>
-              );
-            })}
-          </div>
-        )}
+          {activeTab === 'faq' && (
+            <div className="vp-faq">
+              {FAQ_ITEMS.map((item, index) => {
+                const isOpen = openFaq === index;
+                return (
+                  <div className={isOpen ? 'open' : ''} key={item.q}>
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenFaq(isOpen ? -1 : index)}
+                    >
+                      <span>{item.q}</span>
+                      <span aria-hidden="true">{isOpen ? '−' : '+'}</span>
+                    </button>
+                    {isOpen && <p>{item.a}</p>}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
 
-        <div className="vip-cta">
+        <div className="vp-cta">
           <div>
-            <h3>Ready to run as a VIP?</h3>
+            <h2>Ready to run as a VIP?</h2>
             <p>Only 50 slots for the {eventYear} edition. Secure your place before it closes.</p>
           </div>
-          <button type="button" className="btn btn-gold btn-lg" onClick={onRegister}>
+          <button type="button" className="vp-btn" onClick={onRegister}>
             Register VIP — RM {vip.fixedPrice}
           </button>
         </div>
