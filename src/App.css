@@ -6071,3 +6071,94 @@ h4 {
   color: var(--ferry-gold);
 }
 
+
+/* =========================================================
+   HER0 — LITERAL HALF GREEN / HALF YELLOW
+   ========================================================= */
+.hero-slideshow,
+.hero-overlay {
+  display: none !important;
+}
+
+@media (min-width: 901px) {
+  .hero-section {
+    background: linear-gradient(90deg, #0B6B43 0%, #0B6B43 50%, #FFD400 50%, #FFD400 100%) !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero-section {
+    background: #0B6B43 !important;
+  }
+}
+
+/* Text on the green half = white (no yellow text on green) */
+.hero-copy h1,
+.hero-copy h1 span {
+  color: #FFFFFF;
+}
+
+.hero-kicker {
+  color: #EAF7EC;
+}
+
+.hero-lead {
+  color: #EAF7EC;
+}
+
+.hero-kicker,
+.hero-lead {
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.countdown-panel {
+  background: rgba(0, 0, 0, 0.25);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.countdown-meta,
+.countdown-meta span:first-child,
+.countdown-num {
+  color: #FFFFFF;
+}
+
+.countdown-unit {
+  color: #EAF7EC;
+}
+
+.hero-actions .btn-outline-light {
+  border-color: rgba(255, 255, 255, 0.5);
+  color: #FFFFFF;
+}
+
+/* Merchandise card on the yellow half = white card with dark-green text */
+.hero-merch-panel {
+  background: #FFFFFF;
+  border-color: rgba(7, 53, 31, 0.12);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.16);
+}
+
+.hero-merch-panel-head .eyebrow-tag {
+  color: #A87900;
+}
+
+.hero-merch-panel-head button {
+  color: #07351F;
+}
+
+.hero-merch-panel-head button:hover {
+  color: #0B6B43;
+}
+
+.hero-merch-panel-info strong {
+  color: #07351F;
+}
+
+.hero-merch-panel-info span {
+  color: #A87900;
+}
+
+.hero-merch-panel-thumbs button {
+  border-color: rgba(7, 53, 31, 0.15);
+}
+
