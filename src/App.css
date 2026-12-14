@@ -29,8 +29,8 @@
   --hull-border: #1E7A50;
   --ferry-gold: var(--brand-gold);
   --ferry-gold-hover: #E6BE00;
-  --ferry-gold-soft: #FFF6B0;
-  --ferry-ochre: #A87900;
+  --ferry-gold-soft: #DCF3E4;
+  --ferry-ochre: #0B6B43;
 
   /* Accent tints */
   --accent-blue: #0E7A4B;
@@ -38,13 +38,13 @@
   --accent-green: #16A34A;
   --accent-purple: #0B6B43;
   --tint-blue: #EAF7EC;
-  --tint-gold: #FFF6B0;
+  --tint-gold: #DCF3E4;
   --tint-mint: #EAF7EC;
 
   /* Surfaces */
   --bg-white: #FFFFFF;
-  --bg-muted: #FAF8E6;
-  --border-subtle: #E7E6CF;
+  --bg-muted: #EFF7F1;
+  --border-subtle: #D6E9DB;
   --text-main: #07351F;
   --text-body: #2C4A3A;
   --text-soft: #68796E;
@@ -198,7 +198,7 @@ h4 {
   background: var(--ferry-gold);
   color: var(--brand-navy-deep);
   border-color: var(--ferry-gold);
-  box-shadow: 0 4px 14px rgba(194, 154, 61, 0.35);
+  box-shadow: 0 4px 14px rgba(11, 107, 67, 0.30);
 }
 
 .btn-gold:hover {
@@ -1062,7 +1062,7 @@ h4 {
 }
 
 .package-vip {
-  background: linear-gradient(160deg, #141414 0%, #000000 60%, #2A2416 100%);
+  background: linear-gradient(160deg, #141414 0%, #000000 60%, #0B3D2E 100%);
   color: #FFFFFF;
   border-color: #333333;
   border-top: 4px solid var(--ferry-gold);
@@ -1116,7 +1116,7 @@ h4 {
 }
 
 .package-elite .package-price {
-  color: #8A6D1F;
+  color: #0B6B43;
 }
 
 .package-vip .package-price {
@@ -1544,6 +1544,27 @@ h4 {
   font-size: 0.75rem;
   color: var(--text-soft);
   margin-top: 0.3rem;
+}
+
+.field-error {
+  display: block;
+  color: #B91C1C;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-top: 0.3rem;
+}
+
+input.input-error,
+textarea.input-error,
+select.input-error {
+  border-color: #DC2626 !important;
+}
+
+input.input-error:focus,
+textarea.input-error:focus,
+select.input-error:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
 }
 
 label {
@@ -1979,8 +2000,8 @@ select:focus {
 }
 
 .status-pending {
-  background: #FEF3C7;
-  color: #92400E;
+  background: #E7F6EE;
+  color: #0B6B43;
 }
 
 .row-actions {
@@ -2674,7 +2695,7 @@ select:focus {
 }
 
 .comparison-table .cmp-col-vip {
-  background: #F6ECD2;
+  background: #E7F6EE;
 }
 
 .comparison-table thead .cmp-col-vip {
@@ -2687,7 +2708,7 @@ select:focus {
 }
 
 .comparison-table tbody tr:hover .cmp-col-vip {
-  background: #EFE3C6;
+  background: #DCFCE7;
 }
 
 .cmp-cta-row td {
@@ -3143,7 +3164,7 @@ select:focus {
    ========================================================= */
 .footer-band {
   background: var(--brand-navy-deep);
-  color: #C9C6BF;
+  color: #B9D3C2;
   border-top: 3px solid var(--ferry-gold);
 }
 
@@ -3190,12 +3211,12 @@ select:focus {
 .footer-brand span {
   display: block;
   font-size: 0.78rem;
-  color: #A9A6A0;
+  color: #A9C4B4;
 }
 
 .footer-about {
   font-size: 0.85rem;
-  color: #A9A6A0;
+  color: #A9C4B4;
   max-width: 320px;
   margin-bottom: 1rem;
   line-height: 1.5;
@@ -3241,7 +3262,7 @@ select:focus {
   background: none;
   border: none;
   padding: 0;
-  color: #C9C6BF;
+  color: #B9D3C2;
   font-size: 0.86rem;
   font-weight: 600;
   cursor: pointer;
@@ -3256,7 +3277,7 @@ select:focus {
 .footer-address {
   font-style: normal;
   font-size: 0.85rem;
-  color: #C9C6BF;
+  color: #B9D3C2;
   margin-bottom: 0.6rem;
   line-height: 1.5;
 }
@@ -3266,7 +3287,7 @@ select:focus {
 }
 
 .footer-col p a {
-  color: #C9C6BF;
+  color: #B9D3C2;
   text-decoration: none;
   font-size: 0.85rem;
   transition: color 0.15s ease;
@@ -3288,13 +3309,13 @@ select:focus {
   gap: 1rem;
   flex-wrap: wrap;
   font-size: 0.78rem;
-  color: #8F8C86;
+  color: #9FB8A8;
 }
 
 .footer-bottom-inner button {
   background: none;
   border: none;
-  color: #8F8C86;
+  color: #9FB8A8;
   font-size: 0.78rem;
   cursor: pointer;
   transition: color 0.15s ease;
@@ -3755,7 +3776,7 @@ select:focus {
   flex-direction: column;
   padding: 1.25rem 1.1rem;
   background: var(--brand-navy-deep);
-  color: #C9C6BF;
+  color: #B9D3C2;
   border-right: 1px solid rgba(255, 255, 255, 0.08);
   overflow-y: auto;
   transform: translateX(-100%);
@@ -3839,7 +3860,7 @@ select:focus {
   text-align: left;
   background: none;
   border: none;
-  color: #C9C6BF;
+  color: #B9D3C2;
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 0.9rem;
@@ -3885,7 +3906,7 @@ select:focus {
   text-align: left;
   background: none;
   border: none;
-  color: #9A968F;
+  color: #9FB8A8;
   font-size: 0.82rem;
   font-weight: 500;
   padding: 0.45rem 0.7rem 0.45rem 1.4rem;
@@ -4012,7 +4033,7 @@ select:focus {
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   background:
-    radial-gradient(1100px 380px at 88% 0%, rgba(194, 154, 61, 0.2), transparent 60%),
+    radial-gradient(1100px 380px at 88% 0%, rgba(11, 107, 67, 0.35), transparent 60%),
     linear-gradient(135deg, #0b0b0b 0%, #161616 100%);
   overflow: hidden;
 }
@@ -4041,7 +4062,7 @@ select:focus {
 }
 
 .merch-sneak-copy p {
-  color: #D6D3CC;
+  color: #CFE9D6;
   max-width: 420px;
   margin-bottom: 1.4rem;
 }
@@ -4433,8 +4454,8 @@ select:focus {
 }
 
 .track-status.processing {
-  background: #FEF3C7;
-  color: #92400E;
+  background: #E7F6EE;
+  color: #0B6B43;
 }
 
 .track-status.shipped {
@@ -4993,7 +5014,7 @@ select:focus {
 
 /* Featured tee ribbon (bigger, highlighted) */
 .merch-ribbon {
-  background: linear-gradient(90deg, #0B2035 0%, #141414 60%, #2A2416 100%);
+  background: linear-gradient(90deg, #053826 0%, #141414 60%, #0B3D2E 100%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   padding: 0.8rem 0;
 }
@@ -5248,7 +5269,7 @@ select:focus {
 }
 
 .package-elite .package-price-value {
-  color: #8A6D1F;
+  color: #0B6B43;
 }
 
 .package-vip .package-price-block {
@@ -5257,7 +5278,7 @@ select:focus {
 }
 
 .package-vip .package-price-label {
-  color: #C9C6BF;
+  color: #B9D3C2;
 }
 
 .package-vip .package-price-value {
@@ -6140,7 +6161,7 @@ h4 {
 }
 
 .hero-merch-panel-head .eyebrow-tag {
-  color: #A87900;
+  color: #0B6B43;
 }
 
 .hero-merch-panel-head button {
@@ -6156,7 +6177,7 @@ h4 {
 }
 
 .hero-merch-panel-info span {
-  color: #A87900;
+  color: #0B6B43;
 }
 
 .hero-merch-panel-thumbs button {
@@ -6683,15 +6704,15 @@ h4 {
   gap: 1rem;
   padding: 0.5rem clamp(0.75rem, 1.3vw, 1.5rem);
   min-height: 58px;
-  background: linear-gradient(90deg, #07402c 0%, #0c4a2f 55%, #4d5a1c 100%);
-  border-bottom: 1px solid rgba(232, 199, 90, 0.25);
+  background: linear-gradient(90deg, #07402c 0%, #0c4a2f 55%, #0c4a2f 100%);
+  border-bottom: 1px solid rgba(214, 245, 224, 0.25);
 }
 .pf-topbar-left { display: flex; align-items: center; }
 .pf-brand {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: #f1d86a;
+  color: #E7F6EE;
   font-weight: 700;
   font-size: 0.9rem;
   text-decoration: none;
@@ -6815,3 +6836,139 @@ h4 {
 .pf-brand { color: #fff; }
 .pf-topbar .hamburger-btn { border-color: rgba(255, 212, 0, 0.5); }
 .pf-topbar .hamburger-btn .hamburger-bar { background: var(--ferry-gold); }
+
+/* =========================================================
+   GREEN THEME — SELARAS DENGAN FRONT PAGE
+   Ganti latar krim/coklat & aksen emas gelap kepada hijau.
+   (Kuning terang #FFD400 kekal sebagai aksen utama front page.)
+   ========================================================= */
+.section-tinted {
+  background: #EFF7F1;
+}
+
+/* Seksyen "Wear the Heritage" — daripada hitam/coklat + emas kepada hijau */
+.merch-sneak {
+  background:
+    radial-gradient(1100px 380px at 88% 0%, rgba(34, 197, 94, 0.35), transparent 60%),
+    linear-gradient(135deg, #053826 0%, #0B3D2E 60%, #0E5C3B 100%);
+}
+
+.merch-sneak-copy .eyebrow-tag,
+.merch-sneak-copy h2 span {
+  color: #86EFAC;
+}
+
+.merch-sneak .btn-gold {
+  background: #16A34A;
+  color: #FFFFFF;
+  border-color: #16A34A;
+}
+
+.merch-sneak .btn-gold:hover {
+  background: #15803D;
+  color: #FFFFFF;
+  border-color: #15803D;
+}
+
+/* Garisan aksen emas -> hijau */
+.page-header-strip {
+  border-bottom-color: #16A34A;
+}
+
+.footer-band {
+  border-top-color: #16A34A;
+}
+
+.fact-item {
+  border-top-color: #16A34A;
+}
+
+.fact-item:hover {
+  border-top-color: #22C55E;
+}
+
+.prize-group-box,
+.about-facts > div,
+.collection-facts > div {
+  border-left-color: #16A34A;
+}
+
+.bib-pass,
+.merch-ribbon-feature {
+  border-color: #16A34A;
+}
+
+.package-elite,
+.package-vip {
+  border-top-color: #16A34A;
+}
+
+.package-vip h3,
+.package-vip .package-price-value,
+.package-vip .package-badge {
+  color: #DCFCE7;
+}
+
+.package-vip .check-list li::before {
+  color: #86EFAC;
+}
+
+/* FPX mockup: bar hitam + emas -> hijau */
+.fpx-topbar {
+  background: #053826;
+  border-bottom-color: #16A34A;
+}
+
+.fpx-sandbox-badge,
+.fpx-bib-highlight,
+.result-year-badge {
+  background: #DCFCE7;
+  color: #0B6B43;
+}
+
+.showcase-footer {
+  background: linear-gradient(135deg, #128A5A 0%, #0B6B43 100%);
+  color: #FFFFFF;
+}
+
+.pill-label.gold {
+  background: linear-gradient(135deg, #128A5A 0%, #0B6B43 100%);
+  color: #FFFFFF;
+}
+
+/* Navigasi sisi & footer: aksen emas -> hijau */
+.side-links > li > button.side-link.active {
+  color: #DCFCE7;
+  box-shadow: inset 2px 0 0 #16A34A;
+}
+
+.side-social .social-badge:hover,
+.footer-social .social-badge:hover {
+  background: #16A34A;
+  color: #FFFFFF;
+  border-color: #16A34A;
+}
+
+.footer-nav button:hover,
+.footer-col p a:hover,
+.footer-bottom-inner button:hover {
+  color: #86EFAC;
+}
+
+/* Teks emas pada panel hijau gelap -> hijau muda (mint) */
+.total-summary-chip strong,
+.summary-card-head.dark h4,
+.count-chip,
+.runner-dist-tag,
+.pkg-chip-vip,
+.fpx-amount-box strong,
+.choice-tile.active .choice-distance,
+.choice-tile.active .choice-price {
+  color: #DCFCE7;
+}
+
+.bib-tag,
+.merch-preview-badge {
+  background: #DCFCE7;
+  color: #0B6B43;
+}

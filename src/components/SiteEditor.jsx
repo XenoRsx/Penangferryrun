@@ -360,7 +360,7 @@ export default function SiteEditor({
                     <span className="se-prod-cat">RM {Number(p.price).toFixed(2)}</span>
                     <span className="se-prod-cat">Stock: {p.stock ?? 0}</span>
                     {isComingSoonProduct(p) && (
-                      <span className="se-prod-cat" style={{ color: '#b45309', fontWeight: 700 }}>
+                      <span className="se-prod-cat" style={{ color: '#0B6B43', fontWeight: 700 }}>
                         COMING SOON
                       </span>
                     )}

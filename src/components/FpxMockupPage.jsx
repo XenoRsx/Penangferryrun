@@ -121,7 +121,7 @@ export default function FpxMockupPage({
             <span style={{ fontSize: '0.75rem', color: '#cbd5e1', display: 'block' }}>
               Order Ref: {orderRef}
             </span>
-            <strong style={{ fontSize: '1.35rem', color: '#facc15' }}>
+            <strong style={{ fontSize: '1.35rem', color: '#DCFCE7' }}>
               RM {Number(amount || 0).toFixed(2)}
             </strong>
           </div>
@@ -131,9 +131,9 @@ export default function FpxMockupPage({
         {notice && (
           <div
             style={{
-              background: '#fffbeb',
-              borderBottom: '1px solid #fde68a',
-              color: '#92400e',
+              background: '#EFF7F1',
+              borderBottom: '1px solid #CFE9D6',
+              color: '#0B6B43',
               padding: '12px 28px',
               fontSize: '0.82rem',
               lineHeight: 1.4,
@@ -455,9 +455,9 @@ export default function FpxMockupPage({
                       justifyContent: 'space-between',
                       alignItems: 'center',
                       padding: row.highlight ? '10px 12px' : '4px 0',
-                      background: row.highlight ? '#fef9c3' : 'transparent',
+                      background: row.highlight ? '#E7F6EE' : 'transparent',
                       borderRadius: row.highlight ? '8px' : 0,
-                      border: row.highlight ? '1px solid #fde047' : 'none',
+                      border: row.highlight ? '1px solid #86EFAC' : 'none',
                     }}
                   >
                     <span style={{ color: '#475569', fontWeight: row.highlight ? 700 : 500 }}>

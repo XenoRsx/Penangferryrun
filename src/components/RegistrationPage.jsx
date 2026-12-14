@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   JERSEY_SIZES,
   RACE_CATEGORIES,
@@ -17,6 +17,8 @@ export default function RegistrationPage({
   onOpenImage,
 }) {
   const [isPaying] = useState(false);
+  const [phoneError, setPhoneError] = useState('');
+  const phoneRef = useRef(null);
 
   const selectedCategory =
     RACE_CATEGORIES.find((cat) => cat.id === formData.categoryId) || RACE_CATEGORIES[1];
@@ -36,9 +38,26 @@ export default function RegistrationPage({
     })
   );
 
+  const countPhoneDigits = (value) => String(value || '').replace(/\D/g, '').length;
+
+  const validatePhone = (value) => {
+    if (countPhoneDigits(value) < 10) {
+      setPhoneError('No. telefon mesti 10 angka atau lebih.');
+      return false;
+    }
+    setPhoneError('');
+    return true;
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handlePhoneChange = (e) => {
+    const { value } = e.target;
+    setFormData((prev) => ({ ...prev, phone: value }));
+    if (phoneError && countPhoneDigits(value) >= 10) setPhoneError('');
   };
 
   const setAddOnQty = (id, delta) => {
@@ -57,6 +76,10 @@ export default function RegistrationPage({
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!validatePhone(formData.phone)) {
+      phoneRef.current?.focus();
+      return;
+    }
     onProceedToFpx({
       category: selectedCategory,
       pkg: selectedPackage,
@@ -243,11 +266,23 @@ export default function RegistrationPage({
                     type="tel"
                     id="phone"
                     name="phone"
+                    ref={phoneRef}
                     value={formData.phone}
-                    onChange={handleChange}
+                    onChange={handlePhoneChange}
+                    onBlur={(e) => {
+                      if (e.target.value.trim()) validatePhone(e.target.value);
+                    }}
                     required
                     placeholder="+60 12-345 6789"
+                    className={phoneError ? 'input-error' : undefined}
+                    aria-invalid={Boolean(phoneError)}
+                    aria-describedby={phoneError ? 'phone-error' : undefined}
                   />
+                  {phoneError && (
+                    <small className="field-error" id="phone-error" role="alert">
+                      {phoneError}
+                    </small>
+                  )}
                 </div>
 
                 <div className="form-group">

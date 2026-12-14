@@ -113,7 +113,7 @@ export default function VisitPage({ onBackHome }) {
     <section
       className="section"
       style={{
-        background: '#faf8f3',
+        background: '#EFF7F1',
         minHeight: '100vh',
         padding: '40px 0 80px 0',
       }}
@@ -128,7 +128,7 @@ export default function VisitPage({ onBackHome }) {
               border: 'none',
               fontSize: '0.85rem',
               fontWeight: 'bold',
-              color: '#555555',
+              color: '#0B6B43',
               cursor: 'pointer',
               marginBottom: '20px',
               padding: 0,
@@ -145,7 +145,7 @@ export default function VisitPage({ onBackHome }) {
             background: '#ffffff',
             padding: '5px',
             borderRadius: '12px',
-            border: '1px solid #e6e2d8',
+            border: '1px solid #D6E9DB',
             marginBottom: '30px',
             gap: '6px',
           }}
@@ -160,8 +160,8 @@ export default function VisitPage({ onBackHome }) {
               fontWeight: '700',
               fontSize: '0.9rem',
               cursor: 'pointer',
-              background: activeTab === 'parking' ? '#111827' : 'transparent',
-              color: activeTab === 'parking' ? '#ffffff' : '#111827',
+              background: activeTab === 'parking' ? '#0B6B43' : 'transparent',
+              color: activeTab === 'parking' ? '#ffffff' : '#0B6B43',
             }}
           >
             Parking
@@ -176,8 +176,8 @@ export default function VisitPage({ onBackHome }) {
               fontWeight: '700',
               fontSize: '0.9rem',
               cursor: 'pointer',
-              background: activeTab === 'hotels' ? '#111827' : 'transparent',
-              color: activeTab === 'hotels' ? '#ffffff' : '#111827',
+              background: activeTab === 'hotels' ? '#0B6B43' : 'transparent',
+              color: activeTab === 'hotels' ? '#ffffff' : '#0B6B43',
             }}
           >
             Nearest Hotels
@@ -200,7 +200,7 @@ export default function VisitPage({ onBackHome }) {
                   style={{
                     background: '#ffffff',
                     borderRadius: '14px',
-                    border: '1px solid #e8e4da',
+                    border: '1px solid #D6E9DB',
                     overflow: 'hidden',
                     display: 'flex',
                     flexDirection: 'column',
@@ -208,7 +208,7 @@ export default function VisitPage({ onBackHome }) {
                   }}
                 >
                   {/* Bahagian Gambar Hotel */}
-                  <div style={{ width: '100%', height: '175px', overflow: 'hidden', background: '#eae6dc', position: 'relative' }}>
+                  <div style={{ width: '100%', height: '175px', overflow: 'hidden', background: '#DCEFE0', position: 'relative' }}>
                     <img
                       src={hotel.localImg}
                       alt={hotel.name}
@@ -229,13 +229,13 @@ export default function VisitPage({ onBackHome }) {
                   {/* Kandungan Kad Hotel */}
                   <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', marginBottom: '8px' }}>
-                      <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: '#111827', lineHeight: 1.3 }}>
+                      <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: '#0B6B43', lineHeight: 1.3 }}>
                         {hotel.name}
                       </h3>
                       <span
                         style={{
-                          background: '#f5eedc',
-                          color: '#6b5722',
+                          background: '#E7F6EE',
+                          color: '#0B6B43',
                           fontSize: '0.7rem',
                           fontWeight: '800',
                           padding: '4px 9px',
@@ -247,11 +247,11 @@ export default function VisitPage({ onBackHome }) {
                       </span>
                     </div>
 
-                    <div style={{ fontSize: '0.82rem', fontWeight: '700', color: '#111827', marginBottom: '10px' }}>
+                    <div style={{ fontSize: '0.82rem', fontWeight: '700', color: '#0B6B43', marginBottom: '10px' }}>
                       {hotel.distance}
                     </div>
 
-                    <p style={{ fontSize: '0.88rem', color: '#4b5563', lineHeight: 1.5, margin: '0 0 18px 0', flexGrow: 1 }}>
+                    <p style={{ fontSize: '0.88rem', color: '#2C4A3A', lineHeight: 1.5, margin: '0 0 18px 0', flexGrow: 1 }}>
                       {hotel.desc}
                     </p>
 
@@ -264,8 +264,8 @@ export default function VisitPage({ onBackHome }) {
                           display: 'inline-block',
                           padding: '9px 16px',
                           borderRadius: '8px',
-                          border: '1px solid #d1d5db',
-                          color: '#111827',
+                          border: '1px solid #CFE9D6',
+                          color: '#0B6B43',
                           textDecoration: 'none',
                           fontSize: '0.82rem',
                           fontWeight: '700',
@@ -280,7 +280,7 @@ export default function VisitPage({ onBackHome }) {
               ))}
             </div>
 
-            <p style={{ marginTop: '24px', fontSize: '0.82rem', color: '#6b7280' }}>
+            <p style={{ marginTop: '24px', fontSize: '0.82rem', color: '#68796E' }}>
               Distances are approximate. Please verify availability.
             </p>
           </>
@@ -301,18 +301,18 @@ export default function VisitPage({ onBackHome }) {
                 style={{
                   background: '#ffffff',
                   borderRadius: '14px',
-                  border: '1px solid #e8e4da',
+                  border: '1px solid #D6E9DB',
                   padding: '22px',
                   display: 'flex',
                   flexDirection: 'column',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', marginBottom: '8px' }}>
-                  <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: '#111827' }}>{spot.name}</h3>
+                  <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: '#0B6B43' }}>{spot.name}</h3>
                   <span
                     style={{
-                      background: '#f5eedc',
-                      color: '#6b5722',
+                      background: '#E7F6EE',
+                      color: '#0B6B43',
                       fontSize: '0.7rem',
                       fontWeight: '800',
                       padding: '4px 9px',
@@ -323,8 +323,8 @@ export default function VisitPage({ onBackHome }) {
                     {spot.tag}
                   </span>
                 </div>
-                <div style={{ fontSize: '0.82rem', fontWeight: '700', color: '#111827', marginBottom: '10px' }}>{spot.distance}</div>
-                <p style={{ fontSize: '0.88rem', color: '#4b5563', lineHeight: 1.5, margin: '0 0 18px 0', flexGrow: 1 }}>
+                <div style={{ fontSize: '0.82rem', fontWeight: '700', color: '#0B6B43', marginBottom: '10px' }}>{spot.distance}</div>
+                <p style={{ fontSize: '0.88rem', color: '#2C4A3A', lineHeight: 1.5, margin: '0 0 18px 0', flexGrow: 1 }}>
                   {spot.desc}
                 </p>
                 <div>
@@ -336,8 +336,8 @@ export default function VisitPage({ onBackHome }) {
                       display: 'inline-block',
                       padding: '9px 16px',
                       borderRadius: '8px',
-                      border: '1px solid #d1d5db',
-                      color: '#111827',
+                      border: '1px solid #CFE9D6',
+                      color: '#0B6B43',
                       textDecoration: 'none',
                       fontSize: '0.82rem',
                       fontWeight: '700',

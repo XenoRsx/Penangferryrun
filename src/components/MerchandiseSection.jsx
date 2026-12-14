@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import FpxMockupPage from './FpxMockupPage';
 import { DEFAULT_MERCH_PRODUCTS } from '../data/merchData';
 import { saveJSON, CHECKOUT_KEYS } from '../data/siteStore';
@@ -23,7 +23,7 @@ function ComingSoonPlaceholder({ badgeText = 'NEW MERCHANDISE' }) {
         width: '100%',
         height: '100%',
         minHeight: '220px',
-        background: 'linear-gradient(135deg, #161a22 0%, #262c3a 100%)',
+        background: 'linear-gradient(135deg, #053826 0%, #0B4D31 100%)',
         color: '#ffffff',
         display: 'flex',
         flexDirection: 'column',
@@ -38,13 +38,13 @@ function ComingSoonPlaceholder({ badgeText = 'NEW MERCHANDISE' }) {
     >
       <div
         style={{
-          border: '1px solid rgba(212, 175, 55, 0.45)',
+          border: '1px solid rgba(220, 252, 231, 0.45)',
           padding: '6px 14px',
           borderRadius: '20px',
           fontSize: '0.65rem',
           letterSpacing: '2px',
           textTransform: 'uppercase',
-          color: '#e5c158',
+          color: '#DCFCE7',
           marginBottom: '14px',
           fontWeight: '700',
         }}
@@ -91,9 +91,9 @@ const optionButtonStyle = (isActive) => ({
   minWidth: '44px',
   padding: '8px 14px',
   borderRadius: '30px',
-  border: isActive ? '1px solid #111111' : '1px solid #e5e5e5',
-  background: isActive ? '#111111' : '#ffffff',
-  color: isActive ? '#ffffff' : '#111111',
+  border: isActive ? '1px solid #0B6B43' : '1px solid #e5e5e5',
+  background: isActive ? '#0B6B43' : '#ffffff',
+  color: isActive ? '#ffffff' : '#0B6B43',
   fontSize: '0.75rem',
   fontWeight: '700',
   letterSpacing: '0.5px',
@@ -108,7 +108,7 @@ const qtyButtonStyle = (isDisabled) => ({
   justifyContent: 'center',
   border: '1px solid #e5e5e5',
   background: '#ffffff',
-  color: '#111111',
+  color: '#0B6B43',
   fontWeight: '700',
   fontSize: '1rem',
   lineHeight: 1,
@@ -187,7 +187,7 @@ function CartDrawer({
               fontSize: '1.6rem',
               lineHeight: 1,
               cursor: 'pointer',
-              color: '#111111',
+              color: '#0B6B43',
             }}
           >
             &times;
@@ -262,7 +262,7 @@ function CartDrawer({
                   style={{
                     fontSize: '0.8rem',
                     fontWeight: '700',
-                    color: '#111111',
+                    color: '#0B6B43',
                     marginBottom: '4px',
                     overflowWrap: 'anywhere',
                   }}
@@ -380,7 +380,7 @@ function CartDrawer({
             style={{
               marginTop: '10px',
               padding: '14px',
-              background: '#111111',
+              background: '#0B6B43',
               color: '#ffffff',
               border: 'none',
               fontWeight: 'bold',
@@ -400,7 +400,7 @@ function CartDrawer({
               marginTop: '4px',
               padding: '12px',
               background: '#f5f5f5',
-              color: '#111111',
+              color: '#0B6B43',
               border: 'none',
               fontWeight: 'bold',
               fontSize: '0.75rem',
@@ -430,6 +430,8 @@ export default function MerchandiseSection({
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [isPaying, setIsPaying] = useState(false);
   const [checkoutNotice, setCheckoutNotice] = useState('');
+  const [billingErrors, setBillingErrors] = useState({ address: '' });
+  const addressRef = useRef(null);
 
   // State untuk Shopping Cart
   const [cart, setCart] = useState([]);
@@ -667,11 +669,30 @@ export default function MerchandiseSection({
   const currentShipping = cart.length > 0 ? SHIPPING_FEE : 0;
   const currentGrandTotal = round2(currentSubtotal + currentTax + currentShipping);
 
+  const validateShippingAddress = (value) => {
+    const trimmed = String(value || '').trim();
+    let message = '';
+    if (!trimmed) {
+      message = 'Sila masukkan alamat penghantaran.';
+    } else if (trimmed.length < 15) {
+      message = 'Alamat terlalu pendek. Masukkan alamat penuh (minimum 15 aksara).';
+    } else if (!/\b\d{5}\b/.test(trimmed)) {
+      message = 'Alamat mesti mengandungi kod pos 5 digit.';
+    }
+    setBillingErrors((prev) => ({ ...prev, address: message }));
+    return !message;
+  };
+
   const handleBillingSubmit = async (e) => {
     e.preventDefault();
     if (cart.length === 0) {
       alert('Bag anda kosong. Sila tambah item sebelum membuat bayaran.');
       setCheckoutStep('shop');
+      return;
+    }
+    if (!validateShippingAddress(billingDetails.address)) {
+      addressRef.current?.focus();
+      addressRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     if (
@@ -889,7 +910,7 @@ export default function MerchandiseSection({
               position: 'fixed',
               bottom: '40px',
               right: '40px',
-              background: '#111111',
+              background: '#0B6B43',
               color: '#ffffff',
               padding: '18px 28px',
               boxShadow: '0 15px 35px rgba(0,0,0,0.15)',
@@ -934,7 +955,7 @@ export default function MerchandiseSection({
                     fontSize: isMobile ? '1.8rem' : '2.5rem',
                     fontWeight: '800',
                     marginTop: '5px',
-                    color: '#111111',
+                    color: '#0B6B43',
                     letterSpacing: '-0.5px',
                     textTransform: 'uppercase',
                   }}
@@ -957,7 +978,7 @@ export default function MerchandiseSection({
                   fontSize: '0.85rem',
                   fontWeight: '600',
                   gap: '8px',
-                  color: '#111111',
+                  color: '#0B6B43',
                   letterSpacing: '1px',
                   textTransform: 'uppercase',
                   cursor: 'pointer',
@@ -994,13 +1015,13 @@ export default function MerchandiseSection({
                     border: 'none',
                     fontSize: '0.8rem',
                     fontWeight: '700',
-                    color: selectedCategory === cat ? '#111111' : '#767676',
+                    color: selectedCategory === cat ? '#0B6B43' : '#767676',
                     cursor: 'pointer',
                     letterSpacing: '1px',
                     paddingBottom: '10px',
                     whiteSpace: 'nowrap',
                     borderBottom:
-                      selectedCategory === cat ? '2px solid #111111' : '2px solid transparent',
+                      selectedCategory === cat ? '2px solid #0B6B43' : '2px solid transparent',
                   }}
                 >
                   {cat}
@@ -1068,7 +1089,7 @@ export default function MerchandiseSection({
                           fontSize: '1rem',
                           fontWeight: '700',
                           margin: '0 0 4px 0',
-                          color: '#111111',
+                          color: '#0B6B43',
                           cursor: 'pointer',
                         }}
                         onClick={() => handleOpenProduct(prod)}
@@ -1092,7 +1113,7 @@ export default function MerchandiseSection({
                           fontWeight: '700',
                           marginBottom: '12px',
                           color: isComingSoon
-                            ? '#b45309'
+                            ? '#0B6B43'
                             : typeof prod.stock === 'number' && prod.stock <= 0
                             ? '#B3261E'
                             : '#2E7D32',
@@ -1117,7 +1138,7 @@ export default function MerchandiseSection({
                           borderTop: '1px solid #f5f5f5',
                         }}
                       >
-                        <span style={{ fontSize: '1.05rem', fontWeight: '700', color: '#111111' }}>
+                        <span style={{ fontSize: '1.05rem', fontWeight: '700', color: '#0B6B43' }}>
                           {isComingSoon ? 'TBA' : `RM ${Number(prod.price || 0).toFixed(2)}`}
                         </span>
                         <button
@@ -1128,7 +1149,7 @@ export default function MerchandiseSection({
                             borderRadius: '30px',
                             fontWeight: 'bold',
                             fontSize: '0.75rem',
-                            background: isComingSoon ? '#e5e5e5' : '#111111',
+                            background: isComingSoon ? '#e5e5e5' : '#0B6B43',
                             color: isComingSoon ? '#555555' : '#ffffff',
                             border: 'none',
                             cursor: 'pointer',
@@ -1219,13 +1240,48 @@ export default function MerchandiseSection({
                   SHIPPING ADDRESS
                 </label>
                 <textarea
-                  required
+                  id="shipping-address"
+                  ref={addressRef}
                   rows="3"
                   placeholder="Enter full physical address for postage"
                   value={billingDetails.address}
-                  onChange={(e) => setBillingDetails({ ...billingDetails, address: e.target.value })}
-                  style={{ width: '100%', padding: '12px', border: '1px solid #e5e5e5', boxSizing: 'border-box', outline: 'none', resize: 'vertical', fontFamily: 'inherit' }}
+                  onChange={(e) => {
+                    const { value } = e.target;
+                    setBillingDetails({ ...billingDetails, address: value });
+                    if (billingErrors.address && value.trim().length >= 15 && /\b\d{5}\b/.test(value)) {
+                      setBillingErrors((prev) => ({ ...prev, address: '' }));
+                    }
+                  }}
+                  onBlur={(e) => {
+                    if (e.target.value.trim()) validateShippingAddress(e.target.value);
+                  }}
+                  aria-invalid={Boolean(billingErrors.address)}
+                  aria-describedby={billingErrors.address ? 'shipping-address-error' : undefined}
+                  style={{
+                    width: '100%',
+                    padding: '12px',
+                    border: `1px solid ${billingErrors.address ? '#DC2626' : '#e5e5e5'}`,
+                    boxSizing: 'border-box',
+                    outline: 'none',
+                    resize: 'vertical',
+                    fontFamily: 'inherit',
+                  }}
                 />
+                {billingErrors.address && (
+                  <p
+                    id="shipping-address-error"
+                    role="alert"
+                    style={{
+                      margin: '6px 0 0',
+                      color: '#B91C1C',
+                      fontSize: '0.78rem',
+                      fontWeight: 600,
+                      lineHeight: 1.4,
+                    }}
+                  >
+                    {billingErrors.address}
+                  </p>
+                )}
               </div>
 
               <div
@@ -1275,14 +1331,14 @@ export default function MerchandiseSection({
                     setIsCartOpen(true);
                   }}
                   disabled={isPaying}
-                  style={{ width: '40%', padding: '14px', background: '#f5f5f5', color: '#111111', border: 'none', fontWeight: 'bold', cursor: 'pointer' }}
+                  style={{ width: '40%', padding: '14px', background: '#f5f5f5', color: '#0B6B43', border: 'none', fontWeight: 'bold', cursor: 'pointer' }}
                 >
                   Back to Bag
                 </button>
                 <button
                   type="submit"
                   disabled={isPaying}
-                  style={{ width: '60%', padding: '14px', background: '#111111', color: '#ffffff', border: 'none', fontWeight: 'bold', cursor: isPaying ? 'not-allowed' : 'pointer', opacity: isPaying ? 0.7 : 1 }}
+                  style={{ width: '60%', padding: '14px', background: '#0B6B43', color: '#ffffff', border: 'none', fontWeight: 'bold', cursor: isPaying ? 'not-allowed' : 'pointer', opacity: isPaying ? 0.7 : 1 }}
                 >
                   {isPaying ? 'Connecting to Stripe...' : `Pay with Card / FPX (RM ${currentGrandTotal.toFixed(2)})`}
                 </button>
@@ -1350,7 +1406,7 @@ export default function MerchandiseSection({
                 style={{
                   width: '100%',
                   padding: '14px',
-                  background: '#111111',
+                  background: '#0B6B43',
                   color: '#ffffff',
                   border: 'none',
                   fontWeight: 'bold',
@@ -1409,7 +1465,7 @@ export default function MerchandiseSection({
                   fontSize: '1.8rem',
                   cursor: 'pointer',
                   zIndex: 10,
-                  color: '#111111',
+                  color: '#0B6B43',
                   width: '35px',
                   height: '35px',
                   borderRadius: '50%',
@@ -1476,7 +1532,7 @@ export default function MerchandiseSection({
                               padding: '2px',
                               background: '#ffffff',
                               border:
-                                i === activeImgIndex ? '2px solid #111111' : '1px solid #e5e5e5',
+                                i === activeImgIndex ? '2px solid #0B6B43' : '1px solid #e5e5e5',
                               cursor: 'pointer',
                               boxSizing: 'border-box',
                             }}
@@ -1499,14 +1555,14 @@ export default function MerchandiseSection({
                 <span style={{ fontSize: '0.7rem', fontWeight: 'bold', color: '#767676', letterSpacing: '1.5px', textTransform: 'uppercase' }}>
                   {activeComingSoon ? 'COMING SOON' : activeProduct.badge || 'MEMORABILIA'}
                 </span>
-                <h2 style={{ fontSize: isMobile ? '1.3rem' : '1.6rem', fontWeight: '800', margin: '5px 0 8px 0', color: '#111111' }}>
+                <h2 style={{ fontSize: isMobile ? '1.3rem' : '1.6rem', fontWeight: '800', margin: '5px 0 8px 0', color: '#0B6B43' }}>
                   {activeProduct.name}
                 </h2>
                 <div style={{ fontSize: '0.85rem', color: '#767676', marginBottom: '15px' }}>
                   {activeProduct.category}
                 </div>
 
-                <span style={{ fontSize: '1.3rem', fontWeight: '700', color: '#111111', marginBottom: '15px' }}>
+                <span style={{ fontSize: '1.3rem', fontWeight: '700', color: '#0B6B43', marginBottom: '15px' }}>
                   {activeComingSoon
                     ? 'Price To Be Announced'
                     : `RM ${Number(activeProduct.price || 0).toFixed(2)}`}
@@ -1612,7 +1668,7 @@ export default function MerchandiseSection({
                   style={{
                     marginTop: 'auto',
                     padding: '14px',
-                    background: '#111111',
+                    background: '#0B6B43',
                     color: '#ffffff',
                     border: 'none',
                     fontWeight: 'bold',
