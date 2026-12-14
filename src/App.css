@@ -2,21 +2,21 @@
   color-scheme: light;
 
   /* =========================================================
-     REFINED PALETTE — deep forest green + soft gold + cream
+     DUAL-TONE PALETTE — vivid green + vivid yellow (balanced)
      ========================================================= */
-  --brand-navy: #0F3B2E;        /* deep forest green */
-  --brand-navy-deep: #08241B;   /* darkest forest */
-  --brand-gold: #C9A94E;        /* soft, elegant gold */
-  --brand-teal: #3E7C5A;        /* muted green */
-  --brand-coral: #5B9279;
-  --brand-blue: #24533F;
-  --brand-green: #3E8E64;
-  --brand-purple: #0F3B2E;
+  --brand-navy: #0B6B43;        /* vivid forest green */
+  --brand-navy-deep: #053826;   /* deep green */
+  --brand-gold: #FFD400;        /* vivid yellow */
+  --brand-teal: #128A5A;
+  --brand-coral: #22C55E;
+  --brand-blue: #0E7A4B;
+  --brand-green: #16A34A;
+  --brand-purple: #0B6B43;
 
-  --ferry-black: #0C2A20;       /* strong headings / emphasis */
-  --ferry-dark-grey: #1B3B2F;
-  --ferry-mid-grey: #4A6B5C;
-  --ferry-light-grey: #EDE7D6;
+  --ferry-black: #07351F;       /* strong headings */
+  --ferry-dark-grey: #0B4D31;
+  --ferry-mid-grey: #3F7A5C;
+  --ferry-light-grey: #F2F7E9;
   --ferry-accent: var(--brand-gold);
 
   --primary: var(--brand-navy);
@@ -25,28 +25,28 @@
   /* Semantic tokens (kept for compatibility across components) */
   --hull-navy: var(--brand-navy);
   --hull-surface: var(--brand-navy-deep);
-  --hull-border: #2A5544;
+  --hull-border: #1E7A50;
   --ferry-gold: var(--brand-gold);
-  --ferry-gold-hover: #B3923B;
-  --ferry-gold-soft: #F5EBCB;
-  --ferry-ochre: #7A6231;
+  --ferry-gold-hover: #E6BE00;
+  --ferry-gold-soft: #FFF6B0;
+  --ferry-ochre: #A87900;
 
-  /* Restrained accent tints */
-  --accent-blue: #24533F;
-  --accent-coral: #5B9279;
-  --accent-green: #3E8E64;
-  --accent-purple: #0F3B2E;
-  --tint-blue: #EEF3EA;
-  --tint-gold: #F5EBCB;
-  --tint-mint: #E9F2E4;
+  /* Accent tints */
+  --accent-blue: #0E7A4B;
+  --accent-coral: #22C55E;
+  --accent-green: #16A34A;
+  --accent-purple: #0B6B43;
+  --tint-blue: #EAF7EC;
+  --tint-gold: #FFF6B0;
+  --tint-mint: #EAF7EC;
 
   /* Surfaces */
   --bg-white: #FFFFFF;
-  --bg-muted: #FAF7EF;
-  --border-subtle: #E6E0CE;
-  --text-main: #12251C;
-  --text-body: #2E4A3C;
-  --text-soft: #6E7F73;
+  --bg-muted: #FAF8E6;
+  --border-subtle: #E7E6CF;
+  --text-main: #07351F;
+  --text-body: #2C4A3A;
+  --text-soft: #68796E;
 
   --font-display: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-body: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -5946,85 +5946,85 @@ select:focus {
 
 
 /* =========================================================
-   FOREST GREEN + SOFT GOLD GRADIENT THEME
+   DUAL-TONE GRADIENT THEME — green + yellow (balanced)
    ========================================================= */
 .hero-section {
-  background-color: #08241B;
+  background-color: #053826;
 }
 
 .hero-overlay {
   background:
-    linear-gradient(180deg, rgba(8, 36, 27, 0.6) 0%, rgba(15, 59, 46, 0.35) 50%, rgba(8, 36, 27, 0.8) 100%),
-    linear-gradient(90deg, rgba(8, 36, 27, 0.55) 0%, rgba(0, 0, 0, 0) 60%);
+    linear-gradient(180deg, rgba(5, 56, 38, 0.6) 0%, rgba(11, 107, 67, 0.32) 50%, rgba(5, 56, 38, 0.8) 100%),
+    linear-gradient(90deg, rgba(5, 56, 38, 0.5) 0%, rgba(0, 0, 0, 0) 60%);
 }
 
 .btn-gold {
-  background: linear-gradient(135deg, #EFE3B0 0%, #D9C27A 45%, #C9A94E 100%);
-  color: #12251C;
+  background: linear-gradient(135deg, #FFE97A 0%, #FFD400 100%);
+  color: #07351F;
   border-color: transparent;
 }
 
 .btn-gold:hover {
-  background: linear-gradient(135deg, #F5ECC6 0%, #E3CF8E 45%, #B3923B 100%);
-  color: #12251C;
+  background: linear-gradient(135deg, #FFDD5C 0%, #E6BE00 100%);
+  color: #07351F;
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #1B5C45 0%, #0F3B2E 100%);
+  background: linear-gradient(135deg, #128A5A 0%, #0B4D31 100%);
   border-color: transparent;
 }
 
 .btn-primary:hover {
-  background: linear-gradient(135deg, #227356 0%, #123F31 100%);
+  background: linear-gradient(135deg, #16A34A 0%, #0E5C3B 100%);
 }
 
 .showcase-footer {
-  background: linear-gradient(135deg, #E8D9A6 0%, #C9A94E 100%);
-  color: #12251C;
+  background: linear-gradient(135deg, #FFE97A 0%, #FFD400 100%);
+  color: #07351F;
 }
 
 .package-elite {
-  border-top-color: #C9A94E;
+  border-top-color: #FFD400;
 }
 
 .package-elite .package-price-value {
-  color: #3E7C5A;
+  color: #0B6B43;
 }
 
 .package-vip {
-  background: linear-gradient(160deg, #0F3B2E 0%, #164F3D 60%, #1B5C45 100%);
-  border-color: #2A5544;
-  border-top-color: #C9A94E;
+  background: linear-gradient(160deg, #0B6B43 0%, #0B4D31 100%);
+  border-color: #1E7A50;
+  border-top-color: #FFD400;
 }
 
 .comparison-table thead th {
-  background: linear-gradient(135deg, #0F3B2E 0%, #164F3D 100%);
+  background: linear-gradient(135deg, #0B6B43 0%, #0B4D31 100%);
 }
 
 .footer-band {
-  background: linear-gradient(160deg, #08241B 0%, #0F3B2E 100%);
+  background: linear-gradient(160deg, #053826 0%, #0B6B43 100%);
 }
 
 .side-nav {
-  background: linear-gradient(180deg, #08241B 0%, #0F3B2E 100%);
+  background: linear-gradient(180deg, #053826 0%, #0B6B43 100%);
 }
 
 .mobile-topbar {
-  background: linear-gradient(90deg, #08241B 0%, #0F3B2E 100%);
+  background: linear-gradient(90deg, #053826 0%, #0B6B43 100%);
 }
 
 .section-tinted {
-  background: #F6F2E7;
+  background: #FFFBDF;
 }
 
 .hero-merch-panel {
-  background: linear-gradient(160deg, rgba(8, 36, 27, 0.72) 0%, rgba(15, 59, 46, 0.5) 100%);
+  background: linear-gradient(160deg, rgba(5, 56, 38, 0.72) 0%, rgba(11, 107, 67, 0.5) 100%);
   border-color: rgba(255, 255, 255, 0.2);
 }
 
 .pill-label.gold {
-  background: linear-gradient(135deg, #E8D9A6 0%, #C9A94E 100%);
-  color: #12251C;
+  background: linear-gradient(135deg, #FFE97A 0%, #FFD400 100%);
+  color: #07351F;
 }
 
 
