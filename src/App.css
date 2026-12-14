@@ -1335,7 +1335,7 @@ h4 {
    SUBPAGES: REGISTRATION & ADMIN
    ========================================================= */
 .page-header-strip {
-  background: var(--hull-navy);
+  background: #095636; /* hijau lebih gelap (asal: var(--hull-navy) #0B6B43) */
   color: #FFFFFF;
   padding: 2.5rem 0;
   border-bottom: 3px solid var(--ferry-gold);
@@ -4332,10 +4332,18 @@ select:focus {
   font-size: 0.85rem;
   color: var(--text-soft);
   margin-bottom: 1rem;
+  max-width: 100%;
+  overflow-wrap: anywhere; /* rujukan panjang (Stripe session id) dipecah supaya tak terkeluar kad */
+  word-break: break-word;
 }
 
 .pr-ref code {
   font-family: var(--font-mono);
+  display: block;
+  max-width: 100%;
+  margin-top: 0.15rem;
+  overflow-wrap: anywhere;
+  word-break: break-all;
 }
 
 .pr-details {
@@ -4362,6 +4370,12 @@ select:focus {
 
 .pr-details span {
   color: var(--text-soft);
+}
+
+.pr-details strong {
+  min-width: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .pr-actions {
