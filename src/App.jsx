@@ -12,6 +12,7 @@ import SocialLinks from './components/SocialLinks';
 import PaymentResultPage from './components/PaymentResultPage';
 import OrderTrackingPage from './components/OrderTrackingPage';
 import BibCollectionPage from './components/BibCollectionPage';
+import VipPage from './components/VipPage';
 import { createCheckoutSession, describeCheckoutError } from './lib/paymentApi';
 import {
   saveMerchOrderDB,
@@ -148,6 +149,7 @@ function getPageFromHash() {
   if (hash === '#/about') return 'about';
   if (hash === '#/visit') return 'visit';
   if (hash === '#/bib') return 'bib';
+  if (hash === '#/vip') return 'vip';
   if (hash === '#/track-order') return 'trackorder';
   return 'home';
 }
@@ -240,6 +242,7 @@ export default function App() {
     icNumber: '',
     email: '',
     phone: '',
+    gender: 'Male',
     categoryId: '12KM',
     packageId: 'standard',
     size: 'M',
@@ -414,6 +417,7 @@ export default function App() {
               icNumber: pendingRunner.icNumber,
               email: pendingRunner.email,
               phone: pendingRunner.phone,
+              gender: pendingRunner.gender || 'Male',
               emergency: pendingRunner.emergency,
               category: pendingRunner.category?.distance || '',
               pkg: pendingRunner.pkg?.adminLabel || pendingRunner.pkg?.name || '',
@@ -606,6 +610,12 @@ export default function App() {
       return;
     }
 
+    if (targetPage === 'vip') {
+      window.location.hash = '#/vip';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
     if (targetPage === 'trackorder') {
       window.location.hash = '#/track-order';
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -641,6 +651,7 @@ export default function App() {
         icNumber: formData.icNumber.trim(),
         email: formData.email.trim(),
         phone: formData.phone.trim(),
+        gender: formData.gender || 'Male',
         size: formData.size,
         emergency: formData.emergency.trim(),
         category,
@@ -702,6 +713,7 @@ export default function App() {
       icNumber: checkoutOrder.icNumber,
       email: checkoutOrder.email,
       phone: checkoutOrder.phone,
+      gender: checkoutOrder.gender || 'Male',
       emergency: checkoutOrder.emergency,
       category: checkoutOrder.category.distance,
       pkg: checkoutOrder.pkg.adminLabel || checkoutOrder.pkg.name,
@@ -944,6 +956,15 @@ export default function App() {
                 About
               </button>
             </li>
+            <li>
+              <button
+                type="button"
+                className={`side-link ${page === 'vip' ? 'active' : ''}`}
+                onClick={() => navigateTo('vip')}
+              >
+                VIP Experience
+              </button>
+            </li>
             <li className="side-group">
               <button
                 type="button"
@@ -1110,6 +1131,14 @@ export default function App() {
           participants={registeredRunners}
           onBackHome={() => navigateTo('home')}
           onRegister={() => handleOpenRegistration()}
+        />
+      )}
+
+      {page === 'vip' && (
+        <VipPage
+          currentEvent={currentEvent}
+          onBackHome={() => navigateTo('home')}
+          onRegister={() => handleOpenRegistration({ packageId: 'vip' })}
         />
       )}
 
@@ -1591,19 +1620,30 @@ export default function App() {
                         ))}
                       </ul>
                     </div>
-                    <button
-                      type="button"
-                      className={
-                        pkg.id === 'vip'
-                          ? 'btn btn-gold btn-full'
-                          : pkg.id === 'elite'
-                          ? 'btn btn-primary btn-full'
-                          : 'btn btn-outline-dark btn-full'
-                      }
-                      onClick={() => handleOpenRegistration({ packageId: pkg.id })}
-                    >
-                      Choose {pkg.name} Package
-                    </button>
+                    <div className="package-actions">
+                      <button
+                        type="button"
+                        className={
+                          pkg.id === 'vip'
+                            ? 'btn btn-gold btn-full'
+                            : pkg.id === 'elite'
+                            ? 'btn btn-primary btn-full'
+                            : 'btn btn-outline-dark btn-full'
+                        }
+                        onClick={() => handleOpenRegistration({ packageId: pkg.id })}
+                      >
+                        Choose {pkg.name} Package
+                      </button>
+                      {pkg.id === 'vip' && (
+                        <button
+                          type="button"
+                          className="btn btn-vip-ghost btn-full"
+                          onClick={() => navigateTo('vip')}
+                        >
+                          Explore VIP Experience →
+                        </button>
+                      )}
+                    </div>
                   </article>
                 ))}
               </div>

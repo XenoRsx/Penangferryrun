@@ -302,6 +302,20 @@ export default function RegistrationPage({
                 </div>
 
                 <div className="form-group">
+                  <label htmlFor="gender">Gender</label>
+                  <select
+                    id="gender"
+                    name="gender"
+                    value={formData.gender || 'Male'}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                  </select>
+                </div>
+
+                <div className="form-group">
                   <div className="label-row">
                     <label htmlFor="size">Event Jersey Size (3XS – 7XL)</label>
                     <button
@@ -409,6 +423,10 @@ export default function RegistrationPage({
               <div className="summary-line">
                 <span>Jersey Size</span>
                 <strong>{formData.size}</strong>
+              </div>
+              <div className="summary-line">
+                <span>Gender</span>
+                <strong>{formData.gender || 'Male'}</strong>
               </div>
               <div className="summary-total">
                 <span>Total Payable</span>

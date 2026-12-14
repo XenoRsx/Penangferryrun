@@ -96,7 +96,7 @@ export async function saveRegistrationDB(runner) {
   const payload = {
     reg_id: runner.regId || runner.id || runner.bib || `PFR-${Date.now().toString().slice(-6)}`,
     full_name: runner.fullName || runner.name || '',
-    ic_passport: runner.ic || runner.icPassport || '',
+    ic_passport: runner.icNumber || runner.ic || runner.icPassport || '',
     email: runner.email || '',
     phone: runner.phone || '',
     gender: runner.gender || 'Male',

@@ -179,6 +179,7 @@ export default function AdminPage({
       'IC/Passport',
       'Email',
       'Phone',
+      'Gender',
       'Category',
       'Package',
       'Size',
@@ -193,6 +194,7 @@ export default function AdminPage({
       p.icNumber || '-',
       p.email || '-',
       p.phone || '-',
+      p.gender || '-',
       p.category || '-',
       p.pkg || '-',
       p.size || '-',
@@ -863,6 +865,10 @@ export default function AdminPage({
                 <strong>{selectedParticipant.phone || '-'}</strong>
               </div>
               <div>
+                <span>Gender</span>
+                <strong>{selectedParticipant.gender || '—'}</strong>
+              </div>
+              <div>
                 <span>Emergency Contact</span>
                 <strong>{selectedParticipant.emergency || '-'}</strong>
               </div>
@@ -923,6 +929,17 @@ export default function AdminPage({
                       value={editForm.phone || ''}
                       onChange={(e) => setEditForm((p) => ({ ...p, phone: e.target.value }))}
                     />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="editGender">Gender</label>
+                    <select
+                      id="editGender"
+                      value={editForm.gender || 'Male'}
+                      onChange={(e) => setEditForm((p) => ({ ...p, gender: e.target.value }))}
+                    >
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                    </select>
                   </div>
                   <div className="form-group">
                     <label htmlFor="editEmergency">Emergency Contact</label>
