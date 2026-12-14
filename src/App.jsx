@@ -1015,17 +1015,17 @@ export default function App() {
                   <span className="dot-sep">•</span>
                   <span>{currentEvent.dateLabel}</span>
                 </div>
-                <button
-                  type="button"
-                  className="hero-title-icon"
-                  onClick={() => navigateTo('about')}
-                  title="About the Penang Ferry International Run"
-                  aria-label="About the Penang Ferry International Run"
-                >
-                  <img src="/logoferry.png" alt="" aria-hidden="true" />
-                </button>
                 <h1>
                   From the Straits
+                  <button
+                    type="button"
+                    className="hero-title-icon"
+                    onClick={() => navigateTo('about')}
+                    title="About the Penang Ferry International Run"
+                    aria-label="About the Penang Ferry International Run"
+                  >
+                    <img src="/logoferry.png" alt="" aria-hidden="true" />
+                  </button>
                   <br />
                   <span>to the Streets.</span>
                 </h1>

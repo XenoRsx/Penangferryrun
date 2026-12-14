@@ -6663,21 +6663,22 @@ h4 {
 }
 
 
-/* Interactive gold ferry icon next to the hero title */
+/* Interactive gold ferry icon wrapped inside the hero title */
 .hero-title-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin: 0 0 0.5rem;
+  margin: 0 0 0 0.35rem;
   padding: 0;
   background: transparent;
   border: 0;
+  vertical-align: middle;
   cursor: pointer;
   transition: transform 0.25s ease;
 }
 
 .hero-title-icon img {
-  width: 54px;
+  width: 0.75em;
   height: auto;
   filter: invert(1) sepia(1) saturate(4) hue-rotate(5deg) brightness(1.15);
   transition: transform 0.25s ease, filter 0.25s ease;
