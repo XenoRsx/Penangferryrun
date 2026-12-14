@@ -431,7 +431,10 @@ export default function MerchandiseSection({
   const [isPaying, setIsPaying] = useState(false);
   const [checkoutNotice, setCheckoutNotice] = useState('');
   const [billingErrors, setBillingErrors] = useState({ address: '' });
+  const [billingPhoneError, setBillingPhoneError] = useState('');
+  const [billingSubmitError, setBillingSubmitError] = useState('');
   const addressRef = useRef(null);
+  const billingPhoneRef = useRef(null);
 
   // State untuk Shopping Cart
   const [cart, setCart] = useState([]);
@@ -683,16 +686,32 @@ export default function MerchandiseSection({
     return !message;
   };
 
-  const handleBillingSubmit = async (e) => {
-    e.preventDefault();
+  const validateBillingPhone = (value) => {
+    const digits = String(value || '').replace(/\D/g, '');
+    if (digits.length < 10) {
+      setBillingPhoneError('No. telefon mesti 10 angka atau lebih.');
+      return false;
+    }
+    setBillingPhoneError('');
+    return true;
+  };
+
+  const processBillingForm = async () => {
     if (cart.length === 0) {
-      alert('Bag anda kosong. Sila tambah item sebelum membuat bayaran.');
+      setBillingSubmitError('Bag anda kosong. Sila tambah item sebelum membuat bayaran.');
       setCheckoutStep('shop');
       return;
     }
-    if (!validateShippingAddress(billingDetails.address)) {
-      addressRef.current?.focus();
-      addressRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const addressOk = validateShippingAddress(billingDetails.address);
+    const phoneOk = validateBillingPhone(billingDetails.phone);
+    if (!addressOk || !phoneOk) {
+      if (!addressOk) {
+        addressRef.current?.focus();
+        addressRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        billingPhoneRef.current?.focus();
+        billingPhoneRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
       return;
     }
     if (
@@ -701,7 +720,7 @@ export default function MerchandiseSection({
       !billingDetails.phone ||
       !billingDetails.address
     ) {
-      alert('Sila lengkapkan semua butiran maklumat penghantaran.');
+      setBillingSubmitError('Sila lengkapkan semua butiran maklumat penghantaran.');
       return;
     }
 
@@ -745,6 +764,23 @@ export default function MerchandiseSection({
     setIsPaying(false);
     setOrder(orderDraft);
     setCheckoutStep('fpx');
+  };
+
+  const handleBillingSubmit = async (e) => {
+    e.preventDefault();
+    setBillingSubmitError('');
+    try {
+      await processBillingForm();
+    } catch (err) {
+      console.error('[Merchandise] Ralat memproses pembayaran:', err);
+      setBillingSubmitError(
+        err?.message
+          ? `Ralat memproses pembayaran: ${err.message}`
+          : 'Ralat memproses pembayaran. Sila cuba lagi.'
+      );
+    } finally {
+      setIsPaying(false);
+    }
   };
 
   const handleCompletePayment = (bank) => {
@@ -1193,6 +1229,11 @@ export default function MerchandiseSection({
               onSubmit={handleBillingSubmit}
               style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}
             >
+              {billingSubmitError && (
+                <div className="alert-error" role="alert">
+                  {billingSubmitError}
+                </div>
+              )}
               <div>
                 <label style={{ fontSize: '0.75rem', fontWeight: 'bold', display: 'block', marginBottom: '6px' }}>
                   FULL NAME
@@ -1226,13 +1267,37 @@ export default function MerchandiseSection({
                   PHONE NUMBER
                 </label>
                 <input
+                  id="billing-phone"
                   type="tel"
+                  ref={billingPhoneRef}
                   required
                   placeholder="e.g. +60123456789"
                   value={billingDetails.phone}
-                  onChange={(e) => setBillingDetails({ ...billingDetails, phone: e.target.value })}
-                  style={{ width: '100%', padding: '12px', border: '1px solid #e5e5e5', boxSizing: 'border-box', outline: 'none' }}
+                  onChange={(e) => {
+                    const { value } = e.target;
+                    setBillingDetails({ ...billingDetails, phone: value });
+                    if (billingPhoneError && value.replace(/\D/g, '').length >= 10) {
+                      setBillingPhoneError('');
+                    }
+                  }}
+                  onBlur={(e) => {
+                    if (e.target.value.trim()) validateBillingPhone(e.target.value);
+                  }}
+                  aria-invalid={Boolean(billingPhoneError)}
+                  aria-describedby={billingPhoneError ? 'billing-phone-error' : undefined}
+                  style={{
+                    width: '100%',
+                    padding: '12px',
+                    border: `1px solid ${billingPhoneError ? '#DC2626' : '#e5e5e5'}`,
+                    boxSizing: 'border-box',
+                    outline: 'none',
+                  }}
                 />
+                {billingPhoneError && (
+                  <p className="field-error" id="billing-phone-error" role="alert">
+                    {billingPhoneError}
+                  </p>
+                )}
               </div>
 
               <div>

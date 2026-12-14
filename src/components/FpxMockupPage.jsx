@@ -30,12 +30,19 @@ export default function FpxMockupPage({
   const [password, setPassword] = useState('••••••••');
   const [isProcessing, setIsProcessing] = useState(false);
   const [receiptData, setReceiptData] = useState(null);
+  const [paymentError, setPaymentError] = useState('');
 
   const selectedBank = FPX_BANKS.find((b) => b.id === selectedBankId) || FPX_BANKS[0];
 
   const handleProceedToBank = (e) => {
     e.preventDefault();
-    setStep('login');
+    try {
+      setPaymentError('');
+      setStep('login');
+    } catch (err) {
+      console.error('Ralat membuka login FPX:', err);
+      setPaymentError('Ralat membuka halaman login FPX. Sila cuba lagi.');
+    }
   };
 
   // Menyokong kedua-dua fungsi async (Promise) & sync supaya nombor Bib keluar tepat!
@@ -43,6 +50,7 @@ export default function FpxMockupPage({
     e.preventDefault();
     if (isProcessing) return;
     setIsProcessing(true);
+    setPaymentError('');
 
     try {
       let result = null;
@@ -61,7 +69,11 @@ export default function FpxMockupPage({
       setStep('receipt');
     } catch (err) {
       console.error('Ralat memproses bayaran FPX:', err);
-      alert('Ralat memproses bayaran. Sila cuba sekali lagi.');
+      setPaymentError(
+        err?.message
+          ? `Ralat memproses bayaran: ${err.message}`
+          : 'Ralat memproses bayaran. Sila cuba sekali lagi.'
+      );
     } finally {
       setIsProcessing(false);
     }
@@ -140,6 +152,23 @@ export default function FpxMockupPage({
             }}
           >
             {notice}
+          </div>
+        )}
+
+        {paymentError && (
+          <div
+            role="alert"
+            style={{
+              background: '#FEF2F2',
+              borderBottom: '1px solid #FECACA',
+              color: '#991B1B',
+              padding: '12px 28px',
+              fontSize: '0.85rem',
+              fontWeight: 600,
+              lineHeight: 1.4,
+            }}
+          >
+            {paymentError}
           </div>
         )}
 

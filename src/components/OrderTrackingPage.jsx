@@ -5,19 +5,28 @@ export default function OrderTrackingPage({ orders = [], onBackHome }) {
   const [email, setEmail] = useState('');
   const [result, setResult] = useState(null);
   const [searched, setSearched] = useState(false);
+  const [error, setError] = useState('');
 
   const handleSearch = (e) => {
     e.preventDefault();
-    const key = ref.trim().toUpperCase();
-    const mail = email.trim().toLowerCase();
-    const found =
-      orders.find(
-        (o) =>
-          String(o.orderRef || '').toUpperCase() === key &&
-          (!mail || String(o.billing?.email || '').toLowerCase() === mail)
-      ) || null;
-    setResult(found);
-    setSearched(true);
+    setError('');
+    try {
+      const key = ref.trim().toUpperCase();
+      const mail = email.trim().toLowerCase();
+      const found =
+        orders.find(
+          (o) =>
+            String(o.orderRef || '').toUpperCase() === key &&
+            (!mail || String(o.billing?.email || '').toLowerCase() === mail)
+        ) || null;
+      setResult(found);
+      setSearched(true);
+    } catch (err) {
+      console.error('[Order Tracking] Ralat mencari pesanan:', err);
+      setResult(null);
+      setSearched(false);
+      setError('Ralat mencari pesanan. Sila cuba lagi.');
+    }
   };
 
   const items = result?.items || [];
@@ -59,6 +68,12 @@ export default function OrderTrackingPage({ orders = [], onBackHome }) {
           </label>
           <button type="submit" className="btn btn-primary">Track Order</button>
         </form>
+
+        {error && (
+          <p className="alert-error" role="alert">
+            {error}
+          </p>
+        )}
 
         {searched && !result && (
           <div className="track-empty">

@@ -334,7 +334,9 @@ export default function App() {
       ]);
     }
 
-    syncFromDatabase();
+    syncFromDatabase().catch((err) => {
+      console.error('[Sync] Ralat menyegerakkan data dengan Supabase:', err);
+    });
 
     return () => {
       isCancelled = true;
@@ -359,11 +361,22 @@ export default function App() {
     ).padStart(2, '0')}`;
 
     async function processStripeReturn() {
-      if (isSuccess) {
+      try {
+        if (isSuccess) {
         const pendingRunner = takeJSON(CHECKOUT_KEYS.runner);
         const pendingMerch = takeJSON(CHECKOUT_KEYS.merch);
         let runnerInfo = null;
         let orderInfo = null;
+
+        if (!pendingRunner && !pendingMerch) {
+          setPaymentOutcome({
+            status: 'error',
+            message:
+              'Tiada data pembayaran ditemui untuk rujukan ini. Sila semak status pesanan anda atau hubungi pihak penganjur.',
+          });
+          window.history.replaceState({}, '', '/');
+          return;
+        }
 
         if (pendingRunner) {
           // 1. Tarik senarai peserta paling terkini terus daripada Supabase sebelum jana Bib
@@ -447,16 +460,30 @@ export default function App() {
         setPaymentOutcome({ status: 'cancel' });
       }
 
-      window.history.replaceState({}, '', '/');
+        window.history.replaceState({}, '', '/');
+      } catch (err) {
+        console.error('[Payment] Ralat memproses keputusan pembayaran:', err);
+        setPaymentOutcome({
+          status: 'error',
+          message:
+            err?.message ||
+            'Ralat memproses keputusan pembayaran. Sila semak status pesanan anda atau hubungi pihak penganjur.',
+        });
+        window.history.replaceState({}, '', '/');
+      }
     }
 
-    processStripeReturn();
+    processStripeReturn().catch((err) => {
+      console.error('[Payment] Ralat tidak dijangka semasa memproses pembayaran:', err);
+    });
   }, [registeredRunners, currentEvent.year]);
 
   // Order merchandise dibayar: kemas kini state + simpan ke Supabase
   const handleMerchOrderPaid = (order) => {
     setMerchOrders((prev) => [order, ...prev]);
-    saveMerchOrderDB(order);
+    saveMerchOrderDB(order).catch((err) => {
+      console.error('[Merchandise] Ralat menyimpan pesanan ke Supabase:', err);
+    });
   };
 
   const handleToggleOrderShipped = (orderRef) => {
@@ -464,7 +491,11 @@ export default function App() {
     setMerchOrders((prev) =>
       prev.map((o) => (o.orderRef === orderRef ? { ...o, shipped: !o.shipped } : o))
     );
-    if (target) toggleMerchShippedDB(orderRef, !target.shipped);
+    if (target) {
+      toggleMerchShippedDB(orderRef, !target.shipped).catch((err) => {
+        console.error('[Merchandise] Ralat mengemas kini status penghantaran:', err);
+      });
+    }
   };
 
   useEffect(() => {
@@ -602,47 +633,55 @@ export default function App() {
   };
 
   const handleProceedToFpx = async ({ category, pkg, totalAmount, addOns = [] }) => {
-    const orderRef = `PFR-${Date.now().toString().slice(-6)}`;
-    const order = {
-      orderRef,
-      fullName: formData.fullName.trim(),
-      icNumber: formData.icNumber.trim(),
-      email: formData.email.trim(),
-      phone: formData.phone.trim(),
-      size: formData.size,
-      emergency: formData.emergency.trim(),
-      category,
-      pkg,
-      addOns,
-      totalAmount,
-    };
-    setCheckoutOrder(order);
-
-    // Prefer Stripe Checkout; fall back to the built-in FPX mockup if the backend is unavailable.
     try {
-      setFpxNotice('');
-      const session = await createCheckoutSession({
-        orderId: orderRef,
-        email: order.email,
-        amountRM: totalAmount,
-        itemName: `Penang Ferry International Run — ${category.distance} (${pkg.name})`,
-        metadata: { type: 'registration', distance: category.distance, package: pkg.id },
-      });
-      saveJSON(CHECKOUT_KEYS.runner, order);
-      window.location.assign(session.url);
-      return;
+      const orderRef = `PFR-${Date.now().toString().slice(-6)}`;
+      const order = {
+        orderRef,
+        fullName: formData.fullName.trim(),
+        icNumber: formData.icNumber.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
+        size: formData.size,
+        emergency: formData.emergency.trim(),
+        category,
+        pkg,
+        addOns,
+        totalAmount,
+      };
+      setCheckoutOrder(order);
+
+      // Prefer Stripe Checkout; fall back to the built-in FPX mockup if the backend is unavailable.
+      try {
+        setFpxNotice('');
+        const session = await createCheckoutSession({
+          orderId: orderRef,
+          email: order.email,
+          amountRM: totalAmount,
+          itemName: `Penang Ferry International Run — ${category.distance} (${pkg.name})`,
+          metadata: { type: 'registration', distance: category.distance, package: pkg.id },
+        });
+        saveJSON(CHECKOUT_KEYS.runner, order);
+        window.location.assign(session.url);
+        return;
+      } catch (err) {
+        console.warn('[Stripe] Checkout tidak tersedia, guna FPX mockup:', err.message);
+        setFpxNotice(
+          `Stripe tidak dapat dihubungi (${describeCheckoutError(
+            err
+          )}). Buat masa ini pendaftaran diteruskan melalui FPX demo di bawah.`
+        );
+      }
+      navigateTo('fpx');
     } catch (err) {
-      console.warn('[Stripe] Checkout tidak tersedia, guna FPX mockup:', err.message);
+      console.error('[Registration] Ralat memproses pendaftaran:', err);
       setFpxNotice(
-        `Stripe tidak dapat dihubungi (${describeCheckoutError(
-          err
-        )}). Buat masa ini pendaftaran diteruskan melalui FPX demo di bawah.`
+        `Ralat memproses pendaftaran (${err?.message || 'ralat tidak diketahui'}). Sila cuba lagi.`
       );
+      throw err;
     }
-    navigateTo('fpx');
   };
 
-  const handleCompletePayment = (bank) => {
+  const handleCompletePayment = async (bank) => {
     const bibCategory = resolveBibCategory(checkoutOrder.icNumber, currentEvent.year);
     const newBib = generateBibNumber(registeredRunners, bibCategory);
     const fpxTxnId = `FPX${Date.now().toString().slice(-8)}`;
@@ -688,7 +727,11 @@ export default function App() {
 
     setRegisteredRunners((prev) => [newRunner, ...prev]);
     // Automatik simpan pendaftaran ke Supabase
-    saveRegistrationDB(toRegistrationRecord(newRunner, bank.name));
+    try {
+      await saveRegistrationDB(toRegistrationRecord(newRunner, bank.name));
+    } catch (err) {
+      console.error('[Registration] Ralat menyimpan pendaftaran ke Supabase:', err);
+    }
     setLastReceipt(receipt);
     setFormData((prev) => ({
       ...prev,
@@ -717,7 +760,9 @@ export default function App() {
       toggleRegistrationCheckedInDB(
         target.regId || target.id || target.bib,
         !target.kitCollected
-      );
+      ).catch((err) => {
+        console.error('[Registration] Ralat mengemas kini status kit:', err);
+      });
     }
   };
 
@@ -792,8 +837,8 @@ export default function App() {
         notice={fpxNotice}
         onCancel={() => navigateTo('register')}
         onDone={() => navigateTo('register')}
-        onCompletePayment={(bank) => {
-          const r = handleCompletePayment(bank);
+        onCompletePayment={async (bank) => {
+          const r = await handleCompletePayment(bank);
           return {
             fpxTxnId: r.fpxTxnId,
             bankName: r.bankName,

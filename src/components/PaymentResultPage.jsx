@@ -2,17 +2,29 @@ import React from 'react';
 
 export default function PaymentResultPage({ outcome, onHome, onRetry, onTrack }) {
   const success = outcome?.status === 'success';
+  const isError = outcome?.status === 'error';
 
   return (
     <div className="subpage-wrap">
       <div className="container subpage-body">
         <div className="payment-result panel-card">
-          <div className={`pr-icon ${success ? 'ok' : 'fail'}`}>{success ? '✓' : '✕'}</div>
-          <h1>{success ? 'Payment Successful' : 'Payment Unsuccessful'}</h1>
+          <div className={`pr-icon ${success ? 'ok' : 'fail'}`}>
+            {success ? '✓' : isError ? '!' : '✕'}
+          </div>
+          <h1>
+            {success
+              ? 'Payment Successful'
+              : isError
+                ? 'Payment Processing Error'
+                : 'Payment Unsuccessful'}
+          </h1>
           <p className="pr-lead">
             {success
               ? 'Thank you — your payment was received successfully.'
-              : 'Your payment was cancelled or declined. No charge was made.'}
+              : isError
+                ? outcome?.message ||
+                  'We could not confirm your payment result. Please check your order status or contact the organiser.'
+                : 'Your payment was cancelled or declined. No charge was made.'}
           </p>
 
           {outcome?.sessionId && (

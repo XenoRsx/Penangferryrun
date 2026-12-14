@@ -8,13 +8,19 @@ export default function BibCollectionPage({ participants = [], onBackHome, onReg
 
   const handleCheck = (e) => {
     e.preventDefault();
-    const found = findRunner(participants, query);
-    if (found) {
-      setResult(found);
-      setError('');
-    } else {
+    try {
+      const found = findRunner(participants, query);
+      if (found) {
+        setResult(found);
+        setError('');
+      } else {
+        setResult(null);
+        setError('No registration found. Check your IC, email, phone or bib number.');
+      }
+    } catch (err) {
+      console.error('[Bib Collection] Ralat menyemak pendaftaran:', err);
       setResult(null);
-      setError('No registration found. Check your IC, email, phone or bib number.');
+      setError('Ralat menyemak pendaftaran. Sila cuba lagi.');
     }
   };
 

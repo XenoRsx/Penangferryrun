@@ -18,6 +18,7 @@ export default function RegistrationPage({
 }) {
   const [isPaying] = useState(false);
   const [phoneError, setPhoneError] = useState('');
+  const [submitError, setSubmitError] = useState('');
   const phoneRef = useRef(null);
 
   const selectedCategory =
@@ -74,18 +75,28 @@ export default function RegistrationPage({
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitError('');
     if (!validatePhone(formData.phone)) {
       phoneRef.current?.focus();
       return;
     }
-    onProceedToFpx({
-      category: selectedCategory,
-      pkg: selectedPackage,
-      addOns: selectedAddOnList,
-      totalAmount,
-    });
+    try {
+      await onProceedToFpx({
+        category: selectedCategory,
+        pkg: selectedPackage,
+        addOns: selectedAddOnList,
+        totalAmount,
+      });
+    } catch (err) {
+      console.error('[Registration] Ralat memproses pendaftaran:', err);
+      setSubmitError(
+        err?.message
+          ? `Ralat memproses pendaftaran: ${err.message}`
+          : 'Ralat memproses pendaftaran. Sila cuba lagi.'
+      );
+    }
   };
 
   return (
@@ -127,6 +138,11 @@ export default function RegistrationPage({
         <div className="register-layout">
           <div className="panel-card">
             <form onSubmit={handleSubmit}>
+              {submitError && (
+                <div className="alert-error" role="alert">
+                  {submitError}
+                </div>
+              )}
               <div className="form-step-label">1. Select Distance Category</div>
               <div className="selector-grid two-col">
                 {RACE_CATEGORIES.map((cat) => {
