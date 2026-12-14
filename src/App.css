@@ -6400,9 +6400,9 @@ h4 {
   pointer-events: none;
   background-image: url('/logoferry.png');
   background-repeat: no-repeat;
-  background-position: left -2% center;
-  background-size: 58% auto;
-  opacity: 0.22;
+  background-position: right 12% top -2%;
+  background-size: 46% auto;
+  opacity: 0.2;
   filter: invert(1) sepia(1) saturate(2) hue-rotate(70deg) brightness(1.7);
 }
 
@@ -6414,9 +6414,9 @@ h4 {
   pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 340'%3E%3Cpath d='M60 300 C140 240 100 160 200 140 C300 120 320 210 400 180 C470 155 470 80 540 90' stroke='%23FFD400' stroke-width='7' fill='none' stroke-linecap='round' stroke-dasharray='4 16'/%3E%3Ccircle cx='60' cy='300' r='11' fill='%23FFD400'/%3E%3Ccircle cx='540' cy='90' r='11' fill='%23FFD400'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right -2% center;
-  background-size: 50% auto;
-  opacity: 0.5;
+  background-position: right -6% center;
+  background-size: 30% auto;
+  opacity: 0.55;
 }
 
 .hero-section > .container {
@@ -6647,10 +6647,10 @@ h4 {
    ========================================================= */
 .hero-slideshow {
   display: block !important;
-  inset: 0 !important;
-  opacity: 0.5;
-  -webkit-mask-image: none !important;
-  mask-image: none !important;
+  inset: 0 0 0 50% !important;
+  opacity: 0.55;
+  -webkit-mask-image: linear-gradient(270deg, #000000 72%, transparent 100%) !important;
+  mask-image: linear-gradient(270deg, #000000 72%, transparent 100%) !important;
 }
 
 .hero-slide {
