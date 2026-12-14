@@ -6412,12 +6412,11 @@ h4 {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background-image: url('/logoferry.png');
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 340'%3E%3Cpath d='M60 300 C140 240 100 160 200 140 C300 120 320 210 400 180 C470 155 470 80 540 90' stroke='%23FFD400' stroke-width='7' fill='none' stroke-linecap='round' stroke-dasharray='4 16'/%3E%3Ccircle cx='60' cy='300' r='11' fill='%23FFD400'/%3E%3Ccircle cx='540' cy='90' r='11' fill='%23FFD400'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right -120px top 30px;
-  background-size: 42% auto;
-  opacity: 0.09;
-  filter: invert(1) sepia(1) saturate(2) hue-rotate(70deg) brightness(1.7);
+  background-position: right 6% center;
+  background-size: 52% auto;
+  opacity: 0.5;
 }
 
 .hero-section > .container {
