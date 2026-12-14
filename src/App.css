@@ -6029,34 +6029,45 @@ select:focus {
 
 
 /* =========================================================
-   GRADIENT TEXT — GREEN TO YELLOW (matches reference)
+   CLEAN & READABLE HEADINGS (solid colours, no gradient text)
    ========================================================= */
 h1,
 h2,
 h3,
-h4,
-.hero-copy h1,
-.hero-copy h1 span,
-.section-head h2,
-.page-header-strip h1,
-.about-main h2,
-.about-main h3,
-.package-card h3,
-.package-price-value,
-.package-vip .package-price-value,
-.package-elite .package-price-value,
-.eyebrow-tag,
+h4 {
+  color: var(--text-main);
+}
+
+.hero-copy h1 {
+  color: #FFFFFF;
+}
+
+.hero-copy h1 span {
+  color: var(--ferry-gold);
+}
+
+.page-header-strip h1 {
+  color: #FFFFFF;
+}
+
 .footer-brand strong,
-.footer-col h4,
-.bib-pass-name,
-.bib-pass-number,
-.bib-empty-title,
-.comparison-head h3 {
-  background: linear-gradient(110deg, #1FA971 0%, #8ED13A 55%, #F2C200 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  text-shadow: none;
+.footer-col h4 {
+  color: #FFFFFF;
+}
+
+.package-vip h3 {
+  color: var(--ferry-gold);
+}
+
+.package-price-value {
+  color: var(--text-main);
+}
+
+.package-elite .package-price-value {
+  color: #2F7A4F;
+}
+
+.package-vip .package-price-value {
+  color: var(--ferry-gold);
 }
 
