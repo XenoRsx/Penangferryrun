@@ -6230,3 +6230,155 @@ h4 {
   color: #FFFFFF !important;
 }
 
+
+/* =========================================================
+   NAVBAR / SIDE NAV / FOOTER — SAME GREEN+YELLOW BLEND
+   ========================================================= */
+.mobile-topbar {
+  background:
+    radial-gradient(120% 160% at 12% 8%, rgba(22, 163, 74, 0.9) 0%, rgba(22, 163, 74, 0) 45%),
+    radial-gradient(120% 160% at 88% 92%, rgba(34, 197, 94, 0.85) 0%, rgba(34, 197, 94, 0) 50%),
+    linear-gradient(120deg, #FFD400 0%, #FFE04D 55%, #EFF04A 100%);
+  border-bottom: 1px solid rgba(7, 53, 31, 0.2);
+}
+
+.mobile-brand {
+  color: #06351F;
+}
+
+.mobile-brand img {
+  filter: none;
+}
+
+.hamburger-btn {
+  border-color: rgba(7, 53, 31, 0.35);
+}
+
+.hamburger-btn .hamburger-bar {
+  background: #06351F;
+}
+
+.mobile-topbar .btn-gold {
+  background: #07351F !important;
+  color: #FFD400 !important;
+  border-color: #07351F !important;
+}
+
+/* Side navigation */
+.side-nav {
+  background:
+    radial-gradient(120% 160% at 14% 10%, rgba(22, 163, 74, 0.9) 0%, rgba(22, 163, 74, 0) 45%),
+    radial-gradient(120% 160% at 86% 92%, rgba(34, 197, 94, 0.85) 0%, rgba(34, 197, 94, 0) 50%),
+    linear-gradient(120deg, #FFD400 0%, #FFE04D 55%, #EFF04A 100%);
+  color: #0B3D2E;
+  border-right-color: rgba(7, 53, 31, 0.18);
+}
+
+.side-brand {
+  color: #06351F;
+}
+
+.side-brand img {
+  filter: none;
+}
+
+.side-brand span {
+  color: #06351F;
+}
+
+.side-close {
+  color: #06351F;
+}
+
+.side-links > li > button,
+.side-group-toggle {
+  color: #0B3D2E;
+}
+
+.side-links > li > button:hover,
+.side-group-toggle:hover {
+  background: rgba(255, 255, 255, 0.4);
+  color: #06351F;
+}
+
+.side-group-toggle.open {
+  color: #06351F;
+}
+
+.side-sub li button {
+  color: #2E4A3C;
+}
+
+.side-sub li button:hover {
+  color: #06351F;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.side-links > li > button.side-link.active {
+  color: #06351F;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: inset 2px 0 0 #06351F;
+}
+
+.side-nav-foot .btn-gold {
+  background: #07351F !important;
+  color: #FFD400 !important;
+  border-color: #07351F !important;
+}
+
+.side-social .social-badge,
+.footer-social .social-badge {
+  background: rgba(255, 255, 255, 0.5);
+  border-color: rgba(7, 53, 31, 0.25);
+  color: #06351F;
+}
+
+.side-social .social-badge:hover,
+.footer-social .social-badge:hover {
+  background: #07351F;
+  color: #FFD400;
+  border-color: #07351F;
+}
+
+/* Footer */
+.footer-band {
+  background:
+    radial-gradient(120% 160% at 12% 8%, rgba(22, 163, 74, 0.9) 0%, rgba(22, 163, 74, 0) 45%),
+    radial-gradient(120% 160% at 88% 92%, rgba(34, 197, 94, 0.85) 0%, rgba(34, 197, 94, 0) 50%),
+    linear-gradient(120deg, #FFD400 0%, #FFE04D 55%, #EFF04A 100%);
+  color: #0B3D2E;
+  border-top: 3px solid #07351F;
+}
+
+.footer-brand strong,
+.footer-col h4 {
+  color: #06351F;
+}
+
+.footer-brand span,
+.footer-about,
+.footer-address,
+.footer-col p a,
+.footer-nav button {
+  color: #0B3D2E;
+}
+
+.footer-nav button:hover,
+.footer-col p a:hover,
+.footer-bottom-inner button:hover {
+  color: #06351F;
+}
+
+.footer-bottom {
+  border-top-color: rgba(7, 53, 31, 0.2);
+}
+
+.footer-bottom-inner,
+.footer-bottom-inner button {
+  color: #0B3D2E;
+}
+
+.footer-logo-badge {
+  background: rgba(255, 255, 255, 0.6);
+}
+
