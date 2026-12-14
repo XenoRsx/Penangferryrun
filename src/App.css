@@ -6400,9 +6400,9 @@ h4 {
   pointer-events: none;
   background-image: url('/logoferry.png');
   background-repeat: no-repeat;
-  background-position: right 12% top -2%;
-  background-size: 46% auto;
-  opacity: 0.2;
+  background-position: left -4% center;
+  background-size: 68% auto;
+  opacity: 0.16;
   filter: invert(1) sepia(1) saturate(2) hue-rotate(70deg) brightness(1.7);
 }
 
@@ -6647,10 +6647,10 @@ h4 {
    ========================================================= */
 .hero-slideshow {
   display: block !important;
-  inset: 0 0 0 50% !important;
-  opacity: 0.55;
-  -webkit-mask-image: linear-gradient(270deg, #000000 72%, transparent 100%) !important;
-  mask-image: linear-gradient(270deg, #000000 72%, transparent 100%) !important;
+  inset: 0 50% 0 0 !important;
+  opacity: 0.5;
+  -webkit-mask-image: linear-gradient(90deg, #000000 72%, transparent 100%) !important;
+  mask-image: linear-gradient(90deg, #000000 72%, transparent 100%) !important;
 }
 
 .hero-slide {
@@ -6660,5 +6660,15 @@ h4 {
 
 .hero-overlay {
   display: none !important;
+}
+
+
+/* Small gold ferry icon next to the hero title */
+.hero-title-icon {
+  display: block;
+  width: 54px;
+  height: auto;
+  margin: 0 0 0.5rem;
+  filter: invert(1) sepia(1) saturate(4) hue-rotate(5deg) brightness(1.15);
 }
 

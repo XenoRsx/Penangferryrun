@@ -1015,6 +1015,12 @@ export default function App() {
                   <span className="dot-sep">•</span>
                   <span>{currentEvent.dateLabel}</span>
                 </div>
+                <img
+                  src="/logoferry.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="hero-title-icon"
+                />
                 <h1>
                   From the Straits
                   <br />
