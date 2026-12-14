@@ -7367,3 +7367,160 @@ h4 {
 @media (prefers-reduced-motion: reduce) {
   .vp-panel, .vp-plate { animation: none; }
 }
+
+/* ---------- Runner Entitlements + Sizing Guide (class bermula ks-) ---------- */
+.ks {
+  padding: 4.5rem 0;
+  color: #fff;
+  background:
+    radial-gradient(70% 45% at 75% 0%, rgba(34, 150, 90, 0.55), transparent 70%),
+    linear-gradient(180deg, #0c4a32 0%, #0a3d2a 50%, #083222 100%);
+}
+.ks-wrap { max-width: 1000px; }
+.ks h2 { color: #fff; font-size: clamp(1.7rem, 3vw, 2.2rem); margin: 0.25rem 0 0.5rem; }
+.ks-eyebrow { color: #e3c65a; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.ks-sub { color: #b9d3c4; font-size: 0.9rem; max-width: 420px; }
+.ks button { font-family: inherit; cursor: pointer; }
+
+.ks-stage { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; align-items: end; margin-top: 2rem; }
+.ks-item { display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none; color: #dcebe2; }
+.ks-product { display: flex; align-items: flex-end; justify-content: center; width: 82%; height: 210px; position: relative; z-index: 1; margin-bottom: -10px; }
+.ks-product img { max-width: 100%; max-height: 100%; border-radius: 10px; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.45)); transition: transform 0.3s ease; }
+.ks-item:hover img { transform: translateY(-10px); }
+.ks-stand {
+  position: relative;
+  width: 100%;
+  background:
+    repeating-linear-gradient(60deg, transparent 0 9px, rgba(227, 198, 90, 0.22) 9px 10px),
+    repeating-linear-gradient(-60deg, transparent 0 9px, rgba(227, 198, 90, 0.22) 9px 10px),
+    linear-gradient(90deg, #123f2e, #2a6a4c 40%, #0f3325);
+  box-shadow: 0 18px 24px rgba(0, 0, 0, 0.4);
+}
+/* podium bulat */
+.ks-stand.round { height: 52px; border-radius: 0 0 50% 50% / 0 0 18px 18px; }
+.ks-stand.round::before {
+  content: '';
+  position: absolute;
+  inset: -16px 0 auto 0;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid #d9bd6a;
+  background: radial-gradient(#2f6b4f, #17442f);
+}
+/* podium kotak */
+.ks-stand.box { height: 84px; }
+.ks-stand.box::before { content: ''; position: absolute; inset: -8px -3px auto -3px; height: 10px; border-radius: 2px; background: linear-gradient(#f3e3b3, #bfa460); }
+.ks-label { margin-top: 0.75rem; font-size: 0.8rem; font-weight: 600; }
+
+.ks-sizing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 2.5rem; align-items: center; margin-top: 4rem; }
+.ks-sizes { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: 1.25rem; padding: 4px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.14); }
+.ks-sizes button { padding: 0.35rem 0; border: 0; border-radius: 5px; background: none; color: #dcebe2; font-size: 0.78rem; font-weight: 700; }
+.ks-sizes button.active { background: #eef8f0; color: #083222; }
+.ks-measure { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0.4rem 0 1.25rem; padding: 0.6rem 0; border-radius: 8px; background: rgba(255, 255, 255, 0.07); text-align: center; }
+.ks-measure dt { color: #9dbcab; font-size: 0.65rem; text-transform: uppercase; }
+.ks-measure dd { margin: 0; font-weight: 700; font-size: 0.9rem; }
+.ks-btn { padding: 0.65rem 1.2rem; border: 0; border-radius: 6px; background: #229a55; color: #fff; font-weight: 700; font-size: 0.85rem; }
+.ks-btn:hover { background: #2bb466; }
+
+.ks-carousel { position: relative; padding: 1rem 2.5rem; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.07); }
+.ks-slide { display: flex; align-items: center; justify-content: center; width: 100%; height: 320px; padding: 0; border: 0; background: none; }
+.ks-slide img { max-width: 100%; max-height: 100%; border-radius: 8px; }
+.ks-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: 0; border-radius: 50%; background: #fff; color: #083222; font-size: 1.3rem; line-height: 1; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); }
+.ks-arrow.prev { left: -12px; }
+.ks-arrow.next { right: -12px; }
+.ks-table { margin-top: 2rem; background: #fff; color: #07351f; }
+
+@media (max-width: 800px) {
+  .ks-stage { grid-template-columns: repeat(2, 1fr); row-gap: 2.5rem; }
+  .ks-product { height: 160px; }
+  .ks-sizing { grid-template-columns: minmax(0, 1fr); }
+  .ks-slide { height: 260px; }
+}
+
+/* ---------- Podium 3D ---------- */
+.ks-product { margin-bottom: -20px; }
+.ks-stand {
+  --pattern:
+    repeating-linear-gradient(60deg, transparent 0 9px, rgba(227, 198, 90, 0.28) 9px 10px),
+    repeating-linear-gradient(-60deg, transparent 0 9px, rgba(227, 198, 90, 0.28) 9px 10px);
+  box-shadow: none;
+  filter: drop-shadow(0 20px 14px rgba(0, 0, 0, 0.5));
+}
+
+/* silinder: badan melengkung + muka atas bujur */
+.ks-stand.round {
+  width: 100%;
+  height: 76px;
+  margin-top: 0;
+  border-radius: 0 0 50% 50% / 0 0 22px 22px;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0) 30%, rgba(255, 255, 255, 0.16) 45%, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, 0.7)),
+    var(--pattern),
+    #1f5a41;
+}
+.ks-stand.round::before {
+  inset: -22px 0 auto 0;
+  height: 44px;
+  box-sizing: border-box;
+  border: 3px solid #d9bd6a;
+  background: radial-gradient(ellipse at 45% 35%, #4a9670, #1d5039 75%);
+}
+
+/* kubus: muka depan, atas dan sisi */
+.ks-stand.box {
+  --d: 22px;
+  width: calc(100% - var(--d));
+  height: 92px;
+  align-self: flex-start;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.25)),
+    var(--pattern),
+    #1f5a41;
+  border-top: 3px solid #e8d391;
+}
+.ks-stand.box::before {
+  inset: auto 0 100% 0;
+  height: var(--d);
+  border-radius: 0;
+  background: linear-gradient(180deg, #3f8a66, #2a6c4d);
+  border-top: 2px solid #e8d391;
+  transform-origin: bottom;
+  transform: skewX(-45deg);
+}
+.ks-stand.box::before { bottom: calc(100% + 3px); }
+.ks-stand.box::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 100%;
+  width: var(--d);
+  height: calc(100% + 3px);
+  background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.6)), var(--pattern), #1f5a41;
+  border-top: 3px solid #a89255;
+  transform-origin: left;
+  transform: skewY(-45deg);
+}
+/* produk duduk di atas muka podium, bukan menutup depannya */
+.ks-product { margin-bottom: -4px; }
+.ks-item:has(.ks-stand.box) .ks-product { margin-bottom: 12px; }
+
+/* ---------- Kad VIP: hijau gelap dengan cahaya emas di bucu (sama gaya hero) ---------- */
+.packages-grid .package-card.package-vip {
+  background:
+    radial-gradient(90% 55% at 100% 0%, rgba(255, 212, 0, 0.38), transparent 70%),
+    linear-gradient(170deg, #0d4a32 0%, #053020 60%, #032318 100%);
+  border: 1px solid rgba(255, 212, 0, 0.55);
+  border-top: 4px solid #ffd400;
+  box-shadow: 0 18px 40px rgba(5, 48, 32, 0.35);
+  color: #fff;
+}
+.package-card.package-vip h3,
+.package-card.package-vip .package-price-value,
+.package-card.package-vip .check-list li::before { color: #ffd84a; }
+.package-card.package-vip .package-tagline,
+.package-card.package-vip .package-price-label,
+.package-card.package-vip .check-list li { color: #e4f0e8; }
+.package-card.package-vip .package-badge { background: #ffd400; color: #053020; }
+.package-card.package-vip .package-price-block { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 212, 0, 0.3); }
+.package-card.package-vip .btn-gold { background: #ffd400; border-color: #ffd400; color: #053020; }
+.package-card.package-vip .btn-gold:hover { background: #ffe14d; border-color: #ffe14d; }

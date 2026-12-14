@@ -126,6 +126,144 @@ function InteractiveCountdown({ event }) {
 const STORAGE_KEY_RUNNERS = 'penang_ferry_run_participants_v1';
 const STORAGE_KEY_MERCH_ORDERS = 'penang_ferry_run_merch_orders_v1';
 
+/** Gambar dengan sandaran: cuba PNG lutsinar dulu, kalau tak ada guna gambar asal. */
+function KitImage({ src, fallback, alt }) {
+  return (
+    <img
+      src={src}
+      alt={alt}
+      onError={(e) => {
+        if (e.currentTarget.dataset.fallback) return;
+        e.currentTarget.dataset.fallback = '1';
+        e.currentTarget.src = fallback;
+      }}
+    />
+  );
+}
+
+const KIT_ITEMS = [
+  { label: '5 KM Jersey', title: '5 KM Event Jersey — Yellow & Crimson Edition', src: '/kit-jersey5.png', fallback: '/tshirt5km.jpeg', stand: 'round' },
+  { label: '5 KM Medal', title: '5 KM Silver-Tone Finisher Medal', src: '/kit-medal5.png', fallback: '/medal5km.jpeg', stand: 'box' },
+  { label: '10 KM Medal', title: '10 KM Gold-Tone Finisher Medal', src: '/kit-medal10.png', fallback: '/medal10km.jpeg', stand: 'box' },
+  { label: '10 KM Jersey', title: '10 KM Event Jersey — Charcoal & Gold Edition', src: '/kit-jersey10.png', fallback: '/tshirt10km.jpeg', stand: 'round' },
+];
+
+const SIZE_SLIDES = [
+  { title: '5 KM Event Jersey & Official Size Chart', src: '/model5km.png', fallback: '/size5km.png' },
+  { title: '10 KM Event Jersey & Official Size Chart', src: '/model10km.png', fallback: '/size10km.png' },
+];
+
+/** Section "Runner Entitlements" + "Sizing Guide". */
+function KitShowcase({ onOpen }) {
+  const [sizeIndex, setSizeIndex] = useState(0);
+  const [slide, setSlide] = useState(0);
+  const [showTable, setShowTable] = useState(false);
+  const row = JERSEY_SIZES[sizeIndex] || {};
+  const current = SIZE_SLIDES[slide];
+  const step = (dir) => setSlide((i) => (i + dir + SIZE_SLIDES.length) % SIZE_SLIDES.length);
+  // Buka gambar yang sedang dipaparkan (PNG atau sandaran)
+  const openShown = (e, title) => {
+    const img = e.currentTarget.querySelector('img');
+    onOpen(img.getAttribute('src'), title);
+  };
+
+  return (
+    <section id="kit" className="ks">
+      <div className="container ks-wrap">
+        <span className="ks-eyebrow">Finisher Medals &amp; Event Jerseys</span>
+        <h2>Runner Entitlements</h2>
+        <p className="ks-sub">Every runner gets a micro-dry jersey and a 3D ferry finisher medal.</p>
+
+        <div className="ks-stage">
+          {KIT_ITEMS.map((item) => (
+            <button type="button" key={item.label} className="ks-item" onClick={(e) => openShown(e, item.title)}>
+              <span className="ks-product">
+                <KitImage src={item.src} fallback={item.fallback} alt={item.title} />
+              </span>
+              <span className={`ks-stand ${item.stand}`} aria-hidden="true" />
+              <span className="ks-label">{item.label}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="ks-sizing">
+          <div className="ks-sizing-copy">
+            <span className="ks-eyebrow">Size Guide</span>
+            <h2>Sizing Guide</h2>
+            <p className="ks-sub">13 unisex sizes, 3XS–7XL. Sizes cannot be changed after registration.</p>
+
+            <div className="ks-sizes" role="group" aria-label="Choose a size">
+              {JERSEY_SIZES.map((item, i) => (
+                <button
+                  type="button"
+                  key={item.size}
+                  className={i === sizeIndex ? 'active' : ''}
+                  aria-pressed={i === sizeIndex}
+                  onClick={() => setSizeIndex(i)}
+                >
+                  {item.size}
+                </button>
+              ))}
+            </div>
+            <dl className="ks-measure" aria-live="polite">
+              {['chest', 'length', 'shoulder', 'sleeve'].map((key) => (
+                <div key={key}>
+                  <dt>{key}</dt>
+                  <dd>{row[key]}</dd>
+                </div>
+              ))}
+            </dl>
+            <button type="button" className="ks-btn" onClick={() => setShowTable((v) => !v)}>
+              {showTable ? 'Hide Measurement Table' : 'View Measurement Table'}
+            </button>
+          </div>
+
+          <div className="ks-carousel">
+            <button type="button" className="ks-slide" onClick={(e) => openShown(e, current.title)}>
+              <KitImage key={current.src} src={current.src} fallback={current.fallback} alt={current.title} />
+            </button>
+            <button type="button" className="ks-arrow prev" onClick={() => step(-1)} aria-label="Previous jersey">
+              ‹
+            </button>
+            <button type="button" className="ks-arrow next" onClick={() => step(1)} aria-label="Next jersey">
+              ›
+            </button>
+          </div>
+        </div>
+
+        {showTable && (
+          <div className="size-table-wrap ks-table">
+            <table className="size-table">
+              <thead>
+                <tr>
+                  <th>Size</th>
+                  <th>Chest</th>
+                  <th>Length</th>
+                  <th>Shoulder</th>
+                  <th>Sleeve</th>
+                </tr>
+              </thead>
+              <tbody>
+                {JERSEY_SIZES.map((r) => (
+                  <tr key={r.size}>
+                    <td>
+                      <strong>{r.size}</strong>
+                    </td>
+                    <td>{r.chest}</td>
+                    <td>{r.length}</td>
+                    <td>{r.shoulder}</td>
+                    <td>{r.sleeve}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function loadInitialMerchOrders() {
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY_MERCH_ORDERS);
@@ -231,7 +369,6 @@ export default function App() {
   const [runMenuOpen, setRunMenuOpen] = useState(false);
   const [resultsMenuOpen, setResultsMenuOpen] = useState(false);
   const [activeDistanceTab, setActiveDistanceTab] = useState('10KM');
-  const [showSizeTable, setShowSizeTable] = useState(false);
   const [lightbox, setLightbox] = useState(null);
   const [isAdminAuthed, setIsAdminAuthed] = useState(
     () => window.sessionStorage.getItem('pfr_admin_authed') === '1'
@@ -1401,181 +1538,7 @@ export default function App() {
             </div>
           </section>
 
-          <section id="kit" className="section section-tinted">
-            <div className="container">
-              <div className="section-head">
-                <div>
-                  <span className="eyebrow-tag">Runner Entitlements</span>
-                  <h2>Finisher Medals, Event Jerseys &amp; Sizing</h2>
-                </div>
-                <p className="section-sub">
-                  Every runner gets a micro-dry jersey and a 3D ferry finisher medal.
-                </p>
-              </div>
-              <div className="kit-subsection">
-                <div className="subsection-title">
-                  <h3>3D Finisher Medals (5 KM Silver &amp; 10 KM Gold)</h3>
-                  <p>Navy enamel waves, a sculpted double-ended ferry, and a navy-gold lanyard.</p>
-                </div>
-                <div className="media-two-col">
-                  <article className="media-card">
-                    <div
-                      className="media-thumb"
-                      onClick={() =>
-                        setLightbox({
-                          src: '/medal5km.jpeg',
-                          title: '5 KM Silver-Tone Finisher Medal',
-                        })
-                      }
-                    >
-                      <img src="/medal5km.jpeg" alt="5 KM Finisher Medal" />
-                    </div>
-                    <div className="media-card-body">
-                      <span className="pill-label">5 KM Medal</span>
-                      <h4>Brushed Silver Penang Ferry Edition</h4>
-                      <p>
-                        Classic ferry silhouette in raised silver, with the museum crest on the
-                        reverse.
-                      </p>
-                    </div>
-                  </article>
-                  <article className="media-card">
-                    <div
-                      className="media-thumb"
-                      onClick={() =>
-                        setLightbox({
-                          src: '/medal10km.jpeg',
-                          title: '10 KM Gold-Tone Finisher Medal',
-                        })
-                      }
-                    >
-                      <img src="/medal10km.jpeg" alt="10 KM Finisher Medal" />
-                    </div>
-                    <div className="media-card-body">
-                      <span className="pill-label gold">10 KM Medal</span>
-                      <h4>Antique Gold Penang Ferry Edition</h4>
-                      <p>Antique-gold plating over navy waves for the 10 KM course.</p>
-                    </div>
-                  </article>
-                </div>
-              </div>
-              <div className="kit-subsection">
-                <div className="subsection-title">
-                  <h3>Official Event Jerseys — &quot;Run For More&quot;</h3>
-                  <p>Quick-dry, breathable fabric with reflective details for pre-dawn runs.</p>
-                </div>
-                <div className="media-two-col">
-                  <article className="media-card">
-                    <div
-                      className="media-thumb"
-                      onClick={() =>
-                        setLightbox({
-                          src: '/tshirt5km.jpeg',
-                          title: '5 KM Event Jersey — Yellow & Crimson Edition',
-                        })
-                      }
-                    >
-                      <img src="/tshirt5km.jpeg" alt="5 KM Event Jersey" />
-                    </div>
-                    <div className="media-card-body">
-                      <span className="pill-label">5 KM Jersey</span>
-                      <h4>Ferry Signal Yellow Micro-Dry Tee</h4>
-                      <p>Vibrant yellow with navy accents and a ferry chest emblem.</p>
-                    </div>
-                  </article>
-                  <article className="media-card">
-                    <div
-                      className="media-thumb"
-                      onClick={() =>
-                        setLightbox({
-                          src: '/tshirt10km.jpeg',
-                          title: '10 KM Event Jersey — Charcoal & Gold Edition',
-                        })
-                      }
-                    >
-                      <img src="/tshirt10km.jpeg" alt="10 KM Event Jersey" />
-                    </div>
-                    <div className="media-card-body">
-                      <span className="pill-label gold">10 KM Jersey</span>
-                      <h4>Harbour Charcoal Performance Tee</h4>
-                      <p>Charcoal jersey with gold accents for high-tempo 10 KM pacing.</p>
-                    </div>
-                  </article>
-                </div>
-              </div>
-              <div className="size-guide-card">
-                <div className="size-guide-head">
-                  <div>
-                    <h3>Jersey Size Measurement Guide (3XS – 7XL)</h3>
-                    <p>13 unisex sizes, 3XS–7XL. Sizes cannot be changed after registration.</p>
-                  </div>
-                  <div className="size-guide-actions">
-                    <button
-                      type="button"
-                      className="btn btn-outline-dark btn-sm"
-                      onClick={() => setShowSizeTable((prev) => !prev)}
-                    >
-                      {showSizeTable ? 'Hide Measurement Table' : 'View Measurement Table'}
-                    </button>
-                  </div>
-                </div>
-                <div className="size-posters-row">
-                  <figure
-                    className="size-poster-item"
-                    onClick={() =>
-                      setLightbox({
-                        src: '/size5km.png',
-                        title: '5 KM Event Jersey & Official Size Chart',
-                      })
-                    }
-                  >
-                    <img src="/size5km.png" alt="5 KM Jersey Size Chart" />
-                    <figcaption>5 KM Jersey &amp; Size Chart (Click to enlarge)</figcaption>
-                  </figure>
-                  <figure
-                    className="size-poster-item"
-                    onClick={() =>
-                      setLightbox({
-                        src: '/size10km.png',
-                        title: '10 KM Event Jersey & Official Size Chart',
-                      })
-                    }
-                  >
-                    <img src="/size10km.png" alt="10 KM Jersey Size Chart" />
-                    <figcaption>10 KM Jersey &amp; Size Chart (Click to enlarge)</figcaption>
-                  </figure>
-                </div>
-                {showSizeTable && (
-                  <div className="size-table-wrap">
-                    <table className="size-table">
-                      <thead>
-                        <tr>
-                          <th>Size</th>
-                          <th>Chest</th>
-                          <th>Length</th>
-                          <th>Shoulder</th>
-                          <th>Sleeve</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {JERSEY_SIZES.map((row) => (
-                          <tr key={row.size}>
-                            <td>
-                              <strong>{row.size}</strong>
-                            </td>
-                            <td>{row.chest}</td>
-                            <td>{row.length}</td>
-                            <td>{row.shoulder}</td>
-                            <td>{row.sleeve}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </div>
-            </div>
-          </section>
+          <KitShowcase onOpen={(src, title) => setLightbox({ src, title })} />
 
           <section id="packages" className="section section-light">
             <div className="container">
