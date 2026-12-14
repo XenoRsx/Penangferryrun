@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;700&family=Oswald:wght@700&display=swap');
 :root {
   color-scheme: light;
 
@@ -6667,3 +6668,150 @@ h4 {
 /* (hero title icon removed) */
 
 
+
+/* =========================================================
+   REKA BENTUK BARU — TOP BAR + HERO (hijau & emas)
+   Semua class bermula "pf-" supaya tidak bertembung dengan CSS lama
+   ========================================================= */
+.pf-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem clamp(0.75rem, 1.3vw, 1.5rem);
+  min-height: 58px;
+  background: linear-gradient(90deg, #07402c 0%, #0c4a2f 55%, #4d5a1c 100%);
+  border-bottom: 1px solid rgba(232, 199, 90, 0.25);
+}
+.pf-topbar-left { display: flex; align-items: center; }
+.pf-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #f1d86a;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.pf-brand img {
+  height: 26px;
+  filter: invert(1) sepia(1) saturate(5) hue-rotate(5deg);
+}
+/* Butang Register guna gaya lama; di sini cuma kedudukannya */
+.pf-register { justify-self: end; margin-right: clamp(0rem, 12vw, 12rem); }
+.pf-topbar .btn-gold {
+  background: var(--ferry-gold) !important;
+  color: #07351F !important;
+  border-color: var(--ferry-gold) !important;
+}
+
+/* ---------- Hero ---------- */
+.pf-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 5.5rem 1.5rem 3rem;
+  color: #fff;
+  background:
+    radial-gradient(60% 75% at 100% 0%, rgba(214, 160, 20, 0.95) 0%, rgba(150, 140, 30, 0.45) 45%, transparent 75%),
+    radial-gradient(90% 90% at 40% 30%, #14603f 0%, #0b442e 55%, #06301f 100%);
+}
+.pf-art { position: absolute; inset: 0; pointer-events: none; }
+.pf-art svg { position: absolute; }
+.pf-art-ferry { left: 0; top: 0.75rem; width: min(30vw, 430px); color: rgba(94, 201, 150, 0.45); }
+.pf-art-route { right: -1rem; top: 0; width: min(36vw, 520px); color: rgba(240, 205, 60, 0.75); }
+
+.pf-hero-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+  max-width: 970px;
+  margin: 0 auto;
+}
+.pf-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+.pf-title {
+  font-family: 'Oswald', Impact, sans-serif;
+  font-size: clamp(2.5rem, 4.8vw, 4.3rem);
+  line-height: 1.04;
+  text-transform: uppercase;
+  margin-bottom: 1.25rem;
+  filter: drop-shadow(0 3px 0 rgba(3, 30, 18, 0.8));
+}
+.pf-title span {
+  white-space: nowrap;
+  display: block;
+  width: fit-content;
+  padding-bottom: 0.14em;
+  color: #e9c85a;
+  -webkit-text-stroke: 1px #fff0a8;
+  /* ombak di bawah setiap baris */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='14'%3E%3Cpath d='M0 9q22-12 45 0t45 0' fill='none' stroke='%23a8ead0' stroke-width='3'/%3E%3C/svg%3E") left bottom / 90px 14px repeat-x;
+}
+.pf-lead { max-width: 470px; margin-bottom: 1.6rem; font-size: 1.02rem; line-height: 1.6; }
+
+/* Countdown guna gaya lama; cuma dirapatkan ke kiri */
+.pf-copy .countdown-panel { margin-left: 0; margin-right: 0; }
+
+/* ---------- Skrin kecil ---------- */
+@media (max-width: 900px) {
+  .pf-brand span { display: none; }
+  .pf-register { margin-right: 0; }
+  .pf-hero { padding-top: 2.5rem; }
+  .pf-hero-grid { grid-template-columns: minmax(0, 1fr); max-width: 520px; }
+  .pf-art-ferry { width: 70vw; opacity: 0.5; }
+  .pf-art-route { opacity: 0.3; width: 80vw; }
+}
+
+/* ---------- Countdown interaktif ---------- */
+.pf-count .countdown-box {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.pf-count .countdown-box:hover { transform: translateY(-4px); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35); }
+.pf-count .countdown-box:active { transform: scale(0.95); }
+.pf-count .countdown-box.selected {
+  border-color: var(--ferry-gold);
+  box-shadow: 0 0 0 2px var(--ferry-gold), 0 0 18px rgba(255, 212, 0, 0.4);
+}
+.pf-count .countdown-num { animation: pf-flip 0.4s ease; }
+.pf-count-hint { margin-top: 0.7rem; text-align: center; font-size: 0.78rem; color: #e6f2e9; }
+@keyframes pf-flip {
+  from { transform: rotateX(-80deg); opacity: 0.2; }
+  to { transform: rotateX(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-count .countdown-num { animation: none; }
+  .pf-count .countdown-box { transition: none; }
+}
+
+/* Lukisan feri dipindahkan ke bawah kanan, supaya gambar latar di kiri jelas */
+.pf-art svg.pf-art-ferry {
+  left: auto;
+  top: auto;
+  right: max(2rem, calc(50% - 480px));
+  bottom: 0.5rem;
+  width: min(20vw, 270px);
+}
+
+/* Warna navbar: hijau gelap rata + garisan emas di bawah */
+.pf-topbar {
+  background: #04291c;
+  border-bottom: 2px solid var(--ferry-gold);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+.pf-brand { color: #fff; }
+.pf-topbar .hamburger-btn { border-color: rgba(255, 212, 0, 0.5); }
+.pf-topbar .hamburger-btn .hamburger-bar { background: var(--ferry-gold); }

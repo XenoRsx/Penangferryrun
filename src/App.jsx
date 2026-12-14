@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './App.css';
 import AdminPage from './components/AdminPage';
-import CountdownTimer from './components/CountdownTimer';
 import FpxMockupPage from './components/FpxMockupPage';
 import RegistrationPage from './components/RegistrationPage';
 import MerchandiseSection from './components/MerchandiseSection';
@@ -45,7 +44,83 @@ import {
   DEFAULT_PRODUCTS,
 } from './data/siteStore';
 
+// Gambar latar hero (belah kiri, di belakang tajuk)
 const HERO_SLIDES = ['/background.jpg', '/background1.jpg', '/background2.jpg'];
+
+/** Lukisan garisan di latar hero: feri + ombak (kiri), laluan larian (kanan). */
+function HeroArt() {
+  return (
+    <div className="pf-art" aria-hidden="true">
+      <svg className="pf-art-ferry" viewBox="0 0 420 240" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M10 150H390L362 186H42Z M48 150V104H350V150 M72 104V74H322V104 M150 74V52H250V74" />
+        <path d="M98 52V8 M300 74V6 M98 14l22 8-22 8 M300 12l22 8-22 8 M180 52V34h40v18" />
+        <path d="M62 116h30v22H62z M106 116h30v22h-30z M150 116h30v22h-30z M194 116h30v22h-30z M238 116h30v22h-30z M282 116h30v22h-30z" />
+        <path d="M84 82h24v14H84z M124 82h24v14h-24z M164 82h24v14h-24z M204 82h24v14h-24z M244 82h24v14h-24z M284 82h24v14h-24z" />
+        <path d="M0 202q26-14 52 0t52 0t52 0t52 0t52 0t52 0t52 0t52 0 M20 222q26-14 52 0t52 0t52 0t52 0t52 0t52 0t52 0" />
+      </svg>
+      <svg className="pf-art-route" viewBox="0 0 520 640" fill="none" stroke="currentColor" strokeLinejoin="round" strokeLinecap="round">
+        <path strokeWidth="3" d="M20 40L96 96L150 70L236 128L330 116L352 60L470 44L512 92" />
+        <path strokeWidth="8" d="M492 130L392 138C350 142 372 196 330 206C270 220 250 268 290 296C336 328 440 236 470 290C500 346 330 330 326 392C322 452 470 410 462 476C454 540 334 500 330 566L372 624" />
+        <path strokeWidth="2" d="M506 150L406 158C372 164 396 210 344 226C290 240 280 270 304 282C348 306 448 214 490 280C526 356 348 348 346 394C342 434 488 392 482 478C472 566 356 518 352 566L396 616" />
+        <path strokeWidth="2" d="M60 0L190 74 M420 20V0 M404 150l-26-34 M300 470l-90 46l-20 80" />
+        <circle cx="392" cy="138" r="9" /><circle cx="330" cy="566" r="9" />
+      </svg>
+    </div>
+  );
+}
+
+/** Countdown interaktif: klik satu kotak untuk lihat jumlah baki dalam unit itu. */
+function InteractiveCountdown({ event }) {
+  const [now, setNow] = useState(() => Date.now());
+  const [selected, setSelected] = useState(null);
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const left = Math.max(0, new Date(event.targetIso).getTime() - now) || 0;
+  const units = [
+    { label: 'Days', value: Math.floor(left / 86400000), size: 86400000 },
+    { label: 'Hours', value: Math.floor(left / 3600000) % 24, size: 3600000 },
+    { label: 'Minutes', value: Math.floor(left / 60000) % 60, size: 60000 },
+    { label: 'Seconds', value: Math.floor(left / 1000) % 60, size: 1000 },
+  ];
+  const picked = units.find((u) => u.label === selected);
+
+  return (
+    <div className="countdown-panel pf-count">
+      <div className="countdown-meta">
+        <span>Race Day Countdown</span>
+        <span>{event.dateLabel}</span>
+      </div>
+      <div className="countdown-grid">
+        {units.map((u) => (
+          <button
+            type="button"
+            key={u.label}
+            className={`countdown-box ${selected === u.label ? 'selected' : ''}`}
+            aria-pressed={selected === u.label}
+            onClick={() => setSelected((prev) => (prev === u.label ? null : u.label))}
+          >
+            {/* key berubah bila nombor berubah, jadi animasi flip dimainkan semula */}
+            <span className="countdown-num" key={u.value}>
+              {String(u.value).padStart(2, '0')}
+            </span>
+            <span className="countdown-unit">{u.label}</span>
+          </button>
+        ))}
+      </div>
+      <p className="pf-count-hint" aria-live={picked && picked.label !== 'Seconds' ? 'polite' : 'off'}>
+        {left === 0
+          ? 'Race day is here!'
+          : picked
+            ? `${Math.floor(left / picked.size).toLocaleString('en-MY')} ${picked.label.toLowerCase()} to go`
+            : 'Tap a box to see the total time left'}
+      </p>
+    </div>
+  );
+}
 
 const STORAGE_KEY_RUNNERS = 'penang_ferry_run_participants_v1';
 const STORAGE_KEY_MERCH_ORDERS = 'penang_ferry_run_merch_orders_v1';
@@ -739,35 +814,33 @@ export default function App() {
 
   return (
     <div id="top" className="app-shell">
-      {/* Mobile top bar (desktop uses the side nav) */}
-      <header className="mobile-topbar">
-        <button
-          type="button"
-          className={`hamburger-btn ${menuOpen ? 'open' : ''}`}
-          onClick={() => setMenuOpen((prev) => !prev)}
-          aria-expanded={menuOpen}
-          aria-label="Toggle navigation menu"
-        >
-          <span className="hamburger-bar" />
-          <span className="hamburger-bar" />
-          <span className="hamburger-bar" />
-        </button>
+      {/* Top bar (semua saiz skrin) */}
+      <header className="pf-topbar">
+        <div className="pf-topbar-left">
+          <button
+            type="button"
+            className={`hamburger-btn ${menuOpen ? 'open' : ''}`}
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-expanded={menuOpen}
+            aria-label="Toggle navigation menu"
+          >
+            <span className="hamburger-bar" />
+            <span className="hamburger-bar" />
+            <span className="hamburger-bar" />
+          </button>
+        </div>
         <a
           href="#top"
-          className="mobile-brand"
+          className="pf-brand"
           onClick={(e) => {
             e.preventDefault();
             navigateTo('home');
           }}
         >
-          <img src="/logoferry.png" alt="Penang Ferry Logo" />
+          <img src="/logoferry.png" alt="" />
           <span>Penang Ferry International Run</span>
         </a>
-        <button
-          type="button"
-          className="btn btn-gold btn-sm"
-          onClick={() => handleOpenRegistration()}
-        >
+        <button type="button" className="btn btn-gold btn-sm pf-register" onClick={() => handleOpenRegistration()}>
           Register
         </button>
       </header>
@@ -997,7 +1070,7 @@ export default function App() {
 
       {page === 'home' && (
         <>
-          <section className="hero-section">
+          <section className="pf-hero">
             <div className="hero-slideshow" aria-hidden="true">
               {HERO_SLIDES.map((src, index) => (
                 <div
@@ -1007,37 +1080,25 @@ export default function App() {
                 />
               ))}
             </div>
-            <div className="hero-overlay" aria-hidden="true" />
-            <div className="container hero-grid">
-              <div className="hero-copy">
-                <div className="hero-kicker">
+            <HeroArt />
+            <div className="pf-hero-grid">
+              <div className="pf-copy">
+                <div className="pf-kicker">
                   <span>{currentEvent.organizer}</span>
-                  <span className="dot-sep">•</span>
+                  <span aria-hidden="true">•</span>
                   <span>{currentEvent.dateLabel}</span>
                 </div>
-                <h1>
-                  From the Straits
-                  <br />
-                  <span>to the Streets.</span>
+                <h1 className="pf-title">
+                  <span>From The</span>
+                  <span>Straits To</span>
+                  <span>The Streets.</span>
                 </h1>
-                <p className="hero-lead">
+                <p className="pf-lead">
                   Run the waterfront. Chase the sunrise. Take on 6 KM or 12 KM through George
                   Town&apos;s living heritage — finish to a sculpted 3D Penang Ferry medal and a
                   shot at RM 20,000+ in lucky draw prizes.
                 </p>
-                <CountdownTimer key={currentEvent.targetIso} event={currentEvent} />
-                <div className="hero-actions">
-                  <button
-                    type="button"
-                    className="btn btn-gold btn-lg"
-                    onClick={() => handleOpenRegistration()}
-                  >
-                    Register for {currentEvent.year}
-                  </button>
-                  <a href="#routes" className="btn btn-outline-light btn-lg">
-                    View Route Maps
-                  </a>
-                </div>
+                <InteractiveCountdown event={currentEvent} />
               </div>
 
               <div className="hero-merch-panel">
