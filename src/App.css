@@ -6382,3 +6382,261 @@ h4 {
   background: rgba(255, 255, 255, 0.6);
 }
 
+
+/* =========================================================
+   HERO — DEEP GREEN + FAINT FERRY SKETCH + YELLOW HEADING
+   ========================================================= */
+.hero-section {
+  background-color: #0B3D2E !important;
+  background:
+    radial-gradient(120% 120% at 82% 18%, #146C43 0%, #0B3D2E 55%, #053826 100%) !important;
+}
+
+.hero-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url('/logoferry.png');
+  background-repeat: no-repeat;
+  background-position: left -40px center;
+  background-size: 70% auto;
+  opacity: 0.14;
+  filter: invert(1) sepia(1) saturate(2) hue-rotate(70deg) brightness(1.7);
+}
+
+.hero-section::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url('/logoferry.png');
+  background-repeat: no-repeat;
+  background-position: right -120px top 30px;
+  background-size: 42% auto;
+  opacity: 0.09;
+  filter: invert(1) sepia(1) saturate(2) hue-rotate(70deg) brightness(1.7);
+}
+
+.hero-section > .container {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-copy h1,
+.hero-copy h1 span {
+  color: var(--ferry-gold);
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+}
+
+.hero-kicker {
+  color: #CFE9D6;
+}
+
+.hero-lead {
+  color: #DCEFE0;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+.countdown-panel {
+  background: rgba(0, 0, 0, 0.32);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.countdown-box {
+  background: rgba(0, 0, 0, 0.32);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.countdown-num,
+.countdown-meta,
+.countdown-meta span:first-child {
+  color: var(--ferry-gold);
+}
+
+.countdown-unit {
+  color: #CFE9D6;
+}
+
+.hero-actions .btn-gold {
+  background: var(--ferry-gold) !important;
+  color: #07351F !important;
+  border-color: var(--ferry-gold) !important;
+}
+
+.hero-actions .btn-outline-light {
+  color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.5) !important;
+}
+
+.hero-merch-panel {
+  background: rgba(5, 56, 38, 0.55);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+}
+
+.hero-merch-panel-head .eyebrow-tag {
+  color: var(--ferry-gold);
+}
+
+.hero-merch-panel-head button {
+  color: #FFFFFF;
+}
+
+.hero-merch-panel-head button:hover {
+  color: var(--ferry-gold);
+}
+
+.hero-merch-panel-info strong {
+  color: #FFFFFF;
+}
+
+.hero-merch-panel-info span {
+  color: var(--ferry-gold);
+}
+
+
+/* =========================================================
+   NAVBAR / SIDE NAV / FOOTER — DEEP GREEN (match reference)
+   ========================================================= */
+.mobile-topbar {
+  background: linear-gradient(90deg, #053826 0%, #0B6B43 100%) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+.mobile-brand,
+.mobile-brand span {
+  color: #FFFFFF;
+}
+
+.mobile-brand img {
+  filter: invert(1) sepia(1) saturate(4) hue-rotate(5deg) brightness(1.1);
+}
+
+.hamburger-btn {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.hamburger-btn .hamburger-bar {
+  background: #FFFFFF;
+}
+
+.mobile-topbar .btn-gold {
+  background: var(--ferry-gold) !important;
+  color: #07351F !important;
+  border-color: var(--ferry-gold) !important;
+}
+
+.side-nav {
+  background: linear-gradient(180deg, #053826 0%, #0B6B43 100%) !important;
+  color: #DCE7DF;
+  border-right-color: rgba(255, 255, 255, 0.1);
+}
+
+.side-brand,
+.side-brand span {
+  color: #FFFFFF;
+}
+
+.side-brand img {
+  filter: invert(1) sepia(1) saturate(4) hue-rotate(5deg) brightness(1.1);
+}
+
+.side-close {
+  color: #FFFFFF;
+}
+
+.side-links > li > button,
+.side-group-toggle {
+  color: #DCE7DF;
+}
+
+.side-links > li > button:hover,
+.side-group-toggle:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+}
+
+.side-group-toggle.open {
+  color: #FFFFFF;
+}
+
+.side-sub li button {
+  color: #B9D3C2;
+}
+
+.side-sub li button:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.side-links > li > button.side-link.active {
+  color: var(--ferry-gold);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 2px 0 0 var(--ferry-gold);
+}
+
+.side-nav-foot .btn-gold {
+  background: var(--ferry-gold) !important;
+  color: #07351F !important;
+  border-color: var(--ferry-gold) !important;
+}
+
+.side-social .social-badge,
+.footer-social .social-badge {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+}
+
+.side-social .social-badge:hover,
+.footer-social .social-badge:hover {
+  background: var(--ferry-gold);
+  color: #07351F;
+  border-color: var(--ferry-gold);
+}
+
+.footer-band {
+  background: linear-gradient(160deg, #053826 0%, #0B3D2E 100%) !important;
+  color: #CFE9D6;
+  border-top: 3px solid var(--ferry-gold);
+}
+
+.footer-brand strong,
+.footer-col h4 {
+  color: #FFFFFF;
+}
+
+.footer-brand span,
+.footer-about,
+.footer-address,
+.footer-col p a,
+.footer-nav button {
+  color: #CFE9D6;
+}
+
+.footer-nav button:hover,
+.footer-col p a:hover,
+.footer-bottom-inner button:hover {
+  color: var(--ferry-gold);
+}
+
+.footer-bottom {
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+
+.footer-bottom-inner,
+.footer-bottom-inner button {
+  color: #9FB8A8;
+}
+
+.footer-logo-badge {
+  background: #FFFFFF;
+}
+
+.hero-merch-panel-thumbs button {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
