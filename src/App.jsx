@@ -1016,9 +1016,9 @@ export default function App() {
                   <span>{currentEvent.dateLabel}</span>
                 </div>
                 <h1>
-                  Run for Our Ferry.
+                  From the Straits
                   <br />
-                  <span>Run for Our Heritage.</span>
+                  <span>to the Streets.</span>
                 </h1>
                 <p className="hero-lead">
                   Run the waterfront. Chase the sunrise. Take on 6 KM or 12 KM through George
@@ -1650,7 +1650,7 @@ export default function App() {
               </div>
               <div>
                 <strong>{currentEvent.title}</strong>
-                <span>Run for Our Ferry, Run for Our Heritage.</span>
+                <span>From the Straits to the Streets.</span>
               </div>
             </div>
             <p className="footer-about">A waterfront heritage run along George Town&apos;s coast.</p>

@@ -20,7 +20,7 @@ export default function AboutPage({ onBackHome, onRegister, event = EVENT_INFO }
       <div className="container subpage-body">
         <div className="about-grid">
           <div className="about-main panel-card">
-            <h2>Run for Our Ferry. Run for Our Heritage.</h2>
+            <h2>From the Straits to the Streets.</h2>
             <p>
               A waterfront heritage run celebrating Penang&apos;s iconic double-ended ferry.
             </p>

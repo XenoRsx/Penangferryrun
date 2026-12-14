@@ -1,7 +1,7 @@
 export const EVENT_INFO = {
   title: 'Penang Ferry International Run 2027',
   shortTitle: 'Penang Ferry International Run',
-  tagline: 'Run for Our Ferry, Run for Our Heritage',
+  tagline: 'From the Straits to the Streets',
   organizer: 'Penang Ferry Museum',
   dateLabel: 'Sunday, 22 August 2027',
   firstFlagOff: '06:00 AM MYT',
