@@ -388,8 +388,33 @@ export function resolveBibCategory(icNumber, eventYear = 2027, profile = {}) {
 }
 
 /**
- * Generates a unique bib: 1 category letter + 4 digits (e.g. M0001).
+ * Terbitkan label + warna bib daripada rekod peserta.
+ * Digunakan selepas data disegerakkan dari Supabase (jadual `registrations`
+ * tiada kolum bib_category/bib_color), supaya warna bib tidak jatuh ke
+ * warna default hijau bila metadata tempatan hilang.
  */
+export function resolveRunnerBibMeta(runner, eventYear = 2027) {
+  const icNumber = runner?.icNumber || runner?.ic || '';
+  const derived = resolveBibCategory(icNumber, eventYear, {
+    gender: runner?.gender,
+    age: runner?.age,
+  });
+
+  const label = String(runner?.bibCategory || '').trim();
+  const selected = String(runner?.gender || '').trim().toLowerCase();
+  const wantsFemale = selected.startsWith('f');
+  const wantsMale = selected.startsWith('m');
+  const conflict =
+    (wantsFemale && /\b(men|male)\b/i.test(label) && !/women|female/i.test(label)) ||
+    (wantsMale && /women|female/i.test(label));
+
+  return {
+    bibCategory: !label || conflict ? derived.label : label,
+    bibColor: !runner?.bibColor || conflict ? derived.color : runner.bibColor,
+  };
+}
+
+
 export function generateBibNumber(runners = [], bibCategory) {
   const letter = (bibCategory && bibCategory.letter) || 'M';
   const existing = new Set((runners || []).map((r) => r.bib).filter(Boolean));

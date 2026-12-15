@@ -21,15 +21,18 @@ const BIB_COLORS = {
 };
 const DEFAULT_COLOR = '#0b6b43'; // jantina tak dapat dikenal pasti
 
-/** Jantina: dari label kategori, kalau tiada guna digit akhir MyKad (ganjil = lelaki). */
-export function getBibColor({ category, bibCategory, icNumber }) {
+/** Jantina: pilihan pendaftaran diutamakan, kemudian label kategori, kemudian digit akhir MyKad. */
+export function getBibColor({ category, bibCategory, icNumber, gender }) {
   const label = String(bibCategory || '').toLowerCase();
+  const selected = String(gender || '').trim().toLowerCase();
   const ic = String(icNumber || '').replace(/[-\s]/g, '');
-  let gender = '';
-  if (/women|female|wanita|perempuan/.test(label)) gender = 'female';
-  else if (/\b(men|male|lelaki)\b/.test(label)) gender = 'male';
-  else if (/^\d{12}$/.test(ic)) gender = Number(ic[11]) % 2 ? 'male' : 'female';
-  return BIB_COLORS[`${parseInt(category, 10)}-${gender}`] || DEFAULT_COLOR;
+  let resolved = '';
+  if (selected.startsWith('f')) resolved = 'female';
+  else if (selected.startsWith('m')) resolved = 'male';
+  else if (/women|female|wanita|perempuan|girls/.test(label)) resolved = 'female';
+  else if (/\b(men|male|lelaki|boys)\b/.test(label)) resolved = 'male';
+  else if (/^\d{12}$/.test(ic)) resolved = Number(ic[11]) % 2 ? 'male' : 'female';
+  return BIB_COLORS[`${parseInt(category, 10)}-${resolved}`] || DEFAULT_COLOR;
 }
 
 /** Bib pelari biasa (Normal & Elite). */

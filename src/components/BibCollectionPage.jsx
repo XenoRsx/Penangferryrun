@@ -106,6 +106,7 @@ export default function BibCollectionPage({ participants = [], onBackHome, onReg
                         category: result.category,
                         bibCategory: result.bibCategory,
                         icNumber: result.icNumber,
+                        gender: result.gender,
                       })}
                     />
                   )}

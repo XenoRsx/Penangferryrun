@@ -33,6 +33,7 @@ import {
   CONTACT_INFO,
   generateBibNumber,
   resolveBibCategory,
+  resolveRunnerBibMeta,
 } from './data/eventData';
 import {
   STORAGE_KEYS,
@@ -298,24 +299,28 @@ function loadInitialRunners() {
     if (saved) {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed;
+        return parsed.map((runner) => ({ ...runner, ...resolveRunnerBibMeta(runner) }));
       }
     }
   } catch {
     // ignore storage errors
   }
-  return INITIAL_RUNNERS;
+  return INITIAL_RUNNERS.map((runner) => ({ ...runner, ...resolveRunnerBibMeta(runner) }));
 }
 
 /**
  * Normalises a row returned by Supabase into the shape the UI expects.
- * The `registrations` table has no bib column, so fall back to the reg id.
+ * The `registrations` table has no bib/bib_category/bib_color columns, so
+ * those values are derived from gender + age (or the IC) instead of falling
+ * back to the default "unknown" bib colour.
  */
-function normalizeDbRunner(runner) {
+function normalizeDbRunner(runner, eventYear = 2027) {
+  const icNumber = runner.icNumber || runner.ic || '';
   return {
     ...runner,
+    ...resolveRunnerBibMeta({ ...runner, icNumber }, eventYear),
     bib: runner.bib || runner.regId || runner.id || '',
-    icNumber: runner.icNumber || runner.ic || '',
+    icNumber,
     size: runner.size || runner.tshirtSize || '',
     kitCollected: Boolean(runner.kitCollected ?? runner.checkedIn),
   };
@@ -454,7 +459,11 @@ export default function App() {
 
       if (dbRunners && dbRunners.length > 0) {
         setRegisteredRunners((prev) =>
-          mergeRecords(dbRunners.map(normalizeDbRunner), prev, (r) => r.bib)
+          mergeRecords(
+            dbRunners.map((r) => normalizeDbRunner(r, currentEvent.year)),
+            prev,
+            (r) => r.bib
+          )
         );
       }
 
@@ -482,7 +491,7 @@ export default function App() {
     return () => {
       isCancelled = true;
     };
-  }, [page]);
+  }, [page, currentEvent.year]);
 
   // Handle Stripe return URLs (/payment-success or /payment-cancel) dengan Jana Bib Pusat (Supabase)
   useEffect(() => {
@@ -527,7 +536,7 @@ export default function App() {
             const dbRunners = await fetchRegistrationsDB();
             if (dbRunners && dbRunners.length > 0) {
               latestRunners = mergeRecords(
-                dbRunners.map(normalizeDbRunner),
+                dbRunners.map((r) => normalizeDbRunner(r, currentEvent.year)),
                 registeredRunners,
                 (r) => r.bib
               );
