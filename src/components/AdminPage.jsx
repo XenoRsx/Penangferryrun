@@ -180,6 +180,7 @@ export default function AdminPage({
       'Email',
       'Phone',
       'Gender',
+      'Age',
       'Category',
       'Package',
       'Size',
@@ -195,6 +196,7 @@ export default function AdminPage({
       p.email || '-',
       p.phone || '-',
       p.gender || '-',
+      p.age || '-',
       p.category || '-',
       p.pkg || '-',
       p.size || '-',
@@ -869,6 +871,10 @@ export default function AdminPage({
                 <strong>{selectedParticipant.gender || '—'}</strong>
               </div>
               <div>
+                <span>Age</span>
+                <strong>{selectedParticipant.age ? `${selectedParticipant.age} years` : '—'}</strong>
+              </div>
+              <div>
                 <span>Emergency Contact</span>
                 <strong>{selectedParticipant.emergency || '-'}</strong>
               </div>
@@ -934,12 +940,30 @@ export default function AdminPage({
                     <label htmlFor="editGender">Gender</label>
                     <select
                       id="editGender"
-                      value={editForm.gender || 'Male'}
+                      value={
+                        String(editForm.gender || '')
+                          .toLowerCase()
+                          .startsWith('f')
+                          ? 'Female'
+                          : 'Male'
+                      }
                       onChange={(e) => setEditForm((p) => ({ ...p, gender: e.target.value }))}
                     >
                       <option value="Male">Male</option>
                       <option value="Female">Female</option>
                     </select>
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="editAge">Age (years)</label>
+                    <input
+                      id="editAge"
+                      type="number"
+                      min="5"
+                      max="100"
+                      step="1"
+                      value={editForm.age ?? ''}
+                      onChange={(e) => setEditForm((p) => ({ ...p, age: e.target.value }))}
+                    />
                   </div>
                   <div className="form-group">
                     <label htmlFor="editEmergency">Emergency Contact</label>
@@ -1001,6 +1025,16 @@ export default function AdminPage({
                     className="btn btn-primary"
                     onClick={() => {
                       const updates = { ...editForm };
+                      // Normalisasi gender supaya "Female" tidak bertukar jadi "Male" bila disimpan
+                      updates.gender = String(updates.gender || '')
+                        .toLowerCase()
+                        .startsWith('f')
+                        ? 'Female'
+                        : 'Male';
+                      updates.age =
+                        updates.age === '' || updates.age === null || updates.age === undefined
+                          ? ''
+                          : Number(updates.age);
                       if (onUpdateParticipant)
                         onUpdateParticipant(selectedParticipant.bib, updates);
                       setSelectedParticipant((prev) => (prev ? { ...prev, ...updates } : null));

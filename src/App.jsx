@@ -380,6 +380,7 @@ export default function App() {
     email: '',
     phone: '',
     gender: 'Male',
+    age: '',
     categoryId: '12KM',
     packageId: 'standard',
     size: 'M',
@@ -543,7 +544,10 @@ export default function App() {
           if (existingBySession) {
             runnerInfo = existingBySession;
           } else {
-            const bibCategory = resolveBibCategory(pendingRunner.icNumber, currentEvent.year);
+            const bibCategory = resolveBibCategory(pendingRunner.icNumber, currentEvent.year, {
+              gender: pendingRunner.gender,
+              age: pendingRunner.age,
+            });
             const bib = generateBibNumber(latestRunners, bibCategory);
 
             const runner = {
@@ -554,7 +558,8 @@ export default function App() {
               icNumber: pendingRunner.icNumber,
               email: pendingRunner.email,
               phone: pendingRunner.phone,
-              gender: pendingRunner.gender || 'Male',
+              gender: pendingRunner.gender === 'Female' ? 'Female' : 'Male',
+              age: pendingRunner.age ?? '',
               emergency: pendingRunner.emergency,
               category: pendingRunner.category?.distance || '',
               pkg: pendingRunner.pkg?.adminLabel || pendingRunner.pkg?.name || '',
@@ -788,7 +793,8 @@ export default function App() {
         icNumber: formData.icNumber.trim(),
         email: formData.email.trim(),
         phone: formData.phone.trim(),
-        gender: formData.gender || 'Male',
+        gender: formData.gender === 'Female' ? 'Female' : 'Male',
+        age: formData.age === '' || formData.age == null ? '' : Number(formData.age),
         size: formData.size,
         emergency: formData.emergency.trim(),
         category,
@@ -830,7 +836,10 @@ export default function App() {
   };
 
   const handleCompletePayment = async (bank) => {
-    const bibCategory = resolveBibCategory(checkoutOrder.icNumber, currentEvent.year);
+    const bibCategory = resolveBibCategory(checkoutOrder.icNumber, currentEvent.year, {
+      gender: checkoutOrder.gender,
+      age: checkoutOrder.age,
+    });
     const newBib = generateBibNumber(registeredRunners, bibCategory);
     const fpxTxnId = `FPX${Date.now().toString().slice(-8)}`;
     const now = new Date();
@@ -850,7 +859,8 @@ export default function App() {
       icNumber: checkoutOrder.icNumber,
       email: checkoutOrder.email,
       phone: checkoutOrder.phone,
-      gender: checkoutOrder.gender || 'Male',
+      gender: checkoutOrder.gender === 'Female' ? 'Female' : 'Male',
+      age: checkoutOrder.age ?? '',
       emergency: checkoutOrder.emergency,
       category: checkoutOrder.category.distance,
       pkg: checkoutOrder.pkg.adminLabel || checkoutOrder.pkg.name,
@@ -870,6 +880,7 @@ export default function App() {
       category: checkoutOrder.category.distance,
       pkg: checkoutOrder.pkg.name,
       size: checkoutOrder.size,
+      age: checkoutOrder.age ?? '',
       bankName: bank.name,
       amount: checkoutOrder.totalAmount,
     };
@@ -888,6 +899,7 @@ export default function App() {
       icNumber: '',
       email: '',
       phone: '',
+      age: '',
       emergency: '',
       addOns: {},
     }));
@@ -895,9 +907,31 @@ export default function App() {
   };
 
   const handleUpdateParticipant = (originalBib, updates) => {
+    const target = registeredRunners.find((r) => r.bib === originalBib);
+    if (!target) return;
+
+    const merged = { ...target, ...updates };
+    // Kira semula kategori bib ikut gender + umur yang dikemaskini admin,
+    // supaya label "Men/Women" tidak lagi bercanggah dengan pilihan pendaftaran.
+    const bibCategory = resolveBibCategory(merged.icNumber, currentEvent.year, {
+      gender: merged.gender,
+      age: merged.age,
+    });
+    // Hormati label bib yang admin taip sendiri; jika tidak, guna hasil kiraan gender + umur.
+    const categoryManuallyEdited =
+      updates.bibCategory !== undefined && updates.bibCategory !== target.bibCategory;
+    const updated = {
+      ...merged,
+      bibCategory: categoryManuallyEdited ? updates.bibCategory : bibCategory.label,
+      bibColor: categoryManuallyEdited ? merged.bibColor : bibCategory.color,
+    };
+
     setRegisteredRunners((prev) =>
-      prev.map((r) => (r.bib === originalBib ? { ...r, ...updates } : r))
+      prev.map((r) => (r.bib === originalBib ? updated : r))
     );
+    saveRegistrationDB(toRegistrationRecord(updated, updated.bank || 'FPX')).catch((err) => {
+      console.error('[Registration] Ralat menyimpan kemas kini peserta:', err);
+    });
   };
 
   const handleToggleKitCollected = (bib) => {
@@ -979,6 +1013,12 @@ export default function App() {
                 : 'None',
           },
           { label: 'Jersey Size', value: checkoutOrder.size },
+          {
+            label: 'Gender / Age',
+            value: `${checkoutOrder.gender || '—'}${
+              checkoutOrder.age ? ` · ${checkoutOrder.age} yrs` : ''
+            }`,
+          },
           { label: 'Buyer Email', value: checkoutOrder.email },
         ]}
         cancelLabel="Cancel & Return to Registration"

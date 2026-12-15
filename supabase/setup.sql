@@ -59,6 +59,7 @@ create table if not exists public.registrations (
   email text default '',
   phone text default '',
   gender text default 'Male',
+  age integer,
   nationality text default 'Malaysian',
   category text default '12KM',
   tshirt_size text default 'M',
@@ -80,6 +81,7 @@ alter table public.registrations add column if not exists ic_passport text defau
 alter table public.registrations add column if not exists email text default '';
 alter table public.registrations add column if not exists phone text default '';
 alter table public.registrations add column if not exists gender text default 'Male';
+alter table public.registrations add column if not exists age integer;
 alter table public.registrations add column if not exists nationality text default 'Malaysian';
 alter table public.registrations add column if not exists category text default '12KM';
 alter table public.registrations add column if not exists tshirt_size text default 'M';

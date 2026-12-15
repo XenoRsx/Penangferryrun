@@ -338,25 +338,51 @@ export const BIB_CATEGORIES = [
 const DEFAULT_BIB_CATEGORY = BIB_CATEGORIES[0];
 
 /**
- * Resolve gender + age category from a Malaysian IC (YYMMDD-PB-###G).
- * Falls back to Men Open when the IC/passport is not a valid MY IC.
+ * Extract gender + age from a Malaysian IC (YYMMDD-PB-###G).
+ * Returns null when the IC/passport is not a valid MY IC.
  */
-export function resolveBibCategory(icNumber, eventYear = 2027) {
+export function parseIcProfile(icNumber, eventYear = 2027) {
   const digits = String(icNumber || '').replace(/\D/g, '');
-  if (digits.length < 12) return DEFAULT_BIB_CATEGORY;
+  if (digits.length < 12) return null;
   const yy = parseInt(digits.slice(0, 2), 10);
   const mm = parseInt(digits.slice(2, 4), 10);
   const dd = parseInt(digits.slice(4, 6), 10);
-  if (!(mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31)) return DEFAULT_BIB_CATEGORY;
+  if (!(mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31)) return null;
   const currentYY = eventYear % 100;
   const year = yy <= currentYY ? 2000 + yy : 1900 + yy;
   const age = eventYear - year;
   const last = parseInt(digits.slice(-1), 10);
-  const gender = last % 2 === 1 ? 'M' : 'F';
+  return { age, gender: last % 2 === 1 ? 'M' : 'F' };
+}
+
+/**
+ * Resolve the bib category from the runner's declared gender + age.
+ * The runner's own selection always wins; the IC/passport is only a
+ * fallback when age is missing, so a female runner registered with an
+ * odd-digit IC or a foreign passport still gets a Women/Girls category.
+ */
+export function resolveBibCategory(icNumber, eventYear = 2027, profile = {}) {
+  const ic = parseIcProfile(icNumber, eventYear);
+  const rawGender = String(profile.gender || '').trim().toLowerCase();
+  const gender = rawGender.startsWith('m')
+    ? 'M'
+    : rawGender.startsWith('f')
+      ? 'F'
+      : ic?.gender;
+  const rawAge = Number(profile.age);
+  const age = Number.isFinite(rawAge) && rawAge > 0 ? Math.floor(rawAge) : ic?.age;
+
+  if (!gender) return DEFAULT_BIB_CATEGORY;
+  if (!Number.isFinite(age)) {
+    // Gender diketahui tetapi umur tiada — jangan jatuh ke Men Open.
+    return gender === 'M' ? BIB_CATEGORIES[0] : BIB_CATEGORIES[1];
+  }
+
   const found = BIB_CATEGORIES.find(
     (c) => c.gender === gender && age >= c.min && age <= c.max
   );
   if (found) return found;
+  if (age <= 12) return gender === 'M' ? BIB_CATEGORIES[4] : BIB_CATEGORIES[5];
   if (age >= 40) return gender === 'M' ? BIB_CATEGORIES[2] : BIB_CATEGORIES[3];
   return gender === 'M' ? BIB_CATEGORIES[0] : BIB_CATEGORIES[1];
 }
@@ -475,6 +501,8 @@ export const INITIAL_RUNNERS = [
     icNumber: '940518-07-5123',
     email: 'syafiq.roslan@example.com',
     phone: '+60 12-488 9102',
+    gender: 'Male',
+    age: 33,
     emergency: 'Farah — +60 19-876 5432',
     category: '12 KM',
     pkg: 'Elite',
@@ -491,6 +519,8 @@ export const INITIAL_RUNNERS = [
     icNumber: '971102-07-6044',
     email: 'meiling.tan@example.com',
     phone: '+60 16-521 3340',
+    gender: 'Female',
+    age: 30,
     emergency: 'Jason Tan — +60 16-400 8821',
     category: '6 KM',
     pkg: 'VIP',
@@ -507,6 +537,8 @@ export const INITIAL_RUNNERS = [
     icNumber: '890324-07-5581',
     email: 'karthik.s@example.com',
     phone: '+60 17-412 7789',
+    gender: 'Male',
+    age: 38,
     emergency: 'Devi — +60 17-412 7700',
     category: '12 KM',
     pkg: 'Standard',
@@ -523,6 +555,8 @@ export const INITIAL_RUNNERS = [
     icNumber: '010819-07-5210',
     email: 'nurul.huda@example.com',
     phone: '+60 13-902 1148',
+    gender: 'Female',
+    age: 26,
     emergency: 'Aziz — +60 19-442 3011',
     category: '6 KM',
     pkg: 'Standard',

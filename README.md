@@ -13,6 +13,8 @@ Data disimpan dalam `localStorage` dahulu (fallback offline), kemudian disegerak
 
 1. **Buka akses jadual** — Supabase Dashboard → SQL Editor → paste & Run `supabase/setup.sql`.
    Tanpa langkah ini, PostgREST membalas `42501 permission denied for table ...` dan data kekal dalam localStorage sahaja.
+   Jalankan semula skrip ini selepas update yang menambah kolum baharu (cth. `age` untuk umur peserta) —
+   semua arahan guna `add column if not exists`, jadi rekod sedia ada tidak terjejas.
 2. **URL projek** — guna `https://<project-ref>.supabase.co` (TANPA `/rest/v1/`).
    `src/lib/supabaseClient.js` auto-buang trailing slash dan `/rest/v1` jika tersilap tampal.
 3. **Kunci** — letak `sb_publishable_...` dalam `VITE_SUPABASE_ANON_KEY` atau `DEFAULT_SUPABASE_KEY`.

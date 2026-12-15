@@ -18,8 +18,10 @@ export default function RegistrationPage({
 }) {
   const [isPaying] = useState(false);
   const [phoneError, setPhoneError] = useState('');
+  const [ageError, setAgeError] = useState('');
   const [submitError, setSubmitError] = useState('');
   const phoneRef = useRef(null);
+  const ageRef = useRef(null);
 
   const selectedCategory =
     RACE_CATEGORIES.find((cat) => cat.id === formData.categoryId) || RACE_CATEGORIES[1];
@@ -50,6 +52,20 @@ export default function RegistrationPage({
     return true;
   };
 
+  const validateAge = (value) => {
+    const age = Number(value);
+    if (value === '' || value === null || value === undefined || !Number.isFinite(age)) {
+      setAgeError('Sila masukkan umur anda.');
+      return false;
+    }
+    if (age < 5 || age > 100) {
+      setAgeError('Umur mesti antara 5 dan 100 tahun.');
+      return false;
+    }
+    setAgeError('');
+    return true;
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -59,6 +75,12 @@ export default function RegistrationPage({
     const { value } = e.target;
     setFormData((prev) => ({ ...prev, phone: value }));
     if (phoneError && countPhoneDigits(value) >= 10) setPhoneError('');
+  };
+
+  const handleAgeChange = (e) => {
+    const { value } = e.target;
+    setFormData((prev) => ({ ...prev, age: value }));
+    if (ageError && value !== '') validateAge(value);
   };
 
   const setAddOnQty = (id, delta) => {
@@ -80,6 +102,10 @@ export default function RegistrationPage({
     setSubmitError('');
     if (!validatePhone(formData.phone)) {
       phoneRef.current?.focus();
+      return;
+    }
+    if (!validateAge(formData.age)) {
+      ageRef.current?.focus();
       return;
     }
     try {
@@ -128,7 +154,9 @@ export default function RegistrationPage({
             <strong>Registration Confirmed — Bib #{lastReceipt.bib}</strong>
             <p>
               {lastReceipt.fullName} ({lastReceipt.category} · {lastReceipt.pkg} · Size{' '}
-              {lastReceipt.size}) paid <strong>RM {lastReceipt.amount}.00</strong> via{' '}
+              {lastReceipt.size}
+              {lastReceipt.age ? ` · ${lastReceipt.age} yrs` : ''}) paid{' '}
+              <strong>RM {lastReceipt.amount}.00</strong> via{' '}
               <strong>FPX ({lastReceipt.bankName})</strong> · Reference:{' '}
               <code>{lastReceipt.fpxTxnId}</code>
             </p>
@@ -316,6 +344,38 @@ export default function RegistrationPage({
                 </div>
 
                 <div className="form-group">
+                  <label htmlFor="age">Age (years)</label>
+                  <input
+                    type="number"
+                    id="age"
+                    name="age"
+                    ref={ageRef}
+                    value={formData.age ?? ''}
+                    onChange={handleAgeChange}
+                    onBlur={(e) => {
+                      if (e.target.value !== '') validateAge(e.target.value);
+                    }}
+                    min="5"
+                    max="100"
+                    step="1"
+                    inputMode="numeric"
+                    required
+                    placeholder="30"
+                    className={ageError ? 'input-error' : undefined}
+                    aria-invalid={Boolean(ageError)}
+                    aria-describedby={ageError ? 'age-error' : undefined}
+                  />
+                  {ageError && (
+                    <small className="field-error" id="age-error" role="alert">
+                      {ageError}
+                    </small>
+                  )}
+                  <small className="field-note">
+                    Used to place you in the correct Men/Women Open or Veteran bib category.
+                  </small>
+                </div>
+
+                <div className="form-group">
                   <div className="label-row">
                     <label htmlFor="size">Event Jersey Size (3XS – 7XL)</label>
                     <button
@@ -427,6 +487,10 @@ export default function RegistrationPage({
               <div className="summary-line">
                 <span>Gender</span>
                 <strong>{formData.gender || 'Male'}</strong>
+              </div>
+              <div className="summary-line">
+                <span>Age</span>
+                <strong>{formData.age ? `${formData.age} years` : '—'}</strong>
               </div>
               <div className="summary-total">
                 <span>Total Payable</span>

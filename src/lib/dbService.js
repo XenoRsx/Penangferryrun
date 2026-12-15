@@ -100,6 +100,7 @@ export async function saveRegistrationDB(runner) {
     email: runner.email || '',
     phone: runner.phone || '',
     gender: runner.gender || 'Male',
+    age: Number.isFinite(Number(runner.age)) && Number(runner.age) > 0 ? Number(runner.age) : null,
     nationality: runner.nationality || 'Malaysian',
     category: runner.category || '10KM',
     tshirt_size: runner.tshirtSize || runner.size || 'M',
@@ -119,6 +120,18 @@ export async function saveRegistrationDB(runner) {
     .from('registrations')
     .upsert([payload], { onConflict: 'reg_id' })
     .select();
+
+  // Jika kolum `age` belum ditambah dalam Supabase, simpan semula tanpa `age`
+  // supaya pendaftaran lama masih boleh disimpan (setup.sql ada migrasi kolum ini).
+  if (error && /age/i.test(error.message || '')) {
+    const legacyPayload = { ...payload };
+    delete legacyPayload.age;
+    const retry = await supabase
+      .from('registrations')
+      .upsert([legacyPayload], { onConflict: 'reg_id' })
+      .select();
+    if (!retry.error) return retry.data?.[0] || null;
+  }
 
   if (error) {
     console.error('[Supabase] Ralat menyimpan pendaftaran:', error.message);
@@ -149,6 +162,7 @@ export async function fetchRegistrationsDB() {
     email: row.email,
     phone: row.phone,
     gender: row.gender,
+    age: row.age ?? '',
     nationality: row.nationality,
     category: row.category,
     tshirtSize: row.tshirt_size,
