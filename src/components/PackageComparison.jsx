@@ -103,6 +103,36 @@ export default function PackageComparison({
         </table>
       </div>
 
+      {/* Mobile: kad per pakej — semua ciri kelihatan tanpa skrol mendatar */}
+      <div className="cmp-mobile">
+        {packages.map((pkg, index) => (
+          <article key={pkg.id} className={`cmp-mobile-card cmp-mobile-${pkg.id}`}>
+            <div className="cmp-mobile-head">
+              <span className="cmp-name">{pkg.name}</span>
+              {pkg.badge && <span className="cmp-note">{pkg.badge}</span>}
+              <span className="cmp-price">{priceLineFor(pkg)}</span>
+            </div>
+            <ul className="cmp-mobile-list">
+              {[...rows]
+                .sort((a, b) => Number(b.included[index]) - Number(a.included[index]))
+                .map((row) => (
+                  <li key={row.label} className={row.included[index] ? 'is-in' : 'is-out'}>
+                    <span className="cmp-mobile-feature">{row.label}</span>
+                    <span className="cmp-mobile-value">{renderCell(row.included[index])}</span>
+                  </li>
+                ))}
+            </ul>
+            <button
+              type="button"
+              className="btn btn-outline-dark btn-sm btn-full"
+              onClick={() => onSelectPackage && onSelectPackage(pkg.id)}
+            >
+              Choose {pkg.name}
+            </button>
+          </article>
+        ))}
+      </div>
+
       <div className="addon-block">
         <div className="addon-head">
           <div>

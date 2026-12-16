@@ -8066,3 +8066,118 @@ h4 {
   }
 }
 
+/* =========================================================
+   PACKAGE COMPARISON — kad mudah baca pada telefon
+   ========================================================= */
+.cmp-mobile {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .comparison-block .comparison-scroll {
+    display: none;
+  }
+
+  .cmp-mobile {
+    display: grid;
+    gap: 0.9rem;
+    padding: 1rem;
+    background: var(--bg-muted);
+  }
+
+  .cmp-mobile-card {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .cmp-mobile-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.85rem 1rem;
+    background: var(--hull-navy);
+    color: #fff;
+  }
+
+  .cmp-mobile-head .cmp-name {
+    color: #fff;
+    font-size: 1.02rem;
+  }
+
+  .cmp-mobile-head .cmp-note {
+    margin-top: 0;
+    color: #c9c9c9;
+  }
+
+  .cmp-mobile-head .cmp-price {
+    margin-top: 0.25rem;
+    color: var(--ferry-gold);
+  }
+
+  .cmp-mobile-vip .cmp-mobile-head {
+    background: linear-gradient(170deg, #0d4a32 0%, #053020 60%, #032318 100%);
+    border-bottom: 2px solid #ffd400;
+  }
+
+  .cmp-mobile-vip .cmp-mobile-head .cmp-price {
+    color: #ffd84a;
+  }
+
+  .cmp-mobile-list {
+    flex: 1;
+    margin: 0;
+    padding: 0.25rem 1rem;
+    list-style: none;
+  }
+
+  .cmp-mobile-list li {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 0.84rem;
+  }
+
+  .cmp-mobile-list li:last-child {
+    border-bottom: 0;
+  }
+
+  .cmp-mobile-feature {
+    min-width: 0;
+    color: var(--text-main);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .cmp-mobile-value {
+    flex: none;
+    max-width: 45%;
+    text-align: right;
+  }
+
+  .cmp-mobile-list li.is-in .cmp-mobile-value .cmp-check {
+    color: #15803D;
+  }
+
+  .cmp-mobile-list li.is-out {
+    opacity: 0.55;
+  }
+
+  .cmp-mobile-list li.is-out .cmp-mobile-feature {
+    color: var(--text-body);
+    font-weight: 500;
+  }
+
+  .cmp-mobile-card > .btn {
+    width: calc(100% - 2rem);
+    margin: 0.75rem 1rem 1rem;
+  }
+}
+
