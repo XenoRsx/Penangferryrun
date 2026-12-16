@@ -7734,3 +7734,210 @@ h4 {
   }
 }
 
+/* =========================================================
+   ADMIN PARTICIPANTS — jadual jadi kad pada telefon
+   ========================================================= */
+.bib-tag {
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .admin-dashboard-page {
+    overflow-x: hidden;
+  }
+
+  .participants-card {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .participants-card .table-scroll {
+    overflow: visible;
+  }
+
+  .participants-table {
+    display: block;
+    min-width: 0 !important;
+  }
+
+  .participants-table thead {
+    display: none;
+  }
+
+  .participants-table tbody {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .participants-table tbody tr {
+    display: block;
+    background: var(--bg-white);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 0.8rem 0.85rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .participants-table tbody td {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: start;
+    gap: 0.3rem 0.7rem;
+    padding: 0.32rem 0;
+    border-bottom: 1px dashed var(--border-subtle);
+    font-size: 0.82rem;
+  }
+
+  .participants-table tbody td:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .participants-table tbody td::before {
+    content: attr(data-label);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #64748B;
+    padding-top: 0.12rem;
+  }
+
+  /* Semua kandungan sel masuk kolum nilai (bukan bawah label) */
+  .participants-table tbody td > * {
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  .participants-table tbody td[data-label="Bib #"] {
+    grid-template-columns: minmax(0, 1fr);
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .participants-table tbody td[data-label="Bib #"] > * {
+    grid-column: 1 / -1;
+  }
+
+  .participants-table tbody td[data-label="Bib #"]::before {
+    content: none;
+  }
+
+  .participants-table tbody td[data-label="Bib #"] .bib-tag {
+    font-size: 0.8rem;
+  }
+
+  .participants-table tbody td[data-label="Actions"] .row-actions {
+    justify-content: flex-start;
+  }
+
+  .participants-table tbody td.empty-table-cell {
+    display: block;
+    border: 0;
+    padding: 1.25rem 0.5rem !important;
+    text-align: center;
+  }
+
+  .participants-table tbody td.empty-table-cell::before {
+    content: none;
+  }
+}
+
+/* ---------- Merchandise Orders: kad pada telefon ---------- */
+@media (max-width: 700px) {
+  .orders-card {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .orders-card .table-scroll {
+    overflow: visible;
+  }
+
+  .orders-table {
+    display: block;
+    min-width: 0 !important;
+  }
+
+  .orders-table thead {
+    display: none;
+  }
+
+  .orders-table tbody {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .orders-table tbody tr {
+    display: block;
+    background: var(--bg-white);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 0.8rem 0.85rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .orders-table tbody td {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: start;
+    gap: 0.3rem 0.7rem;
+    padding: 0.32rem 0;
+    border-bottom: 1px dashed var(--border-subtle);
+    font-size: 0.82rem;
+  }
+
+  .orders-table tbody td:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .orders-table tbody td::before {
+    content: attr(data-label);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #64748B;
+    padding-top: 0.12rem;
+  }
+
+  .orders-table tbody td > * {
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  .orders-table tbody td[data-label="Order Ref"] {
+    grid-template-columns: minmax(0, 1fr);
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .orders-table tbody td[data-label="Order Ref"] > * {
+    grid-column: 1 / -1;
+  }
+
+  .orders-table tbody td[data-label="Order Ref"]::before {
+    content: none;
+  }
+
+  .orders-table tbody td[data-label="Actions"] .row-actions {
+    justify-content: flex-start;
+  }
+
+  .orders-table tbody td.empty-table-cell {
+    display: block;
+    border: 0;
+    padding: 1.25rem 0.5rem !important;
+    text-align: center;
+  }
+
+  .orders-table tbody td.empty-table-cell::before {
+    content: none;
+  }
+}
+
