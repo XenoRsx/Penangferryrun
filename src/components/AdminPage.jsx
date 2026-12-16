@@ -28,6 +28,8 @@ export default function AdminPage({
   setResults,
   products = [],
   setProducts,
+  siteContent,
+  setSiteContent,
 }) {
   // Senarai yang selamat digunakan walaupun props tidak lengkap
   const participantList = asList(participants);
@@ -364,6 +366,8 @@ export default function AdminPage({
             setResults={setResults}
             products={productList}
             setProducts={setProducts}
+            siteContent={siteContent}
+            setSiteContent={setSiteContent}
           />
         )}
 
@@ -446,9 +450,9 @@ export default function AdminPage({
             </div>
 
             {/* Participants Table */}
-            <div className="table-card">
+            <div className="table-card participants-card">
               <div className="table-scroll">
-                <table className="admin-table">
+                <table className="admin-table participants-table">
                   <thead>
                     <tr>
                       <th>Bib #</th>
@@ -470,7 +474,7 @@ export default function AdminPage({
                     ) : (
                       filteredParticipants.map((runner, idx) => (
                         <tr key={runner.bib || `runner-${idx}`}>
-                          <td>
+                          <td data-label="Bib #">
                             <span
                               className="bib-tag"
                               style={
@@ -482,28 +486,28 @@ export default function AdminPage({
                               {runner.bib || '—'}
                             </span>
                           </td>
-                          <td>
+                          <td data-label="Participant">
                             <div className="runner-cell-name">{runner.fullName || '—'}</div>
                             <div className="runner-cell-sub">
                               {runner.icNumber || 'IC N/A'} · {runner.phone || 'Phone N/A'}
                             </div>
                           </td>
-                          <td>
+                          <td data-label="Category &amp; Pkg">
                             <div className="runner-cell-name">{runner.category || '—'}</div>
                             <span className={`pkg-chip pkg-chip-${asText(runner.pkg).toLowerCase()}`}>
                               {runner.pkg || '—'}
                             </span>
                           </td>
-                          <td>
+                          <td data-label="Jersey Size">
                             <strong>{runner.size || '—'}</strong>
                           </td>
-                          <td>
+                          <td data-label="Payment &amp; Ref">
                             <div className="runner-cell-name">RM {runner.amount || '-'}</div>
                             <div className="runner-cell-sub">
                               {runner.payment || 'FPX'} · {runner.fpxTxnId || 'N/A'}
                             </div>
                           </td>
-                          <td>
+                          <td data-label="Kit Status">
                             <span
                               className={`status-pill ${
                                 runner.kitCollected ? 'status-done' : 'status-pending'
@@ -512,7 +516,7 @@ export default function AdminPage({
                               {runner.kitCollected ? 'Collected' : 'Pending'}
                             </span>
                           </td>
-                          <td>
+                          <td data-label="Actions">
                             <div className="row-actions">
                               <button
                                 type="button"
@@ -603,9 +607,9 @@ export default function AdminPage({
               </div>
             </div>
 
-            <div className="table-card">
+            <div className="table-card orders-card">
               <div className="table-scroll">
-                <table className="admin-table">
+                <table className="admin-table orders-table">
                   <thead>
                     <tr>
                       <th>Order Ref</th>
@@ -631,17 +635,17 @@ export default function AdminPage({
                         const count = items.reduce((sum, it) => sum + (Number(it?.qty) || 0), 0);
                         return (
                           <tr key={o.orderRef || `order-${idx}`}>
-                            <td>
+                            <td data-label="Order Ref">
                               <span className="bib-tag">{o.orderRef || '—'}</span>
                               <div className="runner-cell-sub">{o.paidAt || '—'}</div>
                             </td>
-                            <td>
+                            <td data-label="Customer">
                               <div className="runner-cell-name">{o.billing?.fullName || '—'}</div>
                               <div className="runner-cell-sub">
                                 {o.billing?.phone || '—'} · {o.billing?.email || '—'}
                               </div>
                             </td>
-                            <td>
+                            <td data-label="Items">
                               <div className="runner-cell-name">
                                 {count} item{count > 1 ? 's' : ''}
                               </div>
@@ -650,7 +654,7 @@ export default function AdminPage({
                                 {items.length > 1 ? ` +${items.length - 1} more` : ''}
                               </div>
                             </td>
-                            <td>
+                            <td data-label="Payment &amp; Ref">
                               <div className="runner-cell-name">
                                 RM {Number(o.total || 0).toFixed(2)}
                               </div>
@@ -658,7 +662,7 @@ export default function AdminPage({
                                 FPX ({o.bank || '—'}) · {o.fpxTxnId || 'N/A'}
                               </div>
                             </td>
-                            <td>
+                            <td data-label="Shipping">
                               <span
                                 className={`status-pill ${
                                   o.shipped ? 'status-done' : 'status-pending'
@@ -667,7 +671,7 @@ export default function AdminPage({
                                 {o.shipped ? 'Shipped' : 'Pending'}
                               </span>
                             </td>
-                            <td>
+                            <td data-label="Actions">
                               <div className="row-actions">
                                 <button
                                   type="button"

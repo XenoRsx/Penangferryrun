@@ -11,6 +11,9 @@ import {
 export default function RegistrationPage({
   formData,
   setFormData,
+  categories = RACE_CATEGORIES,
+  packages = RUNNER_PACKAGES,
+  addOnItems = ADD_ON_ITEMS,
   lastReceipt,
   onBackHome,
   onProceedToFpx,
@@ -24,14 +27,14 @@ export default function RegistrationPage({
   const ageRef = useRef(null);
 
   const selectedCategory =
-    RACE_CATEGORIES.find((cat) => cat.id === formData.categoryId) || RACE_CATEGORIES[1];
+    categories.find((cat) => cat.id === formData.categoryId) || categories[1] || categories[0];
   const selectedPackage =
-    RUNNER_PACKAGES.find((pkg) => pkg.id === formData.packageId) || RUNNER_PACKAGES[0];
+    packages.find((pkg) => pkg.id === formData.packageId) || packages[0];
   const packagePrice = getPackagePrice(selectedPackage, selectedCategory.id);
   const addOns = formData.addOns || {};
   const addOnTotal = getAddOnTotal(addOns);
   const totalAmount = packagePrice + addOnTotal;
-  const selectedAddOnList = ADD_ON_ITEMS.filter((item) => (addOns[item.id] || 0) > 0).map(
+  const selectedAddOnList = addOnItems.filter((item) => (addOns[item.id] || 0) > 0).map(
     (item) => ({
       id: item.id,
       name: item.name,
@@ -173,7 +176,7 @@ export default function RegistrationPage({
               )}
               <div className="form-step-label">1. Select Distance Category</div>
               <div className="selector-grid two-col">
-                {RACE_CATEGORIES.map((cat) => {
+                {categories.map((cat) => {
                   const active = formData.categoryId === cat.id;
                   return (
                     <button
@@ -199,7 +202,7 @@ export default function RegistrationPage({
                 2. Select Package Tier
               </div>
               <div className="selector-grid three-col">
-                {RUNNER_PACKAGES.map((pkg) => {
+                {packages.map((pkg) => {
                   const active = formData.packageId === pkg.id;
                   return (
                     <button
@@ -227,7 +230,7 @@ export default function RegistrationPage({
                 Free woven bag with any add-on.
               </p>
               <div className="addon-select-grid">
-                {ADD_ON_ITEMS.map((item) => {
+                {addOnItems.map((item) => {
                   const qty = addOns[item.id] || 0;
                   return (
                     <div

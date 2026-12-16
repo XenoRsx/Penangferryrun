@@ -4276,9 +4276,91 @@ select:focus {
   border-radius: 5px;
 }
 
+/* =========================================================
+   SITE EDITOR — CMS penuh (cards, textarea, tab responsive)
+   ========================================================= */
+.site-editor textarea {
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--bg-white);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.site-editor textarea:focus {
+  outline: none;
+  border-color: var(--hull-navy);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.12);
+}
+
+.se-tabs {
+  flex-wrap: wrap;
+}
+
+.se-card {
+  background: var(--bg-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  margin-bottom: 0.85rem;
+}
+
+.se-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.se-card-head strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  color: var(--text-main);
+}
+
+.se-card-head span {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.74rem;
+  color: var(--text-soft);
+}
+
+.se-panel .se-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
 @media (max-width: 720px) {
   .se-grid {
     grid-template-columns: 1fr;
+  }
+
+  .se-card {
+    padding: 0.8rem;
+  }
+
+  .se-card-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .se-list-row {
+    flex-wrap: wrap;
+  }
+
+  .se-product-edit input[type='text'],
+  .se-product-edit input[type='number'] {
+    width: 100%;
+    min-width: 0;
   }
 }
 
@@ -7519,6 +7601,7 @@ h4 {
 .rb-vipline span:last-child { margin-left: -0.6em; }
 
 /* =========================================================
+<<<<<<< HEAD
    LUCKY DRAW LIST — align all prize text to the left, evenly
    ========================================================= */
 .lucky-list li {
@@ -7537,3 +7620,585 @@ h4 {
 .lucky-rank {
   padding-top: 0.12rem; /* align label baseline with first line of prize text */
 }
+=======
+   ADMIN MODAL — shipping / detail rows responsif (web + mobile)
+   ========================================================= */
+.modal-card {
+  max-width: min(640px, calc(100vw - 2rem)) !important;
+  width: 100% !important;
+}
+
+/* Alamat penghantaran: jangan hadkan 60% dan jangan right-align */
+.modal-detail-list strong.modal-address {
+  max-width: 100% !important;
+  width: 100% !important;
+  text-align: left !important;
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+  line-height: 1.55 !important;
+}
+
+.modal-detail-list > div {
+  min-width: 0;
+}
+
+.order-items-box,
+.order-item-row,
+.order-total-row {
+  min-width: 0;
+}
+
+.order-item-row > div {
+  min-width: 0;
+}
+
+.order-item-row strong,
+.order-total-row span {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Telefon / tablet kecil ---------- */
+@media (max-width: 700px) {
+  .modal-backdrop {
+    padding: 0.75rem 0.6rem !important;
+  }
+
+  .modal-card {
+    max-width: 100% !important;
+    padding: 1.1rem 1rem !important;
+    border-radius: 12px !important;
+  }
+
+  .modal-head {
+    gap: 0.6rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .modal-head h3 {
+    font-size: 1.1rem !important;
+    overflow-wrap: anywhere;
+  }
+
+  /* Setiap baris jadi satu kolum: label di atas, nilai di bawah */
+  .modal-detail-list > div {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0.15rem !important;
+    padding: 0.55rem 0 !important;
+    font-size: 0.84rem !important;
+  }
+
+  .modal-detail-list span {
+    font-size: 0.72rem !important;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .modal-detail-list strong,
+  .modal-detail-list strong.modal-address {
+    width: 100% !important;
+    text-align: left !important;
+    font-size: 0.88rem;
+  }
+
+  .modal-actions {
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .modal-actions .btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .order-items-box {
+    padding: 0.85rem 0.8rem;
+    margin-top: 0.9rem;
+  }
+
+  .order-item-row {
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .order-item-row > div {
+    flex: 1 1 100%;
+  }
+
+  .order-item-row > strong {
+    white-space: nowrap;
+  }
+
+  .order-total-row {
+    gap: 0.75rem;
+  }
+
+  /* ---------- Admin dashboard: teks & jadual ikut skrin ---------- */
+  .admin-dashboard-page .page-header-strip {
+    padding: 1.5rem 0;
+  }
+
+  .admin-dashboard-page .page-header-strip h1 {
+    font-size: 1.45rem;
+  }
+
+  .admin-dashboard-page .page-header-strip p {
+    font-size: 0.85rem;
+  }
+
+  .admin-header-actions {
+    width: 100%;
+  }
+
+  .admin-header-actions .btn {
+    flex: 1 1 100%;
+  }
+
+  .admin-body {
+    padding-top: 1.25rem;
+  }
+
+  .admin-toolbar {
+    padding: 0.75rem;
+    gap: 0.6rem;
+  }
+
+  .search-wrap,
+  .filter-group {
+    flex-basis: 100%;
+    width: 100%;
+  }
+
+  .filter-group select {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .admin-table th {
+    padding: 0.55rem 0.5rem;
+    font-size: 0.68rem;
+    white-space: nowrap;
+  }
+
+  /* Jadual admin: biar boleh skrol mendatar, bukan squeeze teks sampai bertindih */
+  .table-card .admin-table {
+    min-width: 720px;
+  }
+
+  .table-scroll {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-table td {
+    padding: 0.6rem 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .runner-cell-name {
+    overflow-wrap: anywhere;
+  }
+
+  .runner-cell-sub {
+    font-size: 0.7rem;
+    overflow-wrap: anywhere;
+  }
+
+  .row-actions {
+    flex-wrap: wrap;
+  }
+
+  .btn-table,
+  .btn-table-ghost {
+    padding: 0.3rem 0.5rem;
+    font-size: 0.72rem;
+  }
+
+  .stat-card {
+    padding: 0.9rem 1rem;
+  }
+
+  .stat-card strong {
+    font-size: 1.35rem;
+  }
+
+  .stat-card span {
+    font-size: 0.75rem;
+  }
+
+  .admin-login-card {
+    padding: 1.35rem 1.1rem;
+  }
+
+  .demo-cred-box {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* =========================================================
+   ADMIN PARTICIPANTS — jadual jadi kad pada telefon
+   ========================================================= */
+.bib-tag {
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .admin-dashboard-page {
+    overflow-x: hidden;
+  }
+
+  .participants-card {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .participants-card .table-scroll {
+    overflow: visible;
+  }
+
+  .participants-table {
+    display: block;
+    min-width: 0 !important;
+  }
+
+  .participants-table thead {
+    display: none;
+  }
+
+  .participants-table tbody {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .participants-table tbody tr {
+    display: block;
+    background: var(--bg-white);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 0.8rem 0.85rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .participants-table tbody td {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: start;
+    gap: 0.3rem 0.7rem;
+    padding: 0.32rem 0;
+    border-bottom: 1px dashed var(--border-subtle);
+    font-size: 0.82rem;
+  }
+
+  .participants-table tbody td:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .participants-table tbody td::before {
+    content: attr(data-label);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #64748B;
+    padding-top: 0.12rem;
+  }
+
+  /* Semua kandungan sel masuk kolum nilai (bukan bawah label) */
+  .participants-table tbody td > * {
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  .participants-table tbody td[data-label="Bib #"] {
+    grid-template-columns: minmax(0, 1fr);
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .participants-table tbody td[data-label="Bib #"] > * {
+    grid-column: 1 / -1;
+  }
+
+  .participants-table tbody td[data-label="Bib #"]::before {
+    content: none;
+  }
+
+  .participants-table tbody td[data-label="Bib #"] .bib-tag {
+    font-size: 0.8rem;
+  }
+
+  .participants-table tbody td[data-label="Actions"] .row-actions {
+    justify-content: flex-start;
+  }
+
+  .participants-table tbody td.empty-table-cell {
+    display: block;
+    border: 0;
+    padding: 1.25rem 0.5rem !important;
+    text-align: center;
+  }
+
+  .participants-table tbody td.empty-table-cell::before {
+    content: none;
+  }
+}
+
+/* ---------- Merchandise Orders: kad pada telefon ---------- */
+@media (max-width: 700px) {
+  .orders-card {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .orders-card .table-scroll {
+    overflow: visible;
+  }
+
+  .orders-table {
+    display: block;
+    min-width: 0 !important;
+  }
+
+  .orders-table thead {
+    display: none;
+  }
+
+  .orders-table tbody {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .orders-table tbody tr {
+    display: block;
+    background: var(--bg-white);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 0.8rem 0.85rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .orders-table tbody td {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: start;
+    gap: 0.3rem 0.7rem;
+    padding: 0.32rem 0;
+    border-bottom: 1px dashed var(--border-subtle);
+    font-size: 0.82rem;
+  }
+
+  .orders-table tbody td:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .orders-table tbody td::before {
+    content: attr(data-label);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #64748B;
+    padding-top: 0.12rem;
+  }
+
+  .orders-table tbody td > * {
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  .orders-table tbody td[data-label="Order Ref"] {
+    grid-template-columns: minmax(0, 1fr);
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .orders-table tbody td[data-label="Order Ref"] > * {
+    grid-column: 1 / -1;
+  }
+
+  .orders-table tbody td[data-label="Order Ref"]::before {
+    content: none;
+  }
+
+  .orders-table tbody td[data-label="Actions"] .row-actions {
+    justify-content: flex-start;
+  }
+
+  .orders-table tbody td.empty-table-cell {
+    display: block;
+    border: 0;
+    padding: 1.25rem 0.5rem !important;
+    text-align: center;
+  }
+
+  .orders-table tbody td.empty-table-cell::before {
+    content: none;
+  }
+}
+
+/* =========================================================
+   ADMIN TABLE — desktop/web: kolum cukup lebar, teks tak pecah
+   ========================================================= */
+@media (min-width: 701px) {
+  .admin-table {
+    min-width: 860px;
+  }
+
+  .participants-table {
+    min-width: 1040px;
+  }
+
+  .admin-table th {
+    white-space: nowrap;
+  }
+
+  .participants-table td:nth-child(2) {
+    min-width: 200px;
+  }
+
+  .participants-table td:nth-child(5) {
+    min-width: 240px;
+  }
+
+  .status-pill,
+  .btn-table,
+  .btn-table-ghost,
+  .bib-tag {
+    white-space: nowrap;
+  }
+
+  .row-actions {
+    flex-wrap: nowrap;
+  }
+
+  /* Kolum Kit Status & Actions sentiasa cukup lebar */
+  .admin-table th:nth-last-child(-n + 2),
+  .admin-table td:nth-last-child(-n + 2) {
+    white-space: nowrap;
+    width: 1%;
+  }
+}
+
+/* =========================================================
+   PACKAGE COMPARISON — kad mudah baca pada telefon
+   ========================================================= */
+.cmp-mobile {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .comparison-block .comparison-scroll {
+    display: none;
+  }
+
+  .cmp-mobile {
+    display: grid;
+    gap: 0.9rem;
+    padding: 1rem;
+    background: var(--bg-muted);
+  }
+
+  .cmp-mobile-card {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .cmp-mobile-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.85rem 1rem;
+    background: var(--hull-navy);
+    color: #fff;
+  }
+
+  .cmp-mobile-head .cmp-name {
+    color: #fff;
+    font-size: 1.02rem;
+  }
+
+  .cmp-mobile-head .cmp-note {
+    margin-top: 0;
+    color: #c9c9c9;
+  }
+
+  .cmp-mobile-head .cmp-price {
+    margin-top: 0.25rem;
+    color: var(--ferry-gold);
+  }
+
+  .cmp-mobile-vip .cmp-mobile-head {
+    background: linear-gradient(170deg, #0d4a32 0%, #053020 60%, #032318 100%);
+    border-bottom: 2px solid #ffd400;
+  }
+
+  .cmp-mobile-vip .cmp-mobile-head .cmp-price {
+    color: #ffd84a;
+  }
+
+  .cmp-mobile-list {
+    flex: 1;
+    margin: 0;
+    padding: 0.25rem 1rem;
+    list-style: none;
+  }
+
+  .cmp-mobile-list li {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 0.84rem;
+  }
+
+  .cmp-mobile-list li:last-child {
+    border-bottom: 0;
+  }
+
+  .cmp-mobile-feature {
+    min-width: 0;
+    color: var(--text-main);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .cmp-mobile-value {
+    flex: none;
+    max-width: 45%;
+    text-align: right;
+  }
+
+  .cmp-mobile-list li.is-in .cmp-mobile-value .cmp-check {
+    color: #15803D;
+  }
+
+  .cmp-mobile-list li.is-out {
+    opacity: 0.55;
+  }
+
+  .cmp-mobile-list li.is-out .cmp-mobile-feature {
+    color: var(--text-body);
+    font-weight: 500;
+  }
+
+  .cmp-mobile-card > .btn {
+    width: calc(100% - 2rem);
+    margin: 0.75rem 1rem 1rem;
+  }
+}
+
+>>>>>>> a8a0939f87e926fd1fede628e6260b8c9c7a88e4

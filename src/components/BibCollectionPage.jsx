@@ -3,13 +3,19 @@ import { KIT_COLLECTION_INFO, RACE_CATEGORIES, findRunner } from '../data/eventD
 import { RunnerBib, VipBib, getBibColor } from './RaceBib';
 
 /** Masa flag off ikut jarak larian peserta (6 KM / 12 KM). */
-function resolveFlagOff(category) {
+function resolveFlagOff(category, categories = RACE_CATEGORIES) {
   const distance = parseInt(category, 10);
-  const match = RACE_CATEGORIES.find((c) => parseInt(c.distance, 10) === distance);
+  const match = categories.find((c) => parseInt(c.distance, 10) === distance);
   return match?.flagOff || 'TBA';
 }
 
-export default function BibCollectionPage({ participants = [], onBackHome, onRegister }) {
+export default function BibCollectionPage({
+  participants = [],
+  kitInfo = KIT_COLLECTION_INFO,
+  categories = RACE_CATEGORIES,
+  onBackHome,
+  onRegister,
+}) {
   const [query, setQuery] = useState('');
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
@@ -68,15 +74,15 @@ export default function BibCollectionPage({ participants = [], onBackHome, onReg
               <div className="collection-facts">
                 <div>
                   <small>Venue</small>
-                  <strong>{KIT_COLLECTION_INFO.venue}</strong>
+                  <strong>{kitInfo.venue}</strong>
                 </div>
                 <div>
                   <small>Date</small>
-                  <strong>{KIT_COLLECTION_INFO.date}</strong>
+                  <strong>{kitInfo.date}</strong>
                 </div>
                 <div>
                   <small>Time</small>
-                  <strong>{KIT_COLLECTION_INFO.time}</strong>
+                  <strong>{kitInfo.time}</strong>
                 </div>
               </div>
               <p className="field-note">Bring your IC/Passport and E-ticket.</p>
@@ -93,7 +99,7 @@ export default function BibCollectionPage({ participants = [], onBackHome, onReg
                       number={result.bib}
                       name={result.fullName}
                       distance={result.category}
-                      flagOff={resolveFlagOff(result.category)}
+                      flagOff={resolveFlagOff(result.category, categories)}
                     />
                   ) : (
                     <RunnerBib
@@ -101,7 +107,7 @@ export default function BibCollectionPage({ participants = [], onBackHome, onReg
                       name={result.fullName}
                       category={result.bibCategory || result.category}
                       distance={result.category}
-                      flagOff={resolveFlagOff(result.category)}
+                      flagOff={resolveFlagOff(result.category, categories)}
                       color={getBibColor({
                         category: result.category,
                         bibCategory: result.bibCategory,
