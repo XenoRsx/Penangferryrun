@@ -7601,7 +7601,6 @@ h4 {
 .rb-vipline span:last-child { margin-left: -0.6em; }
 
 /* =========================================================
-<<<<<<< HEAD
    LUCKY DRAW LIST — align all prize text to the left, evenly
    ========================================================= */
 .lucky-list li {
@@ -7620,7 +7619,8 @@ h4 {
 .lucky-rank {
   padding-top: 0.12rem; /* align label baseline with first line of prize text */
 }
-=======
+
+/* =========================================================
    ADMIN MODAL — shipping / detail rows responsif (web + mobile)
    ========================================================= */
 .modal-card {
@@ -8201,4 +8201,3 @@ h4 {
   }
 }
 
->>>>>>> a8a0939f87e926fd1fede628e6260b8c9c7a88e4
