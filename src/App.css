@@ -229,6 +229,19 @@ h4 {
   background: var(--tint-blue);
 }
 
+.btn-danger {
+  background: #B42318;
+  color: #FFFFFF;
+  border-color: #B42318;
+  box-shadow: 0 4px 14px rgba(180, 35, 24, 0.28);
+}
+
+.btn-danger:hover {
+  background: #8F1D14;
+  color: #FFFFFF;
+  border-color: #8F1D14;
+}
+
 .btn-outline-light {
   background: transparent;
   color: #FFFFFF;
@@ -2150,6 +2163,47 @@ select:focus {
   gap: 0.75rem;
   flex-wrap: wrap;
   margin-top: 1.35rem;
+}
+
+/* Delete confirmation dialog (admin site editor) */
+.confirm-dialog {
+  max-width: 460px;
+}
+
+.confirm-dialog-badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: #FDECEA;
+  color: #B42318;
+  border: 1px solid #F6C7C2;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.confirm-dialog-message {
+  margin: 0;
+  color: var(--text-main);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.confirm-dialog-note {
+  margin: 0.85rem 0 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: 8px;
+  background: var(--bg-muted);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-soft);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.confirm-dialog .modal-actions {
+  justify-content: flex-end;
 }
 
 .lightbox-dialog {

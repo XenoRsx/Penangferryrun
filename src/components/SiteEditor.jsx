@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import ConfirmDialog from './ConfirmDialog';
 import { MERCH_CATEGORIES } from '../data/merchData';
 import {
   cloneDefaultContent,
@@ -62,6 +63,20 @@ const TABS = [
   ['results', 'Results'],
   ['backup', 'Backup & Reset'],
 ];
+
+// Item labels used by the delete confirmation dialog (Site Editor tabs).
+const REMOVAL_TARGETS = {
+  facts: { label: 'fact', name: (item) => item?.label },
+  categories: {
+    label: 'route category',
+    name: (item) => [item?.distance, item?.title].filter(Boolean).join(' — '),
+  },
+  packages: { label: 'package', name: (item) => item?.name },
+  addOns: { label: 'add-on', name: (item) => item?.name },
+  podiumPrizes: { label: 'podium prize group', name: (item) => item?.group },
+  luckyDrawPrizes: { label: 'lucky draw prize', name: (item) => item?.rank },
+  socials: { label: 'social link', name: (item) => item?.name || item?.label },
+};
 
 function Field({ label, value, onChange, type = 'text', placeholder, min, max, step, full, children }) {
   return (
@@ -129,6 +144,8 @@ export default function SiteEditor({
   });
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState(null);
+  // Confirmation dialog: { title, message, detail, confirmLabel, action }
+  const [pendingRemoval, setPendingRemoval] = useState(null);
 
   /* ---------------- Content helpers ---------------- */
   const updateContent = (patch) => setSiteContent(normalizeSiteContent({ ...content, ...patch }));
@@ -138,7 +155,33 @@ export default function SiteEditor({
   const updateItem = (key, index, patch) =>
     setList(key, content[key].map((item, i) => (i === index ? { ...item, ...patch } : item)));
   const addItem = (key, item) => setList(key, [...content[key], item]);
-  const removeItem = (key, index) => setList(key, content[key].filter((_, i) => i !== index));
+
+  /* Every delete action must go through the confirmation dialog first. */
+  const confirmRemoval = ({ title, message, detail, confirmLabel, action }) =>
+    setPendingRemoval({ title, message, detail, confirmLabel, action });
+
+  const runPendingRemoval = () => {
+    const action = pendingRemoval?.action;
+    setPendingRemoval(null);
+    if (action) action();
+  };
+
+  const removeItem = (key, index) => {
+    const item = content[key]?.[index];
+    if (!item) return;
+    const target = REMOVAL_TARGETS[key] || { label: 'item', name: () => '' };
+    const itemName = target.name(item);
+    confirmRemoval({
+      title: 'Delete this item?',
+      message: `You are about to delete the ${target.label}${
+        itemName ? ` "${itemName}"` : ''
+      } from the site content.`,
+      detail:
+        'This action cannot be undone. Create a backup first if you need a copy.',
+      confirmLabel: 'Yes, delete',
+      action: () => setList(key, content[key].filter((_, i) => i !== index)),
+    });
+  };
 
   const setEventField = (key, type, value) => {
     setCurrentEvent((prev) => ({ ...prev, [key]: type === 'number' ? Number(value) : value }));
@@ -170,7 +213,18 @@ export default function SiteEditor({
     setNewResult({ year: '', label: '', albumUrl: '', coverImage: '' });
   };
 
-  const removeResult = (year) => setResults((prev) => prev.filter((r) => r.year !== year));
+  const removeResult = (year) => {
+    const result = results.find((r) => r.year === year);
+    confirmRemoval({
+      title: 'Delete this result?',
+      message: `You are about to delete the archive entry "${
+        result?.label || year
+      }" (${year}).`,
+      detail: 'This action cannot be undone.',
+      confirmLabel: 'Yes, delete',
+      action: () => setResults((prev) => prev.filter((r) => r.year !== year)),
+    });
+  };
 
   const download = (filename, text) => {
     const blob = new Blob([text], { type: 'application/json' });
@@ -206,13 +260,15 @@ export default function SiteEditor({
   };
 
   const resetContent = () => {
-    if (
-      window.confirm(
-        'Reset Hero, Facts, Routes, Packages, Add-ons, Prizes, Kit & Contact kepada default?'
-      )
-    ) {
-      setSiteContent(cloneDefaultContent());
-    }
+    confirmRemoval({
+      title: 'Reset site content?',
+      message:
+        'All Hero, Facts, Routes, Packages, Add-ons, Prizes, Kit & Contact content will be reset to defaults.',
+      detail:
+        'Participant records, merchandise and results will not be deleted, but current site content edits will be lost.',
+      confirmLabel: 'Yes, reset',
+      action: () => setSiteContent(cloneDefaultContent()),
+    });
   };
 
   const addProduct = (e) => {
@@ -256,11 +312,23 @@ export default function SiteEditor({
   };
 
   const removeProduct = (id) => {
-    setProducts((prev) => prev.filter((p) => p.id !== id));
-    if (editingId === id) {
-      setEditingId(null);
-      setEditForm(null);
-    }
+    const product = products.find((p) => p.id === id);
+    confirmRemoval({
+      title: 'Delete merchandise product?',
+      message: `You are about to delete the product "${
+        product?.name || id
+      }" from the merchandise catalogue.`,
+      detail:
+        'This action cannot be undone. The product will disappear from the public site immediately.',
+      confirmLabel: 'Yes, delete',
+      action: () => {
+        setProducts((prev) => prev.filter((p) => p.id !== id));
+        if (editingId === id) {
+          setEditingId(null);
+          setEditForm(null);
+        }
+      },
+    });
   };
 
   const startEdit = (p) => {
@@ -950,6 +1018,16 @@ export default function SiteEditor({
           </p>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(pendingRemoval)}
+        title={pendingRemoval?.title}
+        message={pendingRemoval?.message}
+        detail={pendingRemoval?.detail}
+        confirmLabel={pendingRemoval?.confirmLabel}
+        onConfirm={runPendingRemoval}
+        onCancel={() => setPendingRemoval(null)}
+      />
     </div>
   );
 }
