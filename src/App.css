@@ -1555,6 +1555,52 @@ h4 {
   margin-top: 0.3rem;
 }
 
+.consent-box {
+  background: var(--bg-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+}
+
+.consent-box.has-error {
+  border-color: #DC2626;
+  background: #FEF2F2;
+}
+
+.consent-text {
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--text-soft);
+  margin: 0 0 0.85rem;
+}
+
+.consent-text strong {
+  color: var(--text-main);
+}
+
+label.consent-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-bottom: 0;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+label.consent-check input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  flex: 0 0 auto;
+  margin: 0.1rem 0 0;
+  padding: 0;
+  accent-color: var(--hull-navy);
+  cursor: pointer;
+}
+
 input.input-error,
 textarea.input-error,
 select.input-error {
@@ -8199,5 +8245,116 @@ h4 {
     width: calc(100% - 2rem);
     margin: 0.75rem 1rem 1rem;
   }
+}
+
+
+/* =========================================================
+   PURCHASE REVIEW & PAYMENT SUCCESS MODALS
+   ========================================================= */
+.modal-eyebrow {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ferry-ochre);
+  margin-bottom: 0.2rem;
+}
+
+.purchase-modal,
+.success-modal {
+  max-width: 600px;
+}
+
+.modal-lead {
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--text-soft);
+  margin: 0 0 1rem;
+}
+
+.modal-lead strong {
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+.modal-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.9rem;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  background: var(--hull-navy);
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+.modal-total strong {
+  color: var(--ferry-gold);
+  font-size: 1.25rem;
+  text-align: right;
+}
+
+.modal-actions .btn {
+  flex: 1 1 180px;
+}
+
+.success-modal {
+  text-align: center;
+}
+
+.success-badge {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 0.65rem;
+  border-radius: 50%;
+  background: #DCFCE7;
+  border: 2px solid #16A34A;
+  color: #15803D;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.7rem;
+  font-weight: 900;
+}
+
+.success-head h3 {
+  margin: 0 0 0.45rem;
+  font-size: 1.4rem;
+  color: var(--hull-navy);
+}
+
+.success-head .modal-lead {
+  margin-bottom: 1rem;
+}
+
+.success-modal .modal-detail-list {
+  text-align: left;
+}
+
+.success-bib {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.85rem;
+  padding: 0.7rem 1rem;
+  border-radius: 10px;
+  background: var(--ferry-gold-soft);
+  border: 1px solid var(--ferry-gold);
+  text-align: left;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--hull-navy);
+}
+
+.success-bib strong {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
 }
 

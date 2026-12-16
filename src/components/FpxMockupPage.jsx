@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import PaymentSuccessModal from './PaymentSuccessModal';
 
 const FPX_BANKS = [
   { id: 'maybank2u', name: 'Maybank2u', short: 'M2U', color: '#ffc800', text: '#111111' },
@@ -25,7 +26,7 @@ export default function FpxMockupPage({
   onCompletePayment,
 }) {
   const [selectedBankId, setSelectedBankId] = useState(FPX_BANKS[0].id);
-  const [step, setStep] = useState('select'); // 'select' | 'login' | 'receipt'
+  const [step, setStep] = useState('select'); // 'select' | 'login'
   const [username, setUsername] = useState('runner_demo');
   const [password, setPassword] = useState('••••••••');
   const [isProcessing, setIsProcessing] = useState(false);
@@ -63,10 +64,8 @@ export default function FpxMockupPage({
           fpxTxnId: `FPX${Date.now().toString().slice(-8)}`,
           bankName: selectedBank.name,
           amount,
-          rows: [],
         }
       );
-      setStep('receipt');
     } catch (err) {
       console.error('Ralat memproses bayaran FPX:', err);
       setPaymentError(
@@ -441,104 +440,16 @@ export default function FpxMockupPage({
             </form>
           )}
 
-          {/* STEP 3: RESIT RASMI & NOMBOR BIB */}
-          {step === 'receipt' && receiptData && (
-            <div>
-              <div
-                style={{
-                  background: '#ecfdf5',
-                  border: '1px solid #a7f3d0',
-                  borderRadius: '12px',
-                  padding: '22px',
-                  textAlign: 'center',
-                  marginBottom: '22px',
-                }}
-              >
-                <div style={{ fontSize: '2.4rem', marginBottom: '6px' }}>✅</div>
-                <h3 style={{ margin: '0 0 4px 0', color: '#065f46', fontSize: '1.25rem', fontWeight: 800 }}>
-                  FPX Payment Approved!
-                </h3>
-                <p style={{ margin: 0, color: '#047857', fontSize: '0.85rem' }}>
-                  Transaction Ref: <strong>{receiptData.fpxTxnId}</strong> · {receiptData.bankName}
-                </p>
-              </div>
-
-              <div
-                style={{
-                  background: '#f8fafc',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '10px',
-                  padding: '16px 20px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '10px',
-                  marginBottom: '22px',
-                  fontSize: '0.9rem',
-                }}
-              >
-                {(receiptData.rows || []).map((row, idx) => (
-                  <div
-                    key={idx}
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      padding: row.highlight ? '10px 12px' : '4px 0',
-                      background: row.highlight ? '#E7F6EE' : 'transparent',
-                      borderRadius: row.highlight ? '8px' : 0,
-                      border: row.highlight ? '1px solid #86EFAC' : 'none',
-                    }}
-                  >
-                    <span style={{ color: '#475569', fontWeight: row.highlight ? 700 : 500 }}>
-                      {row.label}
-                    </span>
-                    <strong
-                      style={{
-                        color: '#0f172a',
-                        fontSize: row.highlight ? '1.15rem' : '0.9rem',
-                      }}
-                    >
-                      {row.value}
-                    </strong>
-                  </div>
-                ))}
-
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    borderTop: '1px solid #cbd5e1',
-                    paddingTop: '10px',
-                    marginTop: '4px',
-                    fontWeight: 800,
-                    fontSize: '1rem',
-                  }}
-                >
-                  <span>Total Paid</span>
-                  <span>RM {Number(receiptData.amount ?? amount ?? 0).toFixed(2)}</span>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={onDone || onCancel}
-                style={{
-                  width: '100%',
-                  padding: '14px',
-                  borderRadius: '10px',
-                  border: 'none',
-                  background: '#0f172a',
-                  color: '#ffffff',
-                  fontWeight: 800,
-                  cursor: 'pointer',
-                }}
-              >
-                {doneLabel}
-              </button>
-            </div>
-          )}
         </div>
       </div>
+
+      {receiptData && (
+        <PaymentSuccessModal
+          receipt={receiptData}
+          doneLabel={doneLabel}
+          onDone={onDone || onCancel}
+        />
+      )}
     </section>
   );
 }

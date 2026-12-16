@@ -7,6 +7,7 @@ import {
   getPackagePrice,
   getAddOnTotal,
 } from '../data/eventData';
+import PurchaseSummaryModal from './PurchaseSummaryModal';
 
 export default function RegistrationPage({
   formData,
@@ -19,12 +20,15 @@ export default function RegistrationPage({
   onProceedToFpx,
   onOpenImage,
 }) {
-  const [isPaying] = useState(false);
+  const [showReview, setShowReview] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [phoneError, setPhoneError] = useState('');
   const [ageError, setAgeError] = useState('');
   const [submitError, setSubmitError] = useState('');
+  const [consentError, setConsentError] = useState('');
   const phoneRef = useRef(null);
   const ageRef = useRef(null);
+  const consentRef = useRef(null);
 
   const selectedCategory =
     categories.find((cat) => cat.id === formData.categoryId) || categories[1] || categories[0];
@@ -69,6 +73,15 @@ export default function RegistrationPage({
     return true;
   };
 
+  const validateConsent = (value) => {
+    if (!value) {
+      setConsentError('Please tick the consent checkbox to continue with your registration.');
+      return false;
+    }
+    setConsentError('');
+    return true;
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -100,7 +113,7 @@ export default function RegistrationPage({
     });
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     setSubmitError('');
     if (!validatePhone(formData.phone)) {
@@ -111,6 +124,18 @@ export default function RegistrationPage({
       ageRef.current?.focus();
       return;
     }
+    if (!validateConsent(formData.consent)) {
+      consentRef.current?.focus();
+      return;
+    }
+    // Tunjuk popup ringkasan pembelian dahulu; pembayaran FPX hanya bermula selepas pesanan disahkan.
+    setShowReview(true);
+  };
+
+  const handleConfirmPayment = async () => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    setSubmitError('');
     try {
       await onProceedToFpx({
         category: selectedCategory,
@@ -120,13 +145,43 @@ export default function RegistrationPage({
       });
     } catch (err) {
       console.error('[Registration] Ralat memproses pendaftaran:', err);
+      setShowReview(false);
       setSubmitError(
         err?.message
           ? `Ralat memproses pendaftaran: ${err.message}`
           : 'Ralat memproses pendaftaran. Sila cuba lagi.'
       );
+    } finally {
+      setIsSubmitting(false);
     }
   };
+
+  const reviewRows = [
+    { label: 'Runner Name', value: formData.fullName.trim() || '—' },
+    { label: 'IC / Passport No.', value: formData.icNumber.trim() || '—' },
+    { label: 'Email (E-Ticket)', value: formData.email.trim() || '—' },
+    { label: 'Mobile Number', value: formData.phone.trim() || '—' },
+    {
+      label: 'Gender / Age',
+      value: `${formData.gender || 'Male'}${
+        formData.age ? ` · ${formData.age} yrs` : ''
+      }`,
+    },
+    {
+      label: 'Distance Category',
+      value: `${selectedCategory.distance} — ${selectedCategory.title}`,
+    },
+    { label: 'Package Tier', value: `${selectedPackage.name} Package` },
+    {
+      label: 'Add-Ons',
+      value:
+        selectedAddOnList.length > 0
+          ? selectedAddOnList.map((a) => `${a.name} ×${a.qty}`).join(', ')
+          : 'None',
+    },
+    { label: 'Jersey Size', value: formData.size },
+    { label: 'Emergency Contact', value: formData.emergency.trim() || '—' },
+  ];
 
   return (
     <div className="subpage-wrap">
@@ -419,15 +474,64 @@ export default function RegistrationPage({
                   />
                 </div>
 
+                <div className="form-group full" style={{ marginTop: '1rem' }}>
+                  <div className="form-step-label" style={{ marginBottom: '0.75rem' }}>
+                    5. Consent for Personal Data Processing
+                  </div>
+                  <div className={`consent-box ${consentError ? 'has-error' : ''}`}>
+                    <p className="consent-text">
+                      <strong>Personal Data Protection Notice:</strong> I confirm that the personal
+                      data I have provided in this registration form — my full name, IC / passport
+                      number, email address, mobile number, gender, age, emergency contact, jersey
+                      size and add-on orders — is true, accurate and complete. I consent to the
+                      organiser of the Penang Ferry International Run collecting, recording,
+                      storing, using and processing this personal data to register and manage my
+                      participation, assign my race category, bib number and entitlements, issue my
+                      E-Ticket, contact me regarding event updates and emergencies, publish race
+                      results, and comply with legal and regulatory requirements, in accordance with
+                      the Personal Data Protection Act 2010 (PDPA) of Malaysia. I understand that
+                      providing this consent is necessary to complete my registration, that my data
+                      will only be disclosed to authorised parties such as the payment gateway
+                      (Stripe / FPX), timing and results partners, medical and emergency services
+                      and relevant authorities, and that I may withdraw my consent or request
+                      access to or correction of my personal data by contacting the organiser.
+                    </p>
+                    <label className="consent-check" htmlFor="dataConsent">
+                      <input
+                        type="checkbox"
+                        id="dataConsent"
+                        name="dataConsent"
+                        ref={consentRef}
+                        checked={Boolean(formData.consent)}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setFormData((prev) => ({ ...prev, consent: checked }));
+                          if (checked) setConsentError('');
+                        }}
+                        aria-invalid={Boolean(consentError)}
+                        aria-describedby={consentError ? 'consent-error' : undefined}
+                      />
+                      <span>
+                        I have read and understood the Personal Data Protection Notice above, and I
+                        voluntarily consent to the collection and processing of my personal data for
+                        the purposes stated.
+                      </span>
+                    </label>
+                    {consentError && (
+                      <small className="field-error" id="consent-error" role="alert">
+                        {consentError}
+                      </small>
+                    )}
+                  </div>
+                </div>
+
                 <div className="form-group full" style={{ marginTop: '0.5rem' }}>
                   <button
                     type="submit"
                     className="btn btn-primary btn-full btn-lg"
-                    disabled={isPaying}
+                    disabled={isSubmitting}
                   >
-                    {isPaying
-                      ? 'Connecting to Stripe...'
-                      : `Pay with Card / FPX (RM ${totalAmount.toFixed(2)}) →`}
+                    Pay with Card / FPX (RM {totalAmount.toFixed(2)}) →
                   </button>
                 </div>
               </div>
@@ -517,6 +621,18 @@ export default function RegistrationPage({
           </aside>
         </div>
       </div>
+
+      {showReview && (
+        <PurchaseSummaryModal
+          rows={reviewRows}
+          amount={totalAmount}
+          busy={isSubmitting}
+          onConfirm={handleConfirmPayment}
+          onCancel={() => {
+            if (!isSubmitting) setShowReview(false);
+          }}
+        />
+      )}
     </div>
   );
 }

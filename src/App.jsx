@@ -386,6 +386,7 @@ export default function App() {
     size: 'M',
     emergency: '',
     addOns: {},
+    consent: false,
   });
 
   const [checkoutOrder, setCheckoutOrder] = useState(null);
@@ -809,6 +810,7 @@ export default function App() {
         age: formData.age === '' || formData.age == null ? '' : Number(formData.age),
         size: formData.size,
         emergency: formData.emergency.trim(),
+        consentGiven: formData.consent === true,
         category,
         pkg,
         addOns,
@@ -889,10 +891,14 @@ export default function App() {
       bib: newBib,
       fpxTxnId,
       fullName: checkoutOrder.fullName,
+      email: checkoutOrder.email,
+      phone: checkoutOrder.phone,
+      gender: checkoutOrder.gender,
       category: checkoutOrder.category.distance,
       pkg: checkoutOrder.pkg.name,
       size: checkoutOrder.size,
       age: checkoutOrder.age ?? '',
+      addOns: checkoutOrder.addOns || [],
       bankName: bank.name,
       amount: checkoutOrder.totalAmount,
     };
@@ -914,6 +920,7 @@ export default function App() {
       age: '',
       emergency: '',
       addOns: {},
+      consent: false,
     }));
     return receipt;
   };
@@ -1049,14 +1056,16 @@ export default function App() {
             fpxTxnId: r.fpxTxnId,
             bankName: r.bankName,
             amount: r.amount,
-            rows: [
-              { label: 'Assigned Race Bib', value: r.bib, highlight: true },
-              { label: 'Runner Name', value: r.fullName },
-              {
-                label: 'Category & Package',
-                value: `${r.category} · ${r.pkg} Package (Size ${r.size})`,
-              },
-            ],
+            bib: r.bib,
+            fullName: r.fullName,
+            email: r.email,
+            phone: r.phone,
+            gender: r.gender,
+            age: r.age,
+            category: r.category,
+            pkg: r.pkg,
+            size: r.size,
+            addOns: r.addOns,
           };
         }}
       />
