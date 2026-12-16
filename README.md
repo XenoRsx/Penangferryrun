@@ -28,6 +28,24 @@ Rekod `localStorage` yang belum ada dalam Supabase akan di-**backfill** automati
 
 
 
+## Site Editor (CMS penuh)
+
+Admin → **Site Editor** menyunting kandungan laman tanpa kod. Semua perubahan disimpan automatik
+dalam `localStorage` (`pfir_site_content_v1`) dan terus digunakan oleh laman awam:
+
+- **Event** — tajuk, tagline, organizer, tahun, tarikh, flag-off, venue, sasaran countdown; butang arkib tahun.
+- **Hero & Facts** — tajuk hero (satu baris satu span), perenggan lead, dan jalur fakta (tambah/buang).
+- **Routes** — harga asas, flag-off, cut-off, umur, imej, ringkasan laluan, checkpoint dan perks.
+- **Packages** — nama, badge, tagline, harga ikut jarak / harga tetap VIP, dan inclusions.
+  Jadual perbandingan di landing page dikira semula daripada inclusions ini.
+- **Add-ons** — nama & harga item tambahan pendaftaran.
+- **Prizes** — kumpulan hadiah podium dan senarai lucky draw.
+- **Kit Collection** — venue, tarikh, masa, poster dan polisi koleksi kit.
+- **Contact & Social** — alamat, e-mel, telefon dan pautan sosial (footer/About).
+- **Merchandise** — tambah/edit/padam produk, stok, saiz, warna, Coming Soon.
+- **Results** — arkib keputusan/tahun lalu.
+- **Backup & Reset** — muat turun/import JSON semua kandungan, atau reset kandungan kepada default.
+
 ## Admin: urus merchandise (Coming Soon) dalam Site Editor
 
 Tab **Merchandise Catalog** dalam Admin telah dibuang. Semua suntingan katalog dibuat di

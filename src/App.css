@@ -4276,9 +4276,91 @@ select:focus {
   border-radius: 5px;
 }
 
+/* =========================================================
+   SITE EDITOR — CMS penuh (cards, textarea, tab responsive)
+   ========================================================= */
+.site-editor textarea {
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--bg-white);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.site-editor textarea:focus {
+  outline: none;
+  border-color: var(--hull-navy);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.12);
+}
+
+.se-tabs {
+  flex-wrap: wrap;
+}
+
+.se-card {
+  background: var(--bg-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  margin-bottom: 0.85rem;
+}
+
+.se-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.se-card-head strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  color: var(--text-main);
+}
+
+.se-card-head span {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.74rem;
+  color: var(--text-soft);
+}
+
+.se-panel .se-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
 @media (max-width: 720px) {
   .se-grid {
     grid-template-columns: 1fr;
+  }
+
+  .se-card {
+    padding: 0.8rem;
+  }
+
+  .se-card-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .se-list-row {
+    flex-wrap: wrap;
+  }
+
+  .se-product-edit input[type='text'],
+  .se-product-edit input[type='number'] {
+    width: 100%;
+    min-width: 0;
   }
 }
 

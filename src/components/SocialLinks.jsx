@@ -24,10 +24,10 @@ const ICONS = {
   ),
 };
 
-export default function SocialLinks() {
+export default function SocialLinks({ links = SOCIAL_LINKS }) {
   return (
     <>
-      {SOCIAL_LINKS.map((social) => (
+      {links.map((social) => (
         <a
           key={social.id}
           className="social-badge"

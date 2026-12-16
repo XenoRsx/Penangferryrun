@@ -53,8 +53,14 @@ function useCountUp(target, duration = 1200) {
   return value;
 }
 
-export default function VipPage({ currentEvent, onBackHome, onRegister }) {
-  const vip = RUNNER_PACKAGES.find((pkg) => pkg.id === 'vip') || RUNNER_PACKAGES[0];
+export default function VipPage({
+  currentEvent,
+  categories = RACE_CATEGORIES,
+  packages = RUNNER_PACKAGES,
+  onBackHome,
+  onRegister,
+}) {
+  const vip = packages.find((pkg) => pkg.id === 'vip') || packages[0];
   const eventYear = currentEvent?.year || '2027';
   const price = useCountUp(Number(vip.fixedPrice) || 0);
 
@@ -67,7 +73,7 @@ export default function VipPage({ currentEvent, onBackHome, onRegister }) {
 
   const holder = name.trim() || 'Your Name';
   // Masa flag off diambil dari eventData ikut jarak yang dipilih
-  const flagOff = RACE_CATEGORIES?.find((c) => parseInt(c.distance, 10) === Number(distance))?.flagOff;
+  const flagOff = categories?.find((c) => parseInt(c.distance, 10) === Number(distance))?.flagOff;
   const total = vip.inclusions.length;
   const allPacked = total > 0 && packed.length === total;
 

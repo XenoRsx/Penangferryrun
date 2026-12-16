@@ -5,6 +5,7 @@ export const STORAGE_KEYS = {
   event: 'pfir_current_event_v2',
   results: 'pfir_results_v1',
   products: 'pfir_products_v1',
+  content: 'pfir_site_content_v1',
 };
 
 export const CHECKOUT_KEYS = {

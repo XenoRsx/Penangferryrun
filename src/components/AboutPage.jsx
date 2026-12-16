@@ -1,8 +1,15 @@
 import React from 'react';
-import { EVENT_INFO, CONTACT_INFO, RACE_CATEGORIES } from '../data/eventData';
+import { EVENT_INFO, CONTACT_INFO, RACE_CATEGORIES, SOCIAL_LINKS } from '../data/eventData';
 import SocialLinks from './SocialLinks';
 
-export default function AboutPage({ onBackHome, onRegister, event = EVENT_INFO }) {
+export default function AboutPage({
+  onBackHome,
+  onRegister,
+  event = EVENT_INFO,
+  contact = CONTACT_INFO,
+  categories = RACE_CATEGORIES,
+  socials = SOCIAL_LINKS,
+}) {
   return (
     <div className="subpage-wrap">
       <div className="page-header-strip">
@@ -51,22 +58,22 @@ export default function AboutPage({ onBackHome, onRegister, event = EVENT_INFO }
 
           <aside className="about-side panel-card">
             <h3>Visit Us</h3>
-            <address className="about-address">{CONTACT_INFO.address}</address>
+            <address className="about-address">{contact.address}</address>
             <p className="about-contact">
-              <a href={`mailto:${CONTACT_INFO.email}`}>{CONTACT_INFO.email}</a>
+              <a href={`mailto:${contact.email}`}>{contact.email}</a>
             </p>
             <p className="about-contact">
-              <a href={`tel:${CONTACT_INFO.phone.replace(/\s/g, '')}`}>{CONTACT_INFO.phone}</a>
+              <a href={`tel:${contact.phone.replace(/\s/g, '')}`}>{contact.phone}</a>
             </p>
 
             <h3>Follow Us</h3>
             <div className="footer-social">
-              <SocialLinks />
+              <SocialLinks links={socials} />
             </div>
 
             <h3>Categories</h3>
             <ul className="about-cats">
-              {RACE_CATEGORIES.map((cat) => (
+              {categories.map((cat) => (
                 <li key={cat.id}>
                   <strong>{cat.distance}</strong> — {cat.title}
                 </li>

@@ -25,12 +25,6 @@ import {
 import {
   INITIAL_RUNNERS,
   JERSEY_SIZES,
-  KIT_COLLECTION_INFO,
-  LUCKY_DRAW_PRIZES,
-  PODIUM_PRIZES,
-  RACE_CATEGORIES,
-  RUNNER_PACKAGES,
-  CONTACT_INFO,
   generateBibNumber,
   resolveBibCategory,
   resolveRunnerBibMeta,
@@ -45,6 +39,7 @@ import {
   DEFAULT_RESULTS,
   DEFAULT_PRODUCTS,
 } from './data/siteStore';
+import { DEFAULT_SITE_CONTENT, normalizeSiteContent } from './data/siteContent';
 
 // Gambar latar hero (belah kiri, di belakang tajuk)
 const HERO_SLIDES = ['/background.jpg', '/background1.jpg', '/background2.jpg'];
@@ -405,6 +400,9 @@ export default function App() {
   );
   const [results, setResults] = useState(() => loadJSON(STORAGE_KEYS.results, DEFAULT_RESULTS));
   const [products, setProducts] = useState(() => loadJSON(STORAGE_KEYS.products, DEFAULT_PRODUCTS));
+  const [siteContent, setSiteContent] = useState(() =>
+    normalizeSiteContent(loadJSON(STORAGE_KEYS.content, DEFAULT_SITE_CONTENT))
+  );
 
   useEffect(() => {
     saveJSON(STORAGE_KEYS.event, currentEvent);
@@ -417,6 +415,10 @@ export default function App() {
   useEffect(() => {
     saveJSON(STORAGE_KEYS.products, products);
   }, [products]);
+
+  useEffect(() => {
+    saveJSON(STORAGE_KEYS.content, siteContent);
+  }, [siteContent]);
 
   useEffect(() => {
     try {
@@ -700,12 +702,13 @@ export default function App() {
     if (page !== 'home') return undefined;
     const timeoutId = setTimeout(() => {
       setActiveDistanceTab((prev) => {
-        const idx = RACE_CATEGORIES.findIndex((c) => c.id === prev);
-        return RACE_CATEGORIES[(idx + 1) % RACE_CATEGORIES.length].id;
+        const list = siteContent.categories;
+        const idx = list.findIndex((c) => c.id === prev);
+        return list[(idx + 1) % list.length].id;
       });
     }, 1500);
     return () => clearTimeout(timeoutId);
-  }, [page]);
+  }, [page, siteContent.categories]);
 
   const navigateTo = (targetPage, sectionId) => {
     setMenuOpen(false);
@@ -968,14 +971,19 @@ export default function App() {
     window.sessionStorage.removeItem('pfr_admin_authed');
   };
 
+  const categories = siteContent.categories;
+  const packages = siteContent.packages;
+  const kitInfo = siteContent.kitCollection;
+  const contactInfo = siteContent.contact;
+
   const activeCategory =
-    RACE_CATEGORIES.find((c) => c.id === activeDistanceTab) || RACE_CATEGORIES[1];
+    categories.find((c) => c.id === activeDistanceTab) || categories[1] || categories[0];
 
   const cycleDistance = (dir) => {
-    const idx = RACE_CATEGORIES.findIndex((c) => c.id === activeDistanceTab);
-    const count = RACE_CATEGORIES.length;
+    const idx = categories.findIndex((c) => c.id === activeDistanceTab);
+    const count = categories.length;
     const next = (idx + dir + count) % count;
-    setActiveDistanceTab(RACE_CATEGORIES[next].id);
+    setActiveDistanceTab(categories[next].id);
   };
 
   if (paymentOutcome) {
@@ -1249,7 +1257,7 @@ export default function App() {
             Register Now
           </button>
           <div className="side-social">
-            <SocialLinks />
+            <SocialLinks links={siteContent.socials} />
           </div>
         </div>
       </aside>
@@ -1258,6 +1266,9 @@ export default function App() {
         <RegistrationPage
           formData={formData}
           setFormData={setFormData}
+          categories={categories}
+          packages={packages}
+          addOnItems={siteContent.addOns}
           lastReceipt={lastReceipt}
           onBackHome={() => navigateTo('home')}
           onProceedToFpx={handleProceedToFpx}
@@ -1282,6 +1293,8 @@ export default function App() {
           setResults={setResults}
           products={products}
           setProducts={setProducts}
+          siteContent={siteContent}
+          setSiteContent={setSiteContent}
         />
       )}
 
@@ -1307,6 +1320,9 @@ export default function App() {
           onBackHome={() => navigateTo('home')}
           onRegister={() => handleOpenRegistration()}
           event={currentEvent}
+          contact={contactInfo}
+          categories={categories}
+          socials={siteContent.socials}
         />
       )}
 
@@ -1315,6 +1331,8 @@ export default function App() {
       {page === 'bib' && (
         <BibCollectionPage
           participants={registeredRunners}
+          kitInfo={kitInfo}
+          categories={categories}
           onBackHome={() => navigateTo('home')}
           onRegister={() => handleOpenRegistration()}
         />
@@ -1323,6 +1341,8 @@ export default function App() {
       {page === 'vip' && (
         <VipPage
           currentEvent={currentEvent}
+          categories={categories}
+          packages={packages}
           onBackHome={() => navigateTo('home')}
           onRegister={() => handleOpenRegistration({ packageId: 'vip' })}
         />
@@ -1349,15 +1369,11 @@ export default function App() {
                   <span>{currentEvent.dateLabel}</span>
                 </div>
                 <h1 className="pf-title">
-                  <span>From The</span>
-                  <span>Straits To</span>
-                  <span>The Streets.</span>
+                  {siteContent.hero.titleLines.map((line, index) => (
+                    <span key={`${line}-${index}`}>{line}</span>
+                  ))}
                 </h1>
-                <p className="pf-lead">
-                  Run the waterfront. Chase the sunrise. Take on 6 KM or 12 KM through George
-                  Town&apos;s living heritage — finish to a sculpted 3D Penang Ferry medal and a
-                  shot at RM 20,000+ in lucky draw prizes.
-                </p>
+                <p className="pf-lead">{siteContent.hero.lead}</p>
                 <InteractiveCountdown event={currentEvent} />
               </div>
 
@@ -1412,22 +1428,12 @@ export default function App() {
 
           <section className="facts-strip">
             <div className="container facts-grid">
-              <div className="fact-item">
-                <small>Race Day</small>
-                <strong>{currentEvent.dateLabel}</strong>
-              </div>
-              <div className="fact-item">
-                <small>Start / Finish</small>
-                <strong>Penang Ferry Museum, Pengkalan Weld, George Town</strong>
-              </div>
-              <div className="fact-item">
-                <small>Categories</small>
-                <strong>6 KM &amp; 12 KM</strong>
-              </div>
-              <div className="fact-item">
-                <small>Kit Collection</small>
-                <strong>20–21 Aug 2027 · Ferry Museum</strong>
-              </div>
+              {siteContent.facts.map((fact, index) => (
+                <div className="fact-item" key={`${fact.label}-${index}`}>
+                  <small>{fact.label}</small>
+                  <strong>{fact.value}</strong>
+                </div>
+              ))}
             </div>
           </section>
 
@@ -1493,7 +1499,7 @@ export default function App() {
                     ‹
                   </button>
                   <div className="tab-switch" role="tablist" aria-label="Select route distance">
-                    {RACE_CATEGORIES.map((cat) => (
+                    {categories.map((cat) => (
                       <button
                         key={cat.id}
                         type="button"
@@ -1599,7 +1605,7 @@ export default function App() {
                 <p className="section-sub">Pick your distance, then choose a package tier.</p>
               </div>
               <div className="packages-grid">
-                {RUNNER_PACKAGES.map((pkg) => (
+                {packages.map((pkg) => (
                   <article key={pkg.id} className={`package-card package-${pkg.id}`}>
                     <div>
                       <div className="package-top">
@@ -1660,6 +1666,8 @@ export default function App() {
                 ))}
               </div>
               <PackageComparison
+                packages={packages}
+                addOns={siteContent.addOns}
                 onSelectPackage={(packageId) => handleOpenRegistration({ packageId })}
               />
             </div>
@@ -1692,7 +1700,7 @@ export default function App() {
                   <div className="poster-info-body">
                     <h3>Podium Cash &amp; Trophy Categories</h3>
                     <p>Top 5 win trophies; the top 3 also win cash in every division.</p>
-                    {PODIUM_PRIZES.map((p) => (
+                    {siteContent.podiumPrizes.map((p) => (
                       <div key={p.group} className="prize-group-box">
                         <strong>{p.group}</strong>
                         <small>{p.detail}</small>
@@ -1720,7 +1728,7 @@ export default function App() {
                     </div>
                     <p>Every bib enters the lucky draw at the finish.</p>
                     <ol className="lucky-list">
-                      {LUCKY_DRAW_PRIZES.map((prize) => (
+                      {siteContent.luckyDrawPrizes.map((prize) => (
                         <li key={prize.rank}>
                           <span className="lucky-rank">{prize.rank}</span>
                           <strong>{prize.item}</strong>
@@ -1740,12 +1748,12 @@ export default function App() {
                   className="collection-poster-wrap"
                   onClick={() =>
                     setLightbox({
-                      src: KIT_COLLECTION_INFO.image,
+                      src: kitInfo.image,
                       title: 'Race Kit Collection Schedule & Policies',
                     })
                   }
                 >
-                  <img src={KIT_COLLECTION_INFO.image} alt="Race Kit Collection Details" />
+                  <img src={kitInfo.image} alt="Race Kit Collection Details" />
                 </div>
                 <div className="collection-details">
                   <span className="eyebrow-tag">Pre-Race Briefing</span>
@@ -1756,21 +1764,21 @@ export default function App() {
                   <div className="collection-facts">
                     <div>
                       <small>Venue</small>
-                      <strong>{KIT_COLLECTION_INFO.venue}</strong>
+                      <strong>{kitInfo.venue}</strong>
                     </div>
                     <div>
                       <small>Date</small>
-                      <strong>{KIT_COLLECTION_INFO.date}</strong>
+                      <strong>{kitInfo.date}</strong>
                     </div>
                     <div>
                       <small>Time</small>
-                      <strong>{KIT_COLLECTION_INFO.time}</strong>
+                      <strong>{kitInfo.time}</strong>
                     </div>
                   </div>
                   <div className="policies-box">
                     <h4>Collection Policies</h4>
                     <ol>
-                      {KIT_COLLECTION_INFO.policies.map((rule) => (
+                      {kitInfo.policies.map((rule) => (
                         <li key={rule}>{rule}</li>
                       ))}
                     </ol>
@@ -1813,7 +1821,7 @@ export default function App() {
             </div>
             <p className="footer-about">A waterfront heritage run along George Town&apos;s coast.</p>
             <div className="footer-social">
-              <SocialLinks />
+              <SocialLinks links={siteContent.socials} />
             </div>
           </div>
 
@@ -1860,12 +1868,12 @@ export default function App() {
 
           <div className="footer-col">
             <h4>Contact</h4>
-            <address className="footer-address">{CONTACT_INFO.address}</address>
+            <address className="footer-address">{contactInfo.address}</address>
             <p>
-              <a href={`mailto:${CONTACT_INFO.email}`}>{CONTACT_INFO.email}</a>
+              <a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a>
             </p>
             <p>
-              <a href={`tel:${CONTACT_INFO.phone.replace(/\s/g, '')}`}>{CONTACT_INFO.phone}</a>
+              <a href={`tel:${contactInfo.phone.replace(/\s/g, '')}`}>{contactInfo.phone}</a>
             </p>
           </div>
         </div>

@@ -28,6 +28,8 @@ export default function AdminPage({
   setResults,
   products = [],
   setProducts,
+  siteContent,
+  setSiteContent,
 }) {
   // Senarai yang selamat digunakan walaupun props tidak lengkap
   const participantList = asList(participants);
@@ -364,6 +366,8 @@ export default function AdminPage({
             setResults={setResults}
             products={productList}
             setProducts={setProducts}
+            siteContent={siteContent}
+            setSiteContent={setSiteContent}
           />
         )}
 
