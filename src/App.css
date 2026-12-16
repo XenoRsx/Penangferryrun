@@ -7941,3 +7941,46 @@ h4 {
   }
 }
 
+/* =========================================================
+   ADMIN TABLE — desktop/web: kolum cukup lebar, teks tak pecah
+   ========================================================= */
+@media (min-width: 701px) {
+  .admin-table {
+    min-width: 860px;
+  }
+
+  .participants-table {
+    min-width: 1040px;
+  }
+
+  .admin-table th {
+    white-space: nowrap;
+  }
+
+  .participants-table td:nth-child(2) {
+    min-width: 200px;
+  }
+
+  .participants-table td:nth-child(5) {
+    min-width: 240px;
+  }
+
+  .status-pill,
+  .btn-table,
+  .btn-table-ghost,
+  .bib-tag {
+    white-space: nowrap;
+  }
+
+  .row-actions {
+    flex-wrap: nowrap;
+  }
+
+  /* Kolum Kit Status & Actions sentiasa cukup lebar */
+  .admin-table th:nth-last-child(-n + 2),
+  .admin-table td:nth-last-child(-n + 2) {
+    white-space: nowrap;
+    width: 1%;
+  }
+}
+
