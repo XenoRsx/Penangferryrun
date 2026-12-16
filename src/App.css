@@ -7517,3 +7517,23 @@ h4 {
 .rb-vipline { display: flex; align-items: center; justify-content: center; gap: 4cqw; height: 15cqw; padding-left: 0.6em; font-family: Montserrat, 'Century Gothic', sans-serif; font-size: 8.5cqw; font-weight: 800; letter-spacing: 0.6em; line-height: 1; }
 .rb-vipline span { width: 16cqw; height: 1px; background: linear-gradient(90deg, transparent, #f6d261, transparent); }
 .rb-vipline span:last-child { margin-left: -0.6em; }
+
+/* =========================================================
+   LUCKY DRAW LIST — align all prize text to the left, evenly
+   ========================================================= */
+.lucky-list li {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr; /* fixed label column, prize text fills the rest */
+  column-gap: 1rem;
+  align-items: start;
+  justify-content: start;
+}
+
+.lucky-list li > :not(.lucky-rank) {
+  text-align: left;
+  justify-self: start;
+}
+
+.lucky-rank {
+  padding-top: 0.12rem; /* align label baseline with first line of prize text */
+}
